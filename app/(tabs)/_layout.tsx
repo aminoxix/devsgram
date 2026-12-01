@@ -1,67 +1,24 @@
 import { Tabs } from "expo-router";
 
-import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
-
-import EntypoIcon from "react-native-vector-icons/Entypo";
-import IonIcon from "react-native-vector-icons/Ionicons";
+import { CustomTabBar, TAB_BAR_HEIGHT } from "@/components/navigation/CustomTabBar";
 
 function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
+      tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor:
-          Colors[colorScheme === "dark" ? "dark" : "light"].tint,
         headerShown: false,
+        // CustomTabBar renders its own bar; this only tells the framework our
+        // real height, so scene content gets padded correctly (see getTabBarHeight
+        // in expo-router's BottomTabBar).
+        tabBarStyle: { height: TAB_BAR_HEIGHT },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, focused }) => (
-            <EntypoIcon name="home" size={30} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="search"
-        options={{
-          title: "Search",
-          tabBarIcon: ({ color, focused }) => (
-            <IonIcon name="search" size={30} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="new"
-        options={{
-          title: "",
-          tabBarIcon: ({ color, focused }) => (
-            <IonIcon size={35} name="add-circle" color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="chat"
-        options={{
-          title: "Chat",
-          tabBarIcon: ({ color, focused }) => (
-            <IonIcon size={30} name="chatbubbles-sharp" color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color, focused }) => (
-            <IonIcon size={30} name="person" color={color} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: "Home" }} />
+      <Tabs.Screen name="search" options={{ title: "Search" }} />
+      <Tabs.Screen name="new" options={{ title: "Post" }} />
+      <Tabs.Screen name="chat" options={{ title: "Chat" }} />
+      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );
 }

@@ -1,15 +1,27 @@
-import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { Ionicons } from "@expo/vector-icons";
+import { useThemeColor } from "@/hooks/useThemeColor";
 import * as DocumentPicker from "expo-document-picker";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button, StyleSheet, TextInput } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { Post } from "@/types/post";
+
 const NewPost = () => {
   const { control, handleSubmit } = useForm();
   const [assets, setAssets] = useState<string[]>([]);
+  const textColor = useThemeColor({}, "text");
+  const mutedColor = useThemeColor({}, "textMuted");
+  const borderColor = useThemeColor({}, "border");
+  const accentColor = useThemeColor({}, "tint");
+  const onAccentColor = useThemeColor({}, "onAccent");
 
   const form = useForm<Post>({
     defaultValues: {
@@ -73,26 +85,6 @@ const NewPost = () => {
     }
   };
 
-  // const onSubmit = async (data: PostDTO) => {
-  //   try {
-  //     const response = await fetch(
-  //       `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/create`,
-  //       {
-  //         method: "POST",
-  //         body: JSON.stringify(data),
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           "Access-Control-Allow-Origin": "*",
-  //         },
-  //       }
-  //     );
-  //     const res = await response.text();
-  //     console.log(res);
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
-
   const onSubmit = (published: boolean) =>
     handleSubmit(async (data) => {
       try {
@@ -120,78 +112,118 @@ const NewPost = () => {
     });
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-      headerImage={
-        <Ionicons size={310} name="code-slash" style={styles.headerImage} />
-      }
-    >
-      <ThemedText type="title">New Post</ThemedText>
-      <ThemedText type="subtitle">Title</ThemedText>
-      <Controller
-        control={control}
-        name="title"
-        render={({ field: { value, onChange, onBlur } }) => (
-          <TextInput
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            style={{
-              height: 40,
-              borderColor: "gray",
-              borderWidth: 1,
-              padding: 10,
-            }}
-            placeholder="Title"
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader title="New post" subtitle="Share a snippet, a TIL, a bug you fixed" />
+        <ScrollView contentContainerStyle={styles.body}>
+          <ThemedText type="muted">Title</ThemedText>
+          <Controller
+            control={control}
+            name="title"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder="Title"
+                placeholderTextColor={mutedColor}
+                style={[styles.input, { borderColor, color: textColor }]}
+              />
+            )}
           />
-        )}
-      />
-      <ThemedText type="subtitle">Content</ThemedText>
-      <Controller
-        control={control}
-        name="content"
-        render={({ field: { value, onChange, onBlur } }) => (
-          <TextInput
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            style={{
-              height: 40,
-              borderColor: "gray",
-              borderWidth: 1,
-              padding: 10,
-            }}
-            placeholder="Write your thoughts..."
+          <ThemedText type="muted">Content</ThemedText>
+          <Controller
+            control={control}
+            name="content"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder="Write your thoughts..."
+                placeholderTextColor={mutedColor}
+                multiline
+                style={[styles.input, styles.multilineInput, { borderColor, color: textColor }]}
+              />
+            )}
           />
-        )}
-      />
-      <ThemedText type="subtitle">Assets</ThemedText>
-      <Button title="Pick Document" onPress={pickDocument} />
-      <ThemedView style={styles.buttonContainer}>
-        <Button title="Drafts" onPress={() => onSubmit(false)()} />
-        <Button title="Publish" color="green" onPress={() => onSubmit(true)()} />
-        <Button title="Discard" color="red" onPress={() => form.reset()} />
+          <ThemedText type="muted">Assets</ThemedText>
+          <Pressable
+            onPress={pickDocument}
+            style={[styles.secondaryButton, { borderColor }]}
+          >
+            <ThemedText>Pick document</ThemedText>
+          </Pressable>
+
+          <ThemedView style={styles.actionsRow}>
+            <Pressable
+              onPress={() => onSubmit(false)()}
+              style={[styles.secondaryButton, styles.actionButton, { borderColor }]}
+            >
+              <ThemedText>Save draft</ThemedText>
+            </Pressable>
+            <Pressable
+              onPress={() => onSubmit(true)()}
+              style={[styles.primaryButton, styles.actionButton, { backgroundColor: accentColor }]}
+            >
+              <ThemedText style={{ color: onAccentColor }}>Publish</ThemedText>
+            </Pressable>
+          </ThemedView>
+          <Pressable onPress={() => form.reset()}>
+            <ThemedText type="link" style={styles.discard}>
+              Discard
+            </ThemedText>
+          </Pressable>
+        </ScrollView>
       </ThemedView>
-    </ParallaxScrollView>
+    </SafeAreaView>
   );
 };
 
 export default NewPost;
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: "#808080",
-    bottom: -90,
-    left: -35,
-    position: "absolute",
+  flex: {
+    flex: 1,
   },
-  titleContainer: {
-    flexDirection: "row",
-    gap: 8,
+  body: {
+    padding: 20,
+    gap: 10,
   },
-  buttonContainer: {
+  input: {
+    height: 44,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    fontSize: 15,
+    marginBottom: 8,
+  },
+  multilineInput: {
+    height: 120,
+    paddingTop: 12,
+    textAlignVertical: "top",
+  },
+  secondaryButton: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  actionsRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 2,
+    gap: 10,
+    marginTop: 12,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  primaryButton: {
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  discard: {
+    textAlign: "center",
+    marginTop: 16,
   },
 });

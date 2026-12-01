@@ -5,6 +5,13 @@ polish, code-first posts, a daily coding-streak game, and AI post intelligence
 baked in. Two repos: `devsgram` (Expo/React Native frontend, this repo) and
 `devsgram-backend` (NestJS + Prisma + Postgres, sibling directory).
 
+The product surface grows well past the initial feed/profile/streak MVP —
+communities, live audio rooms, reels, stories, and a creator verification +
+portfolio system are all real planned phases (see Phase 5 onward below), not
+hypothetical. Payment/billing is the one deliberately deferred piece: every
+other feature should be built as fully real and working, just free/unpaid
+for now.
+
 Key decisions already made (don't re-litigate without reason):
 - **Flagship AI feature:** AI post intelligence — auto language detection,
   generated summary/tags on publish, "Explain this code" on any post.
@@ -139,33 +146,68 @@ Backend still has no `ANTHROPIC_API_KEY` or Azure blob credentials set —
 AI calls will run in offline/heuristic mode and asset upload will not work
 until those are added to `devsgram-backend/.env`.
 
-### Phase 1 — Design system — not started
-- [ ] Palette: near-black/off-white + one muted accent; tokens in
-      `tailwind.config.js` / nativewind theme.
-- [ ] Typography: JetBrains Mono (code, handles, stats) + Inter (body).
-- [ ] Spacing scale, hairline borders (no shadows).
-- [ ] Core primitives: `Button`, `Input`, `Card`, `Avatar`, `Tag`,
-      `Skeleton`, bottom sheet.
-- [ ] Replace stock Expo-template chrome (parallax header, react/expo
-      logos, `HelloWave`, `Collapsible`) — currently still present in
-      `profile.tsx`, `index.tsx`, `chat.tsx`, `search.tsx`.
-- [ ] Underlined-link-style actions; bracketed keyboard-shortcut hints on
-      web builds.
+### Phase 1 — Design system ✅ done
+- [x] Palette + typography tokens (`constants/Colors.ts`,
+      `constants/Typography.ts`): near-monochrome (off-white/near-black)
+      + one muted accent, hairline borders instead of shadows, JetBrains
+      Mono (code/handles) + Inter (body/headings) via `@expo-google-fonts`.
+- [x] `ThemedText`/`ThemedView` rebuilt on the new tokens (`muted`/`mono`
+      text variants, a bordered `surface` view variant for cards).
+- [x] All five tab screens (feed, search, composer, chat, profile) and
+      `PostCard` rebuilt on the new system; `PostCard` now shows the
+      author handle, a relative timestamp (`utils/formatRelativeTime.ts`),
+      a language pill, and like/comment counts.
+- [x] Deleted the remaining stock Expo-template chrome: `ParallaxScrollView`,
+      `Collapsible`, `HelloWave`, `ExternalLink` (unused after the profile
+      rewrite), the React/Expo logo assets, and the `SpaceMono` font.
+- [x] Custom animated bottom tab bar (`components/navigation/CustomTabBar.tsx`):
+      an SVG-notched bar with a raised circular "Post" FAB, icon-only
+      buttons (no labels) with a spring press animation and a web hover
+      highlight, proper tab/button accessibility roles and labels, and
+      `tabLongPress` support — replacing the default tab bar.
+- [x] Fixed a real bug this surfaced: `app.json`'s `web.output: "static"`
+      made Expo Router server-render pages with **no client hydration
+      bundle at all** in dev — the web app was a dead, non-interactive
+      shell. Switched to `"single"` (this app has no SEO/static-content
+      need). Verified with a real production `expo export` that `"single"`
+      ships a bare client shell with no prerendered markup, so it's also
+      safe to drop `hooks/useColorScheme.web.ts`'s hardcoded `'light'`
+      (which existed specifically to guard a hydration mismatch that no
+      longer applies).
+- [x] Upgraded Expo SDK 56 → 58 so the app can actually open in the public
+      Expo Go app (it only ever supports the current SDK) — see the Phase 0
+      log above for what that touched.
+- [x] Ran an 8-angle code review before committing; fixed a real crash
+      risk (`PostCard` assumed `Post.assets` was always an array — guarded
+      it), a year-boundary bug in `formatRelativeTime` (`"0y"` instead of
+      `"1y"`/`"12mo"` for a post 360–364 days old), a masked test failure
+      (the `ThemedText` snapshot had silently started asserting `null` —
+      a React 19 test-renderer timing issue needing `act()`, not caught
+      because `jest -u` was run without checking *why* the snapshot
+      changed), and the custom tab bar's reported height not matching its
+      real size (content was getting padded for the wrong height).
 
 ### Phase 2 — Core social flows — not started
 - [ ] Login/signup screens; store JWT with `expo-secure-store`; auth
       context/provider; replace hardcoded `authorId` in `new.tsx` with the
       logged-in user.
-- [ ] Rebuild feed (`index.tsx`): clean cards, like/comment using the
-      `Like`/`Comment` models (schema ready, no endpoints yet — need
-      `POST /post/:id/like`, `POST /post/:id/comment` etc. on the backend).
-- [ ] Rebuild composer (`new.tsx`): code-first, language auto-detect via the
-      AI service, fix the double-`useForm` (`control` from one `useForm`
-      call, `form` from another — only `form`'s fields are ever submitted).
-- [ ] Profile (`profile.tsx` is currently just the renamed stock "Explore"
-      screen): avatar, bio, XP/streak stats, own post grid.
-- [ ] Search (`search.tsx` is a stub): users, tags, language filter.
+- [ ] Like/comment endpoints + wiring (`Like`/`Comment` models are ready,
+      no controller yet — need `POST /post/:id/like`,
+      `POST /post/:id/comment`, etc.).
+- [ ] Fix the composer's pre-existing double-`useForm` bug (`control` comes
+      from one `useForm()` call, the submitted data comes from a second,
+      separate `form` — harmless today only because nothing reads
+      `control`'s values elsewhere).
+- [ ] Profile: wire the real logged-in user into the screen built in
+      Phase 1 (avatar, bio, XP/streak stats, own post grid) instead of its
+      current signed-out placeholder state.
+- [ ] Search: wire real queries (users, tags, language filter) into the
+      input UI built in Phase 1.
 - [ ] Backend: Follow endpoints (schema ready, no controller yet).
+- [ ] Chat backend: model conversations as N-participant from the start
+      (not hardcoded to exactly 2 users) even though the only UI today is
+      an empty DM list — this is one of those schema choices that's free
+      now and expensive to retrofit once real data exists.
 
 ### Phase 3 — AI post intelligence — not started
 - [ ] Backend `AiModule`/`AiService`: Claude API call on post publish for
@@ -185,13 +227,75 @@ until those are added to `devsgram-backend/.env`.
 - [ ] Frontend: a "Today" tab — challenge card, streak flame counter,
       submit flow, leaderboard list; flame/XP badges on profile.
 
-### Phase 5 — Polish — not started
+### Phase 5 — Communities — not started
+- [ ] Backend: `Community` (name, slug, description, visibility), `Membership`
+      (user ↔ community, role: owner/moderator/member), `Channel` (a
+      community has one or more text channels) models; CRUD + join/leave
+      endpoints.
+- [ ] Frontend: browse/search communities, create one, a community's own
+      screen (member list, channel list), posting into a channel reuses the
+      post/comment models scoped to a channel instead of the public feed.
+- [ ] Permissions: only owners/moderators can edit community settings or
+      remove members; everything else follows the existing post-ownership
+      pattern already established in the backend.
+
+### Phase 6 — Live Rooms — not started
+- [ ] Research spike first: real-time audio needs either a managed WebRTC
+      SFU service or a self-hosted one (LiveKit, Daily, Agora, etc.) —
+      pick one before writing app code; this phase is infra-heavy, budget
+      time accordingly.
+- [ ] Backend: `LiveRoom` tied to a community (host, active speakers,
+      listeners, started/ended timestamps); endpoints to start/end a room,
+      request/grant speaking, join as listener.
+- [ ] Frontend: a room screen (speaker tiles, raise-hand/listener list,
+      mute controls), a "live now" indicator on the community screen.
+
+### Phase 7 — Reels — not started
+- [ ] Backend: a `Reel` content type (short vertical video, distinct from
+      `Post` — different aspect ratio/length/feed ranking), video upload
+      via the existing Azure blob flow, thumbnail generation.
+- [ ] Frontend: a dedicated vertical swipeable feed, recording/picking a
+      video, basic trim before publish.
+
+### Phase 8 — Stories — not started
+- [ ] Backend: `Story` model (photo/video, 24h expiry, `viewedBy` list);
+      a cron/scheduled cleanup for expired stories (or a `published &&
+      expiresAt > now()` filter if deferring the cleanup job).
+- [ ] Frontend: a stories tray at the top of the feed, full-screen story
+      viewer with tap-to-advance, a simple capture flow.
+
+### Phase 9 — Verification & portfolios — not started
+- [ ] Backend: a `Portfolio` model (title, sections/blocks, each block
+      typed — text/image/project-link/embed — ordered list) owned by a
+      user, separate from their profile bio; a `verificationTier` field on
+      `User` (`none` / `verified` / `portfolio`) rather than a single
+      boolean, so the two tiers can coexist and be extended later.
+- [ ] Frontend: a drag-and-drop portfolio builder (reorder/add/remove
+      blocks), a public portfolio view linked from the profile screen,
+      badge UI next to the username wherever it already appears
+      (`PostCard`, profile, search results).
+- [ ] No payment logic in this phase — completing a portfolio grants the
+      portfolio-tier badge directly; the general verification tier is
+      admin/seed-grantable for now. Payment/billing is an explicitly
+      separate, later phase (see below) — don't build Stripe or any
+      charge flow as part of this one.
+
+### Phase 10 — Payments (later; not started, not scoped yet)
+- [ ] Deliberately deferred until the feature set above is built out.
+      When it's time: pick a processor (Stripe is the default choice
+      unless there's a reason not to), decide what's actually paid (the
+      verification tiers and/or the portfolio builder, per earlier
+      product decisions), and scope a real phase plan then rather than
+      guessing at it now.
+
+### Phase 11 — Polish — not started
 - [ ] Haptics on like/streak actions, optimistic UI, pull-to-refresh,
       skeleton loaders, empty/error states throughout.
 - [ ] Richer final seed pass once real screens exist (current seed data was
       sized for API testing, not UI review).
 - [ ] Full smoke test in the browser/iOS simulator across the golden path:
-      sign up → post → like → daily challenge → streak → AI explain.
+      sign up → post → like → daily challenge → streak → AI explain →
+      join a community → post a reel/story.
 
 ## Local dev
 

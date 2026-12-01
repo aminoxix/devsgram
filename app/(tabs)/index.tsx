@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { FlatList, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import PostCard from "@/components/PostCard";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { Image, StyleSheet } from "react-native";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
 import type { Post } from "@/types/post";
 
 export default function HomeScreen() {
@@ -30,43 +32,35 @@ export default function HomeScreen() {
   // call rather than fire a request that's guaranteed to 401.
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader title="devsgram" subtitle="What are you building today?" />
+        <FlatList
+          data={publishedPosts}
+          keyExtractor={(post) => post.id}
+          renderItem={({ item }) => <PostCard data={item} />}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={
+            <ThemedText type="muted" style={styles.empty}>
+              No posts yet. Be the first to share something.
+            </ThemedText>
+          }
         />
-      }
-    >
-      <ThemedView style={styles.stepContainer}>
-        <ThemedView style={styles.titleContainer}></ThemedView>
-        <ThemedText type="subtitle">Published</ThemedText>
-        <ThemedView>
-          {publishedPosts.map((post) => (
-            <PostCard key={post.id} data={post} />
-          ))}
-        </ThemedView>
       </ThemedView>
-    </ParallaxScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+  flex: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  listContent: {
+    paddingTop: 16,
+    paddingBottom: 24,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: "absolute",
+  empty: {
+    textAlign: "center",
+    marginTop: 40,
   },
 });

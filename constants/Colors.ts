@@ -1,26 +1,35 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * devsgram's palette: near-monochrome (off-white / near-black) with a single
+ * muted accent, hairline borders instead of shadows. No gradients.
  */
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const accentLight = '#3B5BDB';
+const accentDark = '#7C93FF';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    text: '#18181B',
+    textMuted: '#71717A',
+    background: '#FAFAFA',
+    surface: '#FFFFFF',
+    border: '#E4E4E7',
+    tint: accentLight,
+    /** Text/icon color for content drawn on top of the accent color. */
+    onAccent: '#FFFFFF',
+    icon: '#71717A',
+    tabIconDefault: '#A1A1AA',
+    tabIconSelected: accentLight,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    text: '#F4F4F5',
+    textMuted: '#A1A1AA',
+    background: '#0A0A0A',
+    surface: '#141414',
+    border: '#27272A',
+    tint: accentDark,
+    onAccent: '#FFFFFF',
+    icon: '#A1A1AA',
+    tabIconDefault: '#71717A',
+    tabIconSelected: accentDark,
   },
 };

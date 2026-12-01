@@ -1,32 +1,43 @@
-import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
-import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet } from "react-native";
+import { ThemedView } from "@/components/ThemedView";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 const Chat = () => {
+  const mutedColor = useThemeColor({}, "textMuted");
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-      headerImage={
-        <Ionicons size={310} name="code-slash" style={styles.headerImage} />
-      }
-    >
-      <ThemedText type="title">Chat</ThemedText>
-    </ParallaxScrollView>
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader title="Chat" subtitle="Direct messages with other devs" />
+        <View style={styles.empty}>
+          <Ionicons name="chatbubbles-outline" size={32} color={mutedColor} />
+          <ThemedText type="muted" style={styles.emptyText}>
+            No conversations yet.
+          </ThemedText>
+        </View>
+      </ThemedView>
+    </SafeAreaView>
   );
 };
 
 export default Chat;
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: "#808080",
-    bottom: -90,
-    left: -35,
-    position: "absolute",
+  flex: {
+    flex: 1,
   },
-  titleContainer: {
-    flexDirection: "row",
-    gap: 8,
+  empty: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  emptyText: {
+    textAlign: "center",
   },
 });
