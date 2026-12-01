@@ -101,16 +101,39 @@ Key decisions already made (don't re-litigate without reason):
       Simulator (`xcrun agent`/`Claude_Code_iOS_Simulator` needs it) —
       **install Xcode + `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
       to unblock simulator-based verification for later phases.**
-- [x] Found (not yet fixed — pre-existing, outside P0's diff): `app/_layout.tsx`
-      imports `@react-navigation/native` directly, which Expo SDK 56's
-      `expo-router` flags as incompatible and refuses to bundle at all,
-      even on web. Worked around for this phase's verification with
-      `EXPO_ROUTER_DISABLE_RN_NAVIGATION_CHECK=1` (confirmed it's just an
-      overprotective guard, not a real breakage, for this app's current
-      code) — but that's a workaround, not a fix. Phase 1 should remove the
-      direct `@react-navigation/native` import (see
-      https://docs.expo.dev/router/migrate/sdk-55-to-56/) so the app
-      bundles cleanly without the env var.
+- [x] Upgraded Expo SDK 56 → 58 (`npx expo install expo@^58.0.0 && npx expo
+      install --fix`, plus a manual `react-test-renderer` bump to match
+      `react`). Needed because the public Expo Go app only ever supports the
+      *current* SDK (58) — a project on an older SDK can't open in it at
+      all, verified on a physical iPhone via Expo Go. This also fully fixed
+      the `@react-navigation/native`/`expo-router` incompatibility noted
+      before (no more env var workaround needed): `DarkTheme`/
+      `DefaultTheme`/`ThemeProvider` are now imported straight from
+      `expo-router`, which re-exports them, so `@react-navigation/native`
+      was removed as a dependency entirely.
+- [x] The SDK bump's TypeScript jump (5.8 → 6.0.3) broke `tsc`'s whole-
+      program check on the cross-repo `import type { PostDTO } from
+      "../../devsgram-backend/src/..."` in three frontend files — NestJS's
+      legacy decorator syntax no longer type-checks under the frontend's
+      own tsconfig. Replaced those with a local `types/post.ts` owned by
+      the frontend, decoupling it from the backend's internal NestJS/
+      class-validator types entirely (the cross-repo import was already a
+      known fragility; this is the fix, not a workaround).
+- [x] Two small SDK-58-only type fixes: `ExternalLink.tsx`'s `href` needed
+      a cast to expo-router's stricter typed-route union; `new.tsx`'s
+      Drafts/Publish buttons needed their `onPress` wrapped to discard the
+      event object, since react-hook-form's handler type and React
+      Native's native event type stopped unifying.
+- [x] Added `glob`/`minimatch` overrides — jest 30's own transitive
+      dependencies (`babel-plugin-istanbul` → `test-exclude`) pulled in
+      versions with known moderate-severity advisories; `npm audit` is
+      clean now.
+- [x] One known, low-priority loose end: `components/__tests__/
+      ThemedText-test.tsx` fails `tsc --noEmit` (`it`/`expect` not found) —
+      a typing collision in `@types/jest@30`, most likely with Node's own
+      test-runner globals from `@types/node`. Doesn't affect Jest itself
+      (which uses Babel, not `tsc`) or Metro bundling, so it's cosmetic for
+      now; revisit if a CI typecheck gate gets added later.
 
 Backend still has no `ANTHROPIC_API_KEY` or Azure blob credentials set —
 AI calls will run in offline/heuristic mode and asset upload will not work

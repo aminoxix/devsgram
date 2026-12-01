@@ -6,12 +6,12 @@ import * as DocumentPicker from "expo-document-picker";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Button, StyleSheet, TextInput } from "react-native";
-import type { PostDTO } from "../../../devsgram-backend/src/post/dto/post.dto";
+import type { Post } from "@/types/post";
 const NewPost = () => {
   const { control, handleSubmit } = useForm();
   const [assets, setAssets] = useState<string[]>([]);
 
-  const form = useForm<PostDTO>({
+  const form = useForm<Post>({
     defaultValues: {
       title: "",
       content: "",
@@ -168,8 +168,8 @@ const NewPost = () => {
       <ThemedText type="subtitle">Assets</ThemedText>
       <Button title="Pick Document" onPress={pickDocument} />
       <ThemedView style={styles.buttonContainer}>
-        <Button title="Drafts" onPress={onSubmit(false)} />
-        <Button title="Publish" color="green" onPress={onSubmit(true)} />
+        <Button title="Drafts" onPress={() => onSubmit(false)()} />
+        <Button title="Publish" color="green" onPress={() => onSubmit(true)()} />
         <Button title="Discard" color="red" onPress={() => form.reset()} />
       </ThemedView>
     </ParallaxScrollView>

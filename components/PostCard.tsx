@@ -4,9 +4,9 @@ import { ThemedView } from "./ThemedView";
 import { Dimensions, Image } from "react-native";
 import Carousel from "react-native-reanimated-carousel";
 
-import type { PostDTO } from "../../devsgram-backend/src/post/dto/post.dto";
+import type { Post } from "@/types/post";
 
-const PostCard = ({ data }: { data: PostDTO }) => {
+const PostCard = ({ data }: { data: Post }) => {
   const width = Dimensions.get("window").width;
   return (
     <ThemedView

@@ -4,10 +4,10 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { Image, StyleSheet } from "react-native";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
-import type { PostDTO } from "../../../devsgram-backend/src/post/dto/post.dto";
+import type { Post } from "@/types/post";
 
 export default function HomeScreen() {
-  const [publishedPosts, setPublishedPosts] = useState<PostDTO[]>([]);
+  const [publishedPosts, setPublishedPosts] = useState<Post[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
