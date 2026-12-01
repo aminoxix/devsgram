@@ -1,32 +1,70 @@
-import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { useState } from "react";
+import { StyleSheet, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
-import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet } from "react-native";
+import { ThemedView } from "@/components/ThemedView";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 const Search = () => {
+  const [query, setQuery] = useState("");
+  const textColor = useThemeColor({}, "text");
+  const mutedColor = useThemeColor({}, "textMuted");
+  const borderColor = useThemeColor({}, "border");
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-      headerImage={
-        <Ionicons size={310} name="code-slash" style={styles.headerImage} />
-      }
-    >
-      <ThemedText type="title">Search</ThemedText>
-    </ParallaxScrollView>
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader title="Search" subtitle="Find devs, posts, and languages" />
+        <View style={styles.body}>
+          <View style={[styles.inputRow, { borderColor }]}>
+            <Ionicons name="search-outline" size={18} color={mutedColor} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search by username, tag, or language"
+              placeholderTextColor={mutedColor}
+              style={[styles.input, { color: textColor }]}
+            />
+          </View>
+          <ThemedText type="muted" style={styles.empty}>
+            {query
+              ? `No results yet for "${query}" — search is coming in a later phase.`
+              : "Try a username, a tag like #rust, or a language like TypeScript."}
+          </ThemedText>
+        </View>
+      </ThemedView>
+    </SafeAreaView>
   );
 };
 
 export default Search;
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: "#808080",
-    bottom: -90,
-    left: -35,
-    position: "absolute",
+  flex: {
+    flex: 1,
   },
-  titleContainer: {
+  body: {
+    padding: 20,
+    gap: 16,
+  },
+  inputRow: {
     flexDirection: "row",
+    alignItems: "center",
     gap: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  input: {
+    flex: 1,
+    fontSize: 15,
+  },
+  empty: {
+    textAlign: "center",
+    marginTop: 24,
   },
 });

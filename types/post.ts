@@ -5,6 +5,7 @@ export interface Post {
   assets: string[];
   tags?: string[];
   published: boolean;
+  createdAt?: string;
   language?: string;
   aiSummary?: string;
   aiTags?: string[];
