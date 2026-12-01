@@ -2,13 +2,12 @@ import { useEffect, useState } from "react";
 import PostCard from "@/components/PostCard";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { Image, StyleSheet, Platform } from "react-native";
+import { Image, StyleSheet } from "react-native";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { PostDTO } from "../../../backend/src/post/dto/post.dto";
+import type { Post } from "@/types/post";
 
 export default function HomeScreen() {
-  const [draftPosts, setDraftPosts] = useState<PostDTO[]>([]);
-  const [publishedPosts, setPublishedPosts] = useState<PostDTO[]>([]);
+  const [publishedPosts, setPublishedPosts] = useState<Post[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -17,7 +16,7 @@ export default function HomeScreen() {
           `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/published`
         );
         const data = await response.json();
-        setPublishedPosts(data);
+        setPublishedPosts(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error(error);
       }
@@ -26,21 +25,9 @@ export default function HomeScreen() {
     fetchData();
   }, []);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/drafts`
-        );
-        const data = await response.json();
-        setDraftPosts(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchData();
-  }, []);
+  // /post/drafts now requires a logged-in user's token (added in P0's auth
+  // work); there's no auth session yet in the app (Phase 2), so skip the
+  // call rather than fire a request that's guaranteed to 401.
 
   return (
     <ParallaxScrollView
@@ -57,12 +44,6 @@ export default function HomeScreen() {
         <ThemedText type="subtitle">Published</ThemedText>
         <ThemedView>
           {publishedPosts.map((post) => (
-            <PostCard key={post.id} data={post} />
-          ))}
-        </ThemedView>
-        <ThemedText type="subtitle">Drafts</ThemedText>
-        <ThemedView>
-          {draftPosts.map((post) => (
             <PostCard key={post.id} data={post} />
           ))}
         </ThemedView>
