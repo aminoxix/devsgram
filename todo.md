@@ -139,33 +139,68 @@ Backend still has no `ANTHROPIC_API_KEY` or Azure blob credentials set —
 AI calls will run in offline/heuristic mode and asset upload will not work
 until those are added to `devsgram-backend/.env`.
 
-### Phase 1 — Design system — not started
-- [ ] Palette: near-black/off-white + one muted accent; tokens in
-      `tailwind.config.js` / nativewind theme.
-- [ ] Typography: JetBrains Mono (code, handles, stats) + Inter (body).
-- [ ] Spacing scale, hairline borders (no shadows).
-- [ ] Core primitives: `Button`, `Input`, `Card`, `Avatar`, `Tag`,
-      `Skeleton`, bottom sheet.
-- [ ] Replace stock Expo-template chrome (parallax header, react/expo
-      logos, `HelloWave`, `Collapsible`) — currently still present in
-      `profile.tsx`, `index.tsx`, `chat.tsx`, `search.tsx`.
-- [ ] Underlined-link-style actions; bracketed keyboard-shortcut hints on
-      web builds.
+### Phase 1 — Design system ✅ done
+- [x] Palette + typography tokens (`constants/Colors.ts`,
+      `constants/Typography.ts`): near-monochrome (off-white/near-black)
+      + one muted accent, hairline borders instead of shadows, JetBrains
+      Mono (code/handles) + Inter (body/headings) via `@expo-google-fonts`.
+- [x] `ThemedText`/`ThemedView` rebuilt on the new tokens (`muted`/`mono`
+      text variants, a bordered `surface` view variant for cards).
+- [x] All five tab screens (feed, search, composer, chat, profile) and
+      `PostCard` rebuilt on the new system; `PostCard` now shows the
+      author handle, a relative timestamp (`utils/formatRelativeTime.ts`),
+      a language pill, and like/comment counts.
+- [x] Deleted the remaining stock Expo-template chrome: `ParallaxScrollView`,
+      `Collapsible`, `HelloWave`, `ExternalLink` (unused after the profile
+      rewrite), the React/Expo logo assets, and the `SpaceMono` font.
+- [x] Custom animated bottom tab bar (`components/navigation/CustomTabBar.tsx`):
+      an SVG-notched bar with a raised circular "Post" FAB, icon-only
+      buttons (no labels) with a spring press animation and a web hover
+      highlight, proper tab/button accessibility roles and labels, and
+      `tabLongPress` support — replacing the default tab bar.
+- [x] Fixed a real bug this surfaced: `app.json`'s `web.output: "static"`
+      made Expo Router server-render pages with **no client hydration
+      bundle at all** in dev — the web app was a dead, non-interactive
+      shell. Switched to `"single"` (this app has no SEO/static-content
+      need). Verified with a real production `expo export` that `"single"`
+      ships a bare client shell with no prerendered markup, so it's also
+      safe to drop `hooks/useColorScheme.web.ts`'s hardcoded `'light'`
+      (which existed specifically to guard a hydration mismatch that no
+      longer applies).
+- [x] Upgraded Expo SDK 56 → 58 so the app can actually open in the public
+      Expo Go app (it only ever supports the current SDK) — see the Phase 0
+      log above for what that touched.
+- [x] Ran an 8-angle code review before committing; fixed a real crash
+      risk (`PostCard` assumed `Post.assets` was always an array — guarded
+      it), a year-boundary bug in `formatRelativeTime` (`"0y"` instead of
+      `"1y"`/`"12mo"` for a post 360–364 days old), a masked test failure
+      (the `ThemedText` snapshot had silently started asserting `null` —
+      a React 19 test-renderer timing issue needing `act()`, not caught
+      because `jest -u` was run without checking *why* the snapshot
+      changed), and the custom tab bar's reported height not matching its
+      real size (content was getting padded for the wrong height).
 
 ### Phase 2 — Core social flows — not started
 - [ ] Login/signup screens; store JWT with `expo-secure-store`; auth
       context/provider; replace hardcoded `authorId` in `new.tsx` with the
       logged-in user.
-- [ ] Rebuild feed (`index.tsx`): clean cards, like/comment using the
-      `Like`/`Comment` models (schema ready, no endpoints yet — need
-      `POST /post/:id/like`, `POST /post/:id/comment` etc. on the backend).
-- [ ] Rebuild composer (`new.tsx`): code-first, language auto-detect via the
-      AI service, fix the double-`useForm` (`control` from one `useForm`
-      call, `form` from another — only `form`'s fields are ever submitted).
-- [ ] Profile (`profile.tsx` is currently just the renamed stock "Explore"
-      screen): avatar, bio, XP/streak stats, own post grid.
-- [ ] Search (`search.tsx` is a stub): users, tags, language filter.
+- [ ] Like/comment endpoints + wiring (`Like`/`Comment` models are ready,
+      no controller yet — need `POST /post/:id/like`,
+      `POST /post/:id/comment`, etc.).
+- [ ] Fix the composer's pre-existing double-`useForm` bug (`control` comes
+      from one `useForm()` call, the submitted data comes from a second,
+      separate `form` — harmless today only because nothing reads
+      `control`'s values elsewhere).
+- [ ] Profile: wire the real logged-in user into the screen built in
+      Phase 1 (avatar, bio, XP/streak stats, own post grid) instead of its
+      current signed-out placeholder state.
+- [ ] Search: wire real queries (users, tags, language filter) into the
+      input UI built in Phase 1.
 - [ ] Backend: Follow endpoints (schema ready, no controller yet).
+- [ ] Chat backend: model conversations as N-participant from the start
+      (not hardcoded to exactly 2 users) even though the only UI today is
+      an empty DM list — this is one of those schema choices that's free
+      now and expensive to retrofit once real data exists.
 
 ### Phase 3 — AI post intelligence — not started
 - [ ] Backend `AiModule`/`AiService`: Claude API call on post publish for
