@@ -6,7 +6,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Button, StyleSheet, TextInput } from "react-native";
-import { PostDTO } from "../../../backend/rc/post/dto/post.dto";
+import type { PostDTO } from "../../../devsgram-backend/src/post/dto/post.dto";
 const NewPost = () => {
   const { control, handleSubmit } = useForm();
   const [assets, setAssets] = useState<string[]>([]);
