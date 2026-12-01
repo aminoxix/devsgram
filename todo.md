@@ -5,6 +5,13 @@ polish, code-first posts, a daily coding-streak game, and AI post intelligence
 baked in. Two repos: `devsgram` (Expo/React Native frontend, this repo) and
 `devsgram-backend` (NestJS + Prisma + Postgres, sibling directory).
 
+The product surface grows well past the initial feed/profile/streak MVP —
+communities, live audio rooms, reels, stories, and a creator verification +
+portfolio system are all real planned phases (see Phase 5 onward below), not
+hypothetical. Payment/billing is the one deliberately deferred piece: every
+other feature should be built as fully real and working, just free/unpaid
+for now.
+
 Key decisions already made (don't re-litigate without reason):
 - **Flagship AI feature:** AI post intelligence — auto language detection,
   generated summary/tags on publish, "Explain this code" on any post.
@@ -220,13 +227,75 @@ until those are added to `devsgram-backend/.env`.
 - [ ] Frontend: a "Today" tab — challenge card, streak flame counter,
       submit flow, leaderboard list; flame/XP badges on profile.
 
-### Phase 5 — Polish — not started
+### Phase 5 — Communities — not started
+- [ ] Backend: `Community` (name, slug, description, visibility), `Membership`
+      (user ↔ community, role: owner/moderator/member), `Channel` (a
+      community has one or more text channels) models; CRUD + join/leave
+      endpoints.
+- [ ] Frontend: browse/search communities, create one, a community's own
+      screen (member list, channel list), posting into a channel reuses the
+      post/comment models scoped to a channel instead of the public feed.
+- [ ] Permissions: only owners/moderators can edit community settings or
+      remove members; everything else follows the existing post-ownership
+      pattern already established in the backend.
+
+### Phase 6 — Live Rooms — not started
+- [ ] Research spike first: real-time audio needs either a managed WebRTC
+      SFU service or a self-hosted one (LiveKit, Daily, Agora, etc.) —
+      pick one before writing app code; this phase is infra-heavy, budget
+      time accordingly.
+- [ ] Backend: `LiveRoom` tied to a community (host, active speakers,
+      listeners, started/ended timestamps); endpoints to start/end a room,
+      request/grant speaking, join as listener.
+- [ ] Frontend: a room screen (speaker tiles, raise-hand/listener list,
+      mute controls), a "live now" indicator on the community screen.
+
+### Phase 7 — Reels — not started
+- [ ] Backend: a `Reel` content type (short vertical video, distinct from
+      `Post` — different aspect ratio/length/feed ranking), video upload
+      via the existing Azure blob flow, thumbnail generation.
+- [ ] Frontend: a dedicated vertical swipeable feed, recording/picking a
+      video, basic trim before publish.
+
+### Phase 8 — Stories — not started
+- [ ] Backend: `Story` model (photo/video, 24h expiry, `viewedBy` list);
+      a cron/scheduled cleanup for expired stories (or a `published &&
+      expiresAt > now()` filter if deferring the cleanup job).
+- [ ] Frontend: a stories tray at the top of the feed, full-screen story
+      viewer with tap-to-advance, a simple capture flow.
+
+### Phase 9 — Verification & portfolios — not started
+- [ ] Backend: a `Portfolio` model (title, sections/blocks, each block
+      typed — text/image/project-link/embed — ordered list) owned by a
+      user, separate from their profile bio; a `verificationTier` field on
+      `User` (`none` / `verified` / `portfolio`) rather than a single
+      boolean, so the two tiers can coexist and be extended later.
+- [ ] Frontend: a drag-and-drop portfolio builder (reorder/add/remove
+      blocks), a public portfolio view linked from the profile screen,
+      badge UI next to the username wherever it already appears
+      (`PostCard`, profile, search results).
+- [ ] No payment logic in this phase — completing a portfolio grants the
+      portfolio-tier badge directly; the general verification tier is
+      admin/seed-grantable for now. Payment/billing is an explicitly
+      separate, later phase (see below) — don't build Stripe or any
+      charge flow as part of this one.
+
+### Phase 10 — Payments (later; not started, not scoped yet)
+- [ ] Deliberately deferred until the feature set above is built out.
+      When it's time: pick a processor (Stripe is the default choice
+      unless there's a reason not to), decide what's actually paid (the
+      verification tiers and/or the portfolio builder, per earlier
+      product decisions), and scope a real phase plan then rather than
+      guessing at it now.
+
+### Phase 11 — Polish — not started
 - [ ] Haptics on like/streak actions, optimistic UI, pull-to-refresh,
       skeleton loaders, empty/error states throughout.
 - [ ] Richer final seed pass once real screens exist (current seed data was
       sized for API testing, not UI review).
 - [ ] Full smoke test in the browser/iOS simulator across the golden path:
-      sign up → post → like → daily challenge → streak → AI explain.
+      sign up → post → like → daily challenge → streak → AI explain →
+      join a community → post a reel/story.
 
 ## Local dev
 
