@@ -2,7 +2,9 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { apiFetch, getErrorMessage } from "@/lib/api";
 import * as DocumentPicker from "expo-document-picker";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
@@ -15,15 +17,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { Post } from "@/types/post";
 
 const NewPost = () => {
-  const { control, handleSubmit } = useForm();
   const [assets, setAssets] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const textColor = useThemeColor({}, "text");
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
   const accentColor = useThemeColor({}, "tint");
   const onAccentColor = useThemeColor({}, "onAccent");
+  const dangerColor = useThemeColor({}, "danger");
 
-  const form = useForm<Post>({
+  const { control, handleSubmit, reset } = useForm<Post>({
     defaultValues: {
       title: "",
       content: "",
@@ -38,76 +41,52 @@ const NewPost = () => {
       const result = await DocumentPicker.getDocumentAsync({
         type: ["application/pdf", "image/*", "video/*", "audio/*"],
       });
-      const file:
-        | FormData
-        | {
-            uri: string;
-            name: string;
-            type: string;
-          } = new FormData();
-      if (!result.assets) return;
-      const assets = result.assets[0];
+      if (!result.assets || result.assets.length === 0) return;
+      const picked = result.assets[0];
+      const contentType = picked.mimeType?.toLowerCase() ?? "application/octet-stream";
+
+      const file = new FormData();
       file.append("file", {
-        uri: assets.uri,
-        name: assets.name,
-        type: assets.mimeType?.toLowerCase() ?? "",
+        uri: picked.uri,
+        name: picked.name,
+        type: contentType,
       } as any);
-      if (!assets) return;
-      const response = await fetch(
-        `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/asset/upload`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            fileName: assets.name,
-          }),
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
-        },
-      );
-      const url = await response.text();
-      if (!url) return;
-      const res = await fetch(url ?? "", {
+
+      const uploadUrl = await apiFetch<string>("/asset/upload", {
+        method: "POST",
+        body: { fileName: picked.name },
+      });
+      if (!uploadUrl) return;
+      await fetch(uploadUrl, {
         method: "PUT",
         body: file,
         headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Content-Type": String("type" in file ? file.type : ""),
+          "Content-Type": contentType,
           "x-ms-blob-type": "BlockBlob",
-          mode: "no-cors",
         },
       });
-      console.log(res.url);
-      setAssets((prev) => [...prev, res.url]);
+      // uploadUrl carries a short-lived write SAS token in its query string;
+      // the blob's permanent, publicly-readable address is the URL without it.
+      const permanentUrl = uploadUrl.split("?")[0];
+      setAssets((prev) => [...prev, permanentUrl]);
     } catch (e) {
-      console.error(e);
+      setError(getErrorMessage(e, "Couldn't attach that file."));
     }
   };
 
   const onSubmit = (published: boolean) =>
     handleSubmit(async (data) => {
+      setError(null);
       try {
-        const response = await fetch(
-          `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/create`,
-          {
-            method: "POST",
-            body: JSON.stringify({
-              ...data,
-              assets,
-              published,
-              authorId: "clxqfye9g00007cwxesm2v0mu",
-            }),
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
-            },
-          },
-        );
-        const res = await response.text();
-        console.log(res);
+        await apiFetch("/post/create", {
+          method: "POST",
+          body: { ...data, assets, published },
+        });
+        reset();
+        setAssets([]);
+        router.replace("/");
       } catch (e) {
-        console.error(e);
+        setError(getErrorMessage(e, "Couldn't save that post. Try again."));
       }
     });
 
@@ -155,6 +134,12 @@ const NewPost = () => {
             <ThemedText>Pick document</ThemedText>
           </Pressable>
 
+          {error ? (
+            <ThemedText type="muted" style={{ color: dangerColor }}>
+              {error}
+            </ThemedText>
+          ) : null}
+
           <ThemedView style={styles.actionsRow}>
             <Pressable
               onPress={() => onSubmit(false)()}
@@ -169,7 +154,7 @@ const NewPost = () => {
               <ThemedText style={{ color: onAccentColor }}>Publish</ThemedText>
             </Pressable>
           </ThemedView>
-          <Pressable onPress={() => form.reset()}>
+          <Pressable onPress={() => reset()}>
             <ThemedText type="link" style={styles.discard}>
               Discard
             </ThemedText>

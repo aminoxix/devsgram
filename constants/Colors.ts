@@ -16,6 +16,8 @@ export const Colors = {
     tint: accentLight,
     /** Text/icon color for content drawn on top of the accent color. */
     onAccent: '#FFFFFF',
+    /** Errors, destructive actions. */
+    danger: '#DC2626',
     icon: '#71717A',
     tabIconDefault: '#A1A1AA',
     tabIconSelected: accentLight,
@@ -28,6 +30,7 @@ export const Colors = {
     border: '#27272A',
     tint: accentDark,
     onAccent: '#FFFFFF',
+    danger: '#F87171',
     icon: '#A1A1AA',
     tabIconDefault: '#71717A',
     tabIconSelected: accentDark,
