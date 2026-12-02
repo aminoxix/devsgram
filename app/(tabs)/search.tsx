@@ -3,10 +3,12 @@ import { FlatList, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { Avatar } from "@/components/Avatar";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch } from "@/lib/api";
 import type { Post } from "@/types/post";
@@ -18,36 +20,39 @@ const Search = () => {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResults>({ users: [], posts: [] });
   const [loading, setLoading] = useState(false);
+  const debouncedQuery = useDebouncedValue(query, 300);
   const textColor = useThemeColor({}, "text");
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
 
+  // Shows "Searching…" the instant the user types, not just once the
+  // debounce settles; the effect below clears it once that search resolves.
   useEffect(() => {
-    const trimmed = query.trim();
+    setLoading(query.trim().length > 0);
+  }, [query]);
+
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim();
     if (!trimmed) {
       setResults({ users: [], posts: [] });
       setLoading(false);
       return;
     }
     let cancelled = false;
-    setLoading(true);
-    const timeout = setTimeout(() => {
-      apiFetch<SearchResults>(`/search?q=${encodeURIComponent(trimmed)}`)
-        .then((data) => {
-          if (!cancelled) setResults(data);
-        })
-        .catch(() => {
-          if (!cancelled) setResults({ users: [], posts: [] });
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
-    }, 300);
+    apiFetch<SearchResults>(`/search?q=${encodeURIComponent(trimmed)}`)
+      .then((data) => {
+        if (!cancelled) setResults(data);
+      })
+      .catch(() => {
+        if (!cancelled) setResults({ users: [], posts: [] });
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
-      clearTimeout(timeout);
     };
-  }, [query]);
+  }, [debouncedQuery]);
 
   const hasQuery = query.trim().length > 0;
   const hasResults = results.users.length > 0 || results.posts.length > 0;
@@ -93,9 +98,7 @@ const Search = () => {
                 <View style={styles.usersSection}>
                   {results.users.map((user) => (
                     <View key={user.id} style={[styles.userRow, { borderColor }]}>
-                      <View style={[styles.userAvatar, { borderColor }]}>
-                        <Ionicons name="person-outline" size={18} color={mutedColor} />
-                      </View>
+                      <Avatar size={36} />
                       <View style={styles.userInfo}>
                         <ThemedText type="defaultSemiBold">@{user.username}</ThemedText>
                         {user.bio ? (
@@ -159,14 +162,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 10,
     padding: 12,
-  },
-  userAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: "center",
-    justifyContent: "center",
   },
   userInfo: {
     flex: 1,

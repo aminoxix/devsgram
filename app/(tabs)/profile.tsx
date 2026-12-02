@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { Avatar } from "@/components/Avatar";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
@@ -55,9 +56,7 @@ export default function ProfileScreen() {
           ListHeaderComponent={
             <View style={styles.body}>
               <View style={styles.identity}>
-                <View style={[styles.avatar, { borderColor }]}>
-                  <Ionicons name="person-outline" size={28} color={mutedColor} />
-                </View>
+                <Avatar size={56} />
                 <View style={styles.identityText}>
                   <ThemedText type="defaultSemiBold">
                     @{user.username ?? "unnamed"}
@@ -111,14 +110,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-  },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: "center",
-    justifyContent: "center",
   },
   identityText: {
     flex: 1,

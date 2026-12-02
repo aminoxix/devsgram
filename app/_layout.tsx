@@ -84,6 +84,8 @@ function RootLayout() {
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            <Stack.Screen name="chat/[conversationId]" options={{ headerShown: false }} />
+            <Stack.Screen name="chat/new" options={{ headerShown: false, presentation: "modal" }} />
             <Stack.Screen name="+not-found" />
           </Stack>
         </AuthGate>
