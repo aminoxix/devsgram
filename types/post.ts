@@ -19,4 +19,5 @@ export interface Post {
     likes: number;
     comments: number;
   };
+  likedByMe?: boolean;
 }

@@ -1,12 +1,20 @@
+import { useEffect, useState } from "react";
 import { ThemedText } from "./ThemedText";
 import { ThemedView } from "./ThemedView";
 
-import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+} from "react-native-reanimated";
 import Carousel from "react-native-reanimated-carousel";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
+import { apiFetch } from "@/lib/api";
 import type { Post } from "@/types/post";
 
 const PostCard = ({ data }: { data: Post }) => {
@@ -14,9 +22,37 @@ const PostCard = ({ data }: { data: Post }) => {
   const cardWidth = width - 40;
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
-  const likes = data._count?.likes ?? 0;
+  const dangerColor = useThemeColor({}, "danger");
   const comments = data._count?.comments ?? 0;
   const assets = data.assets ?? [];
+
+  const [liked, setLiked] = useState(data.likedByMe ?? false);
+  const [likeCount, setLikeCount] = useState(data._count?.likes ?? 0);
+
+  // FlatList reuses this component instance across refetches (same
+  // keyExtractor), so a refreshed `data` prop needs to resync local state --
+  // otherwise a like from another session stays invisible until remount.
+  useEffect(() => {
+    setLiked(data.likedByMe ?? false);
+    setLikeCount(data._count?.likes ?? 0);
+  }, [data.id, data.likedByMe, data._count?.likes]);
+
+  const heartScale = useSharedValue(1);
+  const heartStyle = useAnimatedStyle(() => ({ transform: [{ scale: heartScale.value }] }));
+
+  const toggleLike = async () => {
+    const nextLiked = !liked;
+    setLiked(nextLiked);
+    setLikeCount((c) => c + (nextLiked ? 1 : -1));
+    heartScale.value = withSequence(withSpring(1.3, { damping: 8 }), withSpring(1));
+    try {
+      await apiFetch(`/post/${data.id}/like`, { method: nextLiked ? "POST" : "DELETE" });
+    } catch {
+      // revert the optimistic update on failure
+      setLiked(!nextLiked);
+      setLikeCount((c) => c + (nextLiked ? -1 : 1));
+    }
+  };
 
   return (
     <ThemedView variant="surface" style={styles.card}>
@@ -68,18 +104,30 @@ const PostCard = ({ data }: { data: Post }) => {
         />
       ) : null}
 
-      {likes > 0 || comments > 0 ? (
-        <View style={[styles.statsRow, { borderTopColor: borderColor }]}>
-          <View style={styles.statItem}>
-            <Ionicons name="heart-outline" size={15} color={mutedColor} />
-            <ThemedText type="muted">{likes}</ThemedText>
-          </View>
-          <View style={styles.statItem}>
-            <Ionicons name="chatbubble-outline" size={15} color={mutedColor} />
-            <ThemedText type="muted">{comments}</ThemedText>
-          </View>
+      <View style={[styles.statsRow, { borderTopColor: borderColor }]}>
+        <Pressable
+          onPress={toggleLike}
+          hitSlop={8}
+          style={styles.statItem}
+          accessibilityRole="button"
+          accessibilityLabel={liked ? "Unlike" : "Like"}
+        >
+          <Animated.View style={heartStyle}>
+            <Ionicons
+              name={liked ? "heart" : "heart-outline"}
+              size={16}
+              color={liked ? dangerColor : mutedColor}
+            />
+          </Animated.View>
+          <ThemedText type="muted" style={liked ? { color: dangerColor } : undefined}>
+            {likeCount}
+          </ThemedText>
+        </Pressable>
+        <View style={styles.statItem}>
+          <Ionicons name="chatbubble-outline" size={15} color={mutedColor} />
+          <ThemedText type="muted">{comments}</ThemedText>
         </View>
-      ) : null}
+      </View>
     </ThemedView>
   );
 };
