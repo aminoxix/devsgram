@@ -47,7 +47,19 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.flex} edges={["top"]}>
       <ThemedView style={styles.flex}>
-        <ScreenHeader title="Profile" />
+        <ScreenHeader
+          title="Profile"
+          right={
+            <Pressable
+              onPress={logout}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Sign out"
+            >
+              <Ionicons name="log-out-outline" size={22} color={dangerColor} />
+            </Pressable>
+          }
+        />
         <FlatList
           data={publishedPosts}
           keyExtractor={(post) => post.id}
@@ -78,10 +90,6 @@ export default function ProfileScreen() {
                   </View>
                 ))}
               </View>
-
-              <Pressable onPress={logout} style={styles.signOutButton}>
-                <ThemedText style={{ color: dangerColor }}>Sign out</ThemedText>
-              </Pressable>
             </View>
           }
           ListEmptyComponent={
@@ -128,9 +136,6 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 15,
-  },
-  signOutButton: {
-    alignSelf: "flex-start",
   },
   empty: {
     textAlign: "center",
