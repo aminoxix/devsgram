@@ -248,14 +248,40 @@ until those are added to `devsgram-backend/.env`.
       "infra-heavy, budget time accordingly" rather than bolted on here.
       Revisit if publish latency actually becomes a problem.
 
-### Phase 4 — Daily streaks + leaderboard — not started
-- [ ] Backend: `GET /challenge/today`, `POST /challenge/:id/submit`
+### Phase 4 — Daily streaks + leaderboard ✅ done
+- [x] Backend: `GET /challenge/today`, `POST /challenge/:id/submit`
       (writes `ChallengeSubmission`, updates `currentStreak`/
       `longestStreak`/`xp`/`lastActiveDate` on `User`), `GET /leaderboard`.
-- [ ] A daily-reset rule for streaks (miss a day → `currentStreak` resets to
-      0; schema/data already models this, logic doesn't exist yet).
-- [ ] Frontend: a "Today" tab — challenge card, streak flame counter,
-      submit flow, leaderboard list; flame/XP badges on profile.
+      No code-execution sandbox exists in this project, so "passed" means
+      "submitted something today," not real correctness grading -- a
+      proper judge is its own infra-heavy phase, not a bolt-on here.
+      `submit()`'s create+update run in a single transaction, with the
+      unique-constraint violation from a true concurrent double-submit
+      caught and reported as the same clean 409 a sequential one gets
+      (verified live: two concurrent submits for one user/challenge award
+      XP exactly once, not twice).
+- [x] A daily-reset rule for streaks: a read-time `effectiveStreak()`
+      helper (`src/common/date.helpers.ts`) treats a streak as dead for
+      display once `lastActiveDate` is more than a day stale, without an
+      eager cron job -- the DB column itself only resets the next time
+      that user submits again. Applied consistently everywhere a streak is
+      displayed (`/challenge/today`, `/leaderboard`, and `/auth/me` via
+      `JwtStrategy`), so Profile and Today never disagree about the same
+      user's streak.
+- [x] Frontend: a "Today" tab — challenge card, streak flame counter,
+      submit flow, leaderboard list; flame/XP badges already existed on
+      Profile's stats row from Phase 1, now fed consistent numbers.
+- [x] Nav: the bottom tab bar grew from 5 routes to 7 (Home, Search, Reels,
+      Post-FAB, Chat, Today, Profile) -- `CustomTabBar`'s notch-centering
+      math was generalized from a hardcoded `width/2` to
+      `(fabIndex + 0.5) * (width/routeCount)`, so the FAB still sits
+      exactly under its own slot regardless of how many tabs flank it (7
+      total puts it dead-center again, 3 tabs on each side). Reels got a
+      placeholder screen now, ahead of its real Phase 7 build-out, the
+      same way Chat had one before Phase 3.
+- [x] Moved Profile's "Sign out" from an inline text link at the bottom of
+      a scrollable list into a header icon button -- reachable without
+      scrolling, consistent with Chat's compose-icon header pattern.
 
 ### Phase 5 — Communities — not started
 - [ ] Backend: `Community` (name, slug, description, visibility), `Membership`
@@ -281,6 +307,9 @@ until those are added to `devsgram-backend/.env`.
       mute controls), a "live now" indicator on the community screen.
 
 ### Phase 7 — Reels — not started
+- [x] Nav slot + placeholder screen already exist (`app/(tabs)/reels.tsx`,
+      added in Phase 4's tab-bar reorg) so the tab bar wouldn't need
+      another reshuffle when this phase actually lands.
 - [ ] Backend: a `Reel` content type (short vertical video, distinct from
       `Post` — different aspect ratio/length/feed ranking), video upload
       via the existing Azure blob flow, thumbnail generation.

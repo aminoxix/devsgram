@@ -44,7 +44,9 @@ const FAB_OVERLAP = 4;
 const ICONS: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
   index: { active: "home", inactive: "home-outline" },
   search: { active: "search", inactive: "search-outline" },
+  reels: { active: "film", inactive: "film-outline" },
   chat: { active: "chatbubbles", inactive: "chatbubbles-outline" },
+  today: { active: "flame", inactive: "flame-outline" },
   profile: { active: "person", inactive: "person-outline" },
 };
 
@@ -145,14 +147,21 @@ export function CustomTabBar({ state, descriptors, emitter, navigateToTab, inset
   const theme = Colors[colorScheme === "dark" ? "dark" : "light"];
 
   const path = useMemo(() => {
-    const centerX = width / 2;
+    // Center the notch under wherever the FAB route actually sits among the
+    // tabs, rather than assuming it's the dead-center slot -- true only
+    // when the FAB has an equal number of tabs on each side (an odd total
+    // route count). With an even count (e.g. 3 tabs + FAB + 2 tabs) the FAB
+    // is slightly off true center, and the notch should follow it exactly.
+    const fabIndex = state.routes.findIndex((route) => route.name === "new");
+    const slotWidth = width / state.routes.length;
+    const centerX = fabIndex >= 0 ? (fabIndex + 0.5) * slotWidth : width / 2;
     const half = NOTCH_WIDTH / 2;
     return `M0,0 L${centerX - half},0 C${centerX - half + NOTCH_CURVE_LEAD_IN},0 ${
       centerX - NOTCH_CURVE_LEAD_OUT
     },${NOTCH_DEPTH} ${centerX},${NOTCH_DEPTH} C${centerX + NOTCH_CURVE_LEAD_OUT},${NOTCH_DEPTH} ${
       centerX + half - NOTCH_CURVE_LEAD_IN
     },0 ${centerX + half},0 L${width},0 L${width},${TAB_BAR_HEIGHT} L0,${TAB_BAR_HEIGHT} Z`;
-  }, [width]);
+  }, [width, state.routes]);
 
   return (
     <View style={[styles.container, { height: TAB_BAR_HEIGHT + insets.bottom }]}>

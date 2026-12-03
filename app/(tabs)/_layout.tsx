@@ -16,8 +16,10 @@ function TabLayout() {
     >
       <Tabs.Screen name="index" options={{ title: "Home" }} />
       <Tabs.Screen name="search" options={{ title: "Search" }} />
+      <Tabs.Screen name="reels" options={{ title: "Reels" }} />
       <Tabs.Screen name="new" options={{ title: "Post" }} />
       <Tabs.Screen name="chat" options={{ title: "Chat" }} />
+      <Tabs.Screen name="today" options={{ title: "Today" }} />
       <Tabs.Screen name="profile" options={{ title: "Profile" }} />
     </Tabs>
   );
