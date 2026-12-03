@@ -187,36 +187,66 @@ until those are added to `devsgram-backend/.env`.
       changed), and the custom tab bar's reported height not matching its
       real size (content was getting padded for the wrong height).
 
-### Phase 2 — Core social flows — not started
-- [ ] Login/signup screens; store JWT with `expo-secure-store`; auth
-      context/provider; replace hardcoded `authorId` in `new.tsx` with the
+### Phase 2 — Core social flows ✅ done
+- [x] Login/signup screens; JWT stored via `expo-secure-store`; auth
+      context/provider; `new.tsx`'s hardcoded `authorId` replaced with the
       logged-in user.
-- [ ] Like/comment endpoints + wiring (`Like`/`Comment` models are ready,
-      no controller yet — need `POST /post/:id/like`,
-      `POST /post/:id/comment`, etc.).
-- [ ] Fix the composer's pre-existing double-`useForm` bug (`control` comes
-      from one `useForm()` call, the submitted data comes from a second,
-      separate `form` — harmless today only because nothing reads
-      `control`'s values elsewhere).
-- [ ] Profile: wire the real logged-in user into the screen built in
-      Phase 1 (avatar, bio, XP/streak stats, own post grid) instead of its
-      current signed-out placeholder state.
-- [ ] Search: wire real queries (users, tags, language filter) into the
-      input UI built in Phase 1.
-- [ ] Backend: Follow endpoints (schema ready, no controller yet).
-- [ ] Chat backend: model conversations as N-participant from the start
-      (not hardcoded to exactly 2 users) even though the only UI today is
-      an empty DM list — this is one of those schema choices that's free
-      now and expensive to retrofit once real data exists.
+- [x] Like/comment endpoints + wiring (`POST /post/:id/like`,
+      `POST /post/:id/comment`, etc.) — backend commit `809bcc8` ("P2
+      backend — likes, comments, follows, search, chat").
+- [x] Profile: wired to the real logged-in user (avatar, bio, XP/streak
+      stats, own post grid).
+- [x] Search: wired to real queries (`/search?q=`, users + posts).
+- [x] Backend: Follow endpoints.
+- [x] Chat backend: conversations modeled as N-participant from the start
+      (`/conversation`, `/conversation/:id/messages`,
+      `/conversation/:id/message`), built alongside the rest of P2 backend.
+      The frontend chat UI itself (DM list, thread, composer) shipped as
+      its own stacked phase once the social-flow UI landed — see
+      `feat/p3-chat` (PR #6) — since it's a big enough surface to review on
+      its own.
 
-### Phase 3 — AI post intelligence — not started
-- [ ] Backend `AiModule`/`AiService`: Claude API call on post publish for
-      language detection + summary + tags; heuristic fallback (regex/
-      keyword based) when `ANTHROPIC_API_KEY` is unset.
-- [ ] `POST /post/:id/explain` — on-demand code explanation, cache the
-      result on the post.
-- [ ] Frontend: show AI summary/tags on `PostCard`; "Explain this code"
-      expandable panel with a loading state.
+### Phase 3 — AI post intelligence ✅ done
+- [x] Backend `AiModule`/`AiService`: Claude API call (via raw `fetch`, no
+      SDK dependency) on post publish for language detection + a one-line
+      summary + topic tags; regex/keyword heuristic fallback used both when
+      `ANTHROPIC_API_KEY` is unset and when a live call throws (timeout,
+      5xx, malformed response) -- a 401/403 specifically logs at `error`
+      level instead of `warn`, since that means the key itself is wrong,
+      not a transient blip. AI fields are computed server-side only on
+      publish and never taken from client input; `update()` only
+      recomputes when the title/content actually changed (or the post is
+      newly published) to avoid a wasted API call on a no-op save, and
+      clears all AI fields back to null/`[]` on unpublish -- same "a draft
+      never carries AI fields" invariant `create()` enforces.
+- [x] `POST /post/:id/explain` — on-demand code explanation, cached on
+      `Post.aiExplanation`. Only a real Claude-sourced explanation is ever
+      cached (a heuristic one isn't), so a transient outage or unset key
+      doesn't permanently stick a degraded answer to a post. Deduped
+      per-post across concurrent requests so two near-simultaneous taps
+      can't trigger two Claude calls for the same cache slot. List
+      endpoints (`/post/all`, `/post/published`) explicitly `select` around
+      this column so it never rides along on every feed/profile/search
+      response.
+- [x] Frontend: `PostCard` shows the AI summary/tags on every post card and
+      an "Explain this code" toggle with a loading state, reentrancy-safe
+      against a rapid double-tap.
+- [x] Found a real pre-existing gap while wiring this up: nothing in the
+      backend actually loaded `.env` into `process.env` except Prisma's own
+      narrow, schema-scoped resolution of `DATABASE_URL` -- every other
+      `.env` var (`ANTHROPIC_API_KEY`, `AZURE_BLOB_STORAGE_*`,
+      `JWT_EXPIRES_IN`) was silently inert unless exported into the shell
+      directly. `JWT_SECRET` had a dev fallback masking it there, so it
+      went unnoticed until AI mode's heuristic-vs-live difference made it
+      observable. Added `dotenv` and `import 'dotenv/config'` as the first
+      line of `main.ts` (root-cause fix, not scoped to just the AI vars).
+- [ ] Not fixed, deliberately: AI analysis still runs synchronously inside
+      `create`/`update`, so a slow Claude response adds latency to
+      publishing (bounded to a few seconds by a timeout, not unbounded).
+      Moving this off the request path needs real job-queue infra this
+      project doesn't have yet -- same reasoning as Phase 6 being flagged
+      "infra-heavy, budget time accordingly" rather than bolted on here.
+      Revisit if publish latency actually becomes a problem.
 
 ### Phase 4 — Daily streaks + leaderboard — not started
 - [ ] Backend: `GET /challenge/today`, `POST /challenge/:id/submit`
