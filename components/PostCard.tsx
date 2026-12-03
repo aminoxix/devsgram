@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ThemedText } from "./ThemedText";
 import { ThemedView } from "./ThemedView";
 
@@ -14,8 +14,14 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, getErrorMessage } from "@/lib/api";
 import type { Post } from "@/types/post";
+
+type ExplainResult =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "loaded"; text: string }
+  | { status: "error"; message: string };
 
 const PostCard = ({ data }: { data: Post }) => {
   const { width } = useWindowDimensions();
@@ -37,8 +43,44 @@ const PostCard = ({ data }: { data: Post }) => {
     setLikeCount(data._count?.likes ?? 0);
   }, [data.id, data.likedByMe, data._count?.likes]);
 
+  const [explainOpen, setExplainOpen] = useState(false);
+  const [explainResult, setExplainResult] = useState<ExplainResult>({ status: "idle" });
+  // A ref (not state) because it must block a second concurrent fetch
+  // synchronously -- two onPress calls from a rapid double-tap both read
+  // the same stale `explainResult` from their render closure, so a state
+  // check alone can't stop the second one from firing before the first
+  // call's setState has a chance to land.
+  const explainRequestedRef = useRef(false);
+
+  // Same FlatList-reuse concern as the like state above: a different post
+  // can land in this instance, so a stale explanation must not carry over.
+  useEffect(() => {
+    setExplainOpen(false);
+    setExplainResult({ status: "idle" });
+    explainRequestedRef.current = false;
+  }, [data.id]);
+
   const heartScale = useSharedValue(1);
   const heartStyle = useAnimatedStyle(() => ({ transform: [{ scale: heartScale.value }] }));
+
+  const toggleExplain = async () => {
+    if (explainOpen) {
+      setExplainOpen(false);
+      return;
+    }
+    setExplainOpen(true);
+    if (explainRequestedRef.current) return;
+    explainRequestedRef.current = true;
+    setExplainResult({ status: "loading" });
+    try {
+      const result = await apiFetch<{ explanation: string }>(`/post/${data.id}/explain`, {
+        method: "POST",
+      });
+      setExplainResult({ status: "loaded", text: result.explanation });
+    } catch (e) {
+      setExplainResult({ status: "error", message: getErrorMessage(e, "Couldn't explain this one.") });
+    }
+  };
 
   const toggleLike = async () => {
     const nextLiked = !liked;
@@ -83,6 +125,27 @@ const PostCard = ({ data }: { data: Post }) => {
         </ThemedText>
       )}
 
+      {data.aiSummary ? (
+        <View style={styles.aiSummaryRow}>
+          <Ionicons name="sparkles-outline" size={13} color={mutedColor} />
+          <ThemedText type="muted" style={styles.aiSummary} numberOfLines={2}>
+            {data.aiSummary}
+          </ThemedText>
+        </View>
+      ) : null}
+
+      {data.aiTags && data.aiTags.length > 0 ? (
+        <View style={styles.tagsRow}>
+          {data.aiTags.map((tag) => (
+            <View key={tag} style={[styles.languageTag, { borderColor }]}>
+              <ThemedText type="mono" style={styles.languageTagText}>
+                #{tag}
+              </ThemedText>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
       {assets.length ? (
         <Carousel
           loop
@@ -102,6 +165,28 @@ const PostCard = ({ data }: { data: Post }) => {
             </View>
           )}
         />
+      ) : null}
+
+      {data.content ? (
+        <Pressable onPress={toggleExplain} hitSlop={8}>
+          <ThemedText type="link" style={styles.explainToggle}>
+            {explainOpen ? "Hide explanation" : "Explain this code"}
+          </ThemedText>
+        </Pressable>
+      ) : null}
+
+      {explainOpen ? (
+        <View style={[styles.explainPanel, { borderColor }]}>
+          {explainResult.status === "loading" ? (
+            <ThemedText type="muted">Thinking…</ThemedText>
+          ) : explainResult.status === "error" ? (
+            <ThemedText type="muted" style={{ color: dangerColor }}>
+              {explainResult.message}
+            </ThemedText>
+          ) : explainResult.status === "loaded" ? (
+            <ThemedText type="muted">{explainResult.text}</ThemedText>
+          ) : null}
+        </View>
       ) : null}
 
       <View style={[styles.statsRow, { borderTopColor: borderColor }]}>
@@ -165,6 +250,28 @@ const styles = StyleSheet.create({
   },
   content: {
     opacity: 0.85,
+  },
+  aiSummaryRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+  },
+  aiSummary: {
+    flex: 1,
+    fontStyle: "italic",
+  },
+  tagsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  explainToggle: {
+    fontSize: 13,
+  },
+  explainPanel: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    padding: 12,
   },
   assetWrapper: {
     borderRadius: 10,
