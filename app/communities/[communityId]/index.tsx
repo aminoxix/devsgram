@@ -21,6 +21,9 @@ const CommunityScreen = () => {
   const [membershipPending, setMembershipPending] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
+  const [memberActionPending, setMemberActionPending] = useState(false);
+  const [memberActionError, setMemberActionError] = useState<string | null>(null);
   const borderColor = useThemeColor({}, "border");
   const mutedColor = useThemeColor({}, "textMuted");
   const textColor = useThemeColor({}, "text");
@@ -73,6 +76,43 @@ const CommunityScreen = () => {
       setConfirmingDelete(false);
     }
   };
+
+  // Shared shell for both member actions: pending-guard, error reset,
+  // always collapses the action menu on success, always clears the
+  // pending flag. Each caller only supplies its own apiFetch call (plus a
+  // local-state patch, since the response already has everything needed
+  // to update `members` without a full reload) and its own error copy.
+  const performMemberAction = async (action: () => Promise<void>, errorMessage: string) => {
+    if (memberActionPending) return;
+    setMemberActionPending(true);
+    setMemberActionError(null);
+    try {
+      await action();
+      setExpandedMemberId(null);
+    } catch (e) {
+      setMemberActionError(getErrorMessage(e, errorMessage));
+    } finally {
+      setMemberActionPending(false);
+    }
+  };
+
+  const setMemberRole = (targetUserId: string, role: "MODERATOR" | "MEMBER") =>
+    performMemberAction(async () => {
+      await apiFetch(`/community/${communityId}/members/${targetUserId}`, {
+        method: "PATCH",
+        body: { role },
+      });
+      setMembers((prev) => prev.map((m) => (m.id === targetUserId ? { ...m, role } : m)));
+    }, "Couldn't update that member's role.");
+
+  const removeMember = (targetUserId: string) =>
+    performMemberAction(async () => {
+      await apiFetch(`/community/${communityId}/members/${targetUserId}`, { method: "DELETE" });
+      setMembers((prev) => prev.filter((m) => m.id !== targetUserId));
+      setCommunity((prev) =>
+        prev ? { ...prev, _count: { memberships: prev._count.memberships - 1 } } : prev,
+      );
+    }, "Couldn't remove that member.");
 
   const toggleMembership = async () => {
     if (!community || membershipPending) return;
@@ -216,18 +256,82 @@ const CommunityScreen = () => {
                     {membersError}
                   </ThemedText>
                 ) : null}
+                {memberActionError ? (
+                  <ThemedText type="muted" style={{ color: dangerColor }}>
+                    {memberActionError}
+                  </ThemedText>
+                ) : null}
                 <View style={styles.memberList}>
-                  {members.map((member) => (
-                    <View key={member.id} style={styles.memberRow}>
-                      <Avatar size={28} />
-                      <ThemedText style={styles.memberName} numberOfLines={1}>
-                        @{member.username ?? "unnamed"}
-                      </ThemedText>
-                      <ThemedText type="muted" style={styles.memberRole}>
-                        {member.role.toLowerCase()}
-                      </ThemedText>
-                    </View>
-                  ))}
+                  {members.map((member) => {
+                    // Owner or moderator manages members (matching the
+                    // backend's removeMember bar), and never over the
+                    // owner's own row (there's exactly one, and it's
+                    // always the current viewer whenever myRole is OWNER).
+                    const canModerate = community.myRole === "OWNER" || community.myRole === "MODERATOR";
+                    const manageable = canModerate && member.role !== "OWNER";
+                    const expanded = expandedMemberId === member.id;
+                    return (
+                      <View key={member.id}>
+                        <Pressable
+                          onPress={
+                            manageable
+                              ? () => setExpandedMemberId(expanded ? null : member.id)
+                              : undefined
+                          }
+                          style={styles.memberRow}
+                        >
+                          <Avatar size={28} />
+                          <ThemedText style={styles.memberName} numberOfLines={1}>
+                            @{member.username ?? "unnamed"}
+                          </ThemedText>
+                          <ThemedText type="muted" style={styles.memberRole}>
+                            {member.role.toLowerCase()}
+                          </ThemedText>
+                          {manageable ? (
+                            <Ionicons
+                              name={expanded ? "chevron-up" : "chevron-down"}
+                              size={16}
+                              color={mutedColor}
+                            />
+                          ) : null}
+                        </Pressable>
+                        {expanded ? (
+                          <View style={styles.memberActions}>
+                            {member.role === "MODERATOR" ? (
+                              <Pressable
+                                onPress={() => setMemberRole(member.id, "MEMBER")}
+                                disabled={memberActionPending}
+                                hitSlop={8}
+                              >
+                                <ThemedText type="link">Remove as moderator</ThemedText>
+                              </Pressable>
+                            ) : community.myRole === "OWNER" ? (
+                              // Promoting is owner-only -- a moderator can
+                              // demote a peer moderator (milder than the
+                              // removal they can already do) but can't mint
+                              // a new one.
+                              <Pressable
+                                onPress={() => setMemberRole(member.id, "MODERATOR")}
+                                disabled={memberActionPending}
+                                hitSlop={8}
+                              >
+                                <ThemedText type="link">Make moderator</ThemedText>
+                              </Pressable>
+                            ) : null}
+                            <Pressable
+                              onPress={() => removeMember(member.id)}
+                              disabled={memberActionPending}
+                              hitSlop={8}
+                            >
+                              <ThemedText type="link" style={{ color: dangerColor }}>
+                                Remove from community
+                              </ThemedText>
+                            </Pressable>
+                          </View>
+                        ) : null}
+                      </View>
+                    );
+                  })}
                 </View>
               </>
             ) : (
@@ -335,6 +439,12 @@ const styles = StyleSheet.create({
   },
   memberRole: {
     fontSize: 12,
+  },
+  memberActions: {
+    flexDirection: "row",
+    gap: 20,
+    paddingLeft: 38,
+    paddingBottom: 10,
   },
   joinPrompt: {
     marginTop: 12,

@@ -16,7 +16,7 @@ import { getErrorMessage } from "@/lib/api";
 
 export default function LoginScreen() {
   const { login } = useAuth();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -32,7 +32,7 @@ export default function LoginScreen() {
     setError(null);
     setSubmitting(true);
     try {
-      await login(email.trim(), password);
+      await login(identifier.trim(), password);
       router.replace("/");
     } catch (e) {
       setError(getErrorMessage(e, "Something went wrong. Try again."));
@@ -51,13 +51,12 @@ export default function LoginScreen() {
           </ThemedText>
 
           <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="Email"
+            value={identifier}
+            onChangeText={setIdentifier}
+            placeholder="Email or username"
             placeholderTextColor={mutedColor}
             autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
+            autoComplete="username"
             style={[styles.input, { borderColor, color: textColor }]}
           />
           <TextInput
@@ -77,10 +76,10 @@ export default function LoginScreen() {
 
           <Pressable
             onPress={onSubmit}
-            disabled={submitting || !email || !password}
+            disabled={submitting || !identifier || !password}
             style={[
               styles.primaryButton,
-              { backgroundColor: accentColor, opacity: submitting || !email || !password ? 0.6 : 1 },
+              { backgroundColor: accentColor, opacity: submitting || !identifier || !password ? 0.6 : 1 },
             ]}
           >
             <ThemedText style={{ color: onAccentColor }}>

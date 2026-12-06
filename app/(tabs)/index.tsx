@@ -1,41 +1,26 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { FlatList, Pressable, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { usePublishedPosts } from "@/hooks/usePublishedPosts";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { apiFetch } from "@/lib/api";
-import type { Post } from "@/types/post";
 
 export default function HomeScreen() {
-  const [publishedPosts, setPublishedPosts] = useState<Post[]>([]);
+  const { posts: publishedPosts, error, reload } = usePublishedPosts();
   const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
   const tintColor = useThemeColor({}, "tint");
-
-  const loadFeed = useCallback(async () => {
-    try {
-      const data = await apiFetch<Post[]>("/post/published");
-      setPublishedPosts(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error(error);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      loadFeed();
-    }, [loadFeed]),
-  );
+  const dangerColor = useThemeColor({}, "danger");
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadFeed();
+    await reload();
     setRefreshing(false);
   };
 
@@ -64,8 +49,11 @@ export default function HomeScreen() {
           refreshing={refreshing}
           onRefresh={onRefresh}
           ListEmptyComponent={
-            <ThemedText type="muted" style={styles.empty}>
-              No posts yet. Be the first to share something.
+            <ThemedText
+              type="muted"
+              style={[styles.empty, error ? { color: dangerColor } : undefined]}
+            >
+              {error ?? "No posts yet. Be the first to share something."}
             </ThemedText>
           }
         />
