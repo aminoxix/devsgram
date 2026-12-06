@@ -1,0 +1,188 @@
+import { useEffect, useState } from "react";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import { useVideoPlayer, VideoView } from "expo-video";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+} from "react-native-reanimated";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { Avatar } from "./Avatar";
+import { ThemedText } from "./ThemedText";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { apiFetch } from "@/lib/api";
+import type { Reel } from "@/types/reel";
+
+type Props = {
+  data: Reel;
+  isActive: boolean;
+  height: number;
+};
+
+const STARTS_MUTED = true;
+
+const ReelCard = ({ data, isActive, height }: Props) => {
+  const dangerColor = useThemeColor({}, "danger");
+
+  // Only the active card gets a real player/decoder -- FlatList keeps
+  // neighboring items mounted for smooth scrolling, so without this every
+  // mounted card would decode and buffer its video at once. An inactive
+  // card shows its thumbnail (a static image) instead, and gets a real
+  // source via replaceAsync the moment it becomes active.
+  const player = useVideoPlayer(isActive ? data.videoUrl : null, (p) => {
+    p.loop = true;
+    p.muted = STARTS_MUTED;
+  });
+
+  useEffect(() => {
+    if (isActive) {
+      player.play();
+    } else {
+      player.pause();
+    }
+  }, [isActive, player]);
+
+  const [muted, setMuted] = useState(STARTS_MUTED);
+  const toggleMute = () => {
+    const next = !muted;
+    player.muted = next;
+    setMuted(next);
+  };
+
+  const [liked, setLiked] = useState(data.likedByMe);
+  const [likeCount, setLikeCount] = useState(data._count.likes);
+
+  useEffect(() => {
+    setLiked(data.likedByMe);
+    setLikeCount(data._count.likes);
+  }, [data.id, data.likedByMe, data._count.likes]);
+
+  const heartScale = useSharedValue(1);
+  const heartStyle = useAnimatedStyle(() => ({ transform: [{ scale: heartScale.value }] }));
+
+  const toggleLike = async () => {
+    const nextLiked = !liked;
+    setLiked(nextLiked);
+    setLikeCount((c) => c + (nextLiked ? 1 : -1));
+    heartScale.value = withSequence(withSpring(1.3, { damping: 8 }), withSpring(1));
+    try {
+      await apiFetch(`/reel/${data.id}/like`, { method: nextLiked ? "POST" : "DELETE" });
+    } catch {
+      setLiked(!nextLiked);
+      setLikeCount((c) => c + (nextLiked ? -1 : 1));
+    }
+  };
+
+  return (
+    <View style={{ height, width: "100%" }}>
+      <Pressable style={StyleSheet.absoluteFill} onPress={toggleMute}>
+        {isActive ? (
+          <VideoView
+            player={player}
+            // `width`/`height: 100%` alongside the inset-based absoluteFill
+            // isn't redundant -- on web, <video> is a CSS replaced element,
+            // which (unlike a plain View) doesn't stretch to fill from
+            // `inset: 0` alone; it falls back to its intrinsic size unless a
+            // width/height is also set. Native RN layout has no such quirk.
+            style={[StyleSheet.absoluteFill, styles.videoFill]}
+            contentFit="cover"
+            nativeControls={false}
+          />
+        ) : data.thumbnailUrl ? (
+          <Image source={{ uri: data.thumbnailUrl }} style={[StyleSheet.absoluteFill, styles.videoFill]} />
+        ) : null}
+      </Pressable>
+
+      {isActive ? (
+        <View style={styles.muteBadge}>
+          <Ionicons name={muted ? "volume-mute" : "volume-high"} size={14} color="#fff" />
+        </View>
+      ) : null}
+
+      <View style={styles.bottomOverlay} pointerEvents="box-none">
+        <View style={styles.identityRow}>
+          <Avatar size={28} />
+          <ThemedText type="defaultSemiBold" style={styles.author}>
+            @{data.Author.username ?? "unknown"}
+          </ThemedText>
+        </View>
+        {data.caption ? (
+          <ThemedText style={styles.caption} numberOfLines={3}>
+            {data.caption}
+          </ThemedText>
+        ) : null}
+      </View>
+
+      <View style={styles.sideRail} pointerEvents="box-none">
+        <Pressable
+          onPress={toggleLike}
+          hitSlop={10}
+          style={styles.railItem}
+          accessibilityRole="button"
+          accessibilityLabel={liked ? "Unlike" : "Like"}
+        >
+          <Animated.View style={heartStyle}>
+            <Ionicons
+              name={liked ? "heart" : "heart-outline"}
+              size={30}
+              color={liked ? dangerColor : "#fff"}
+            />
+          </Animated.View>
+          <ThemedText style={styles.railLabel}>{likeCount}</ThemedText>
+        </Pressable>
+      </View>
+    </View>
+  );
+};
+
+export default ReelCard;
+
+const styles = StyleSheet.create({
+  videoFill: {
+    width: "100%",
+    height: "100%",
+  },
+  muteBadge: {
+    position: "absolute",
+    top: 16,
+    right: 16,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    borderRadius: 14,
+    padding: 6,
+  },
+  bottomOverlay: {
+    position: "absolute",
+    left: 16,
+    right: 80,
+    bottom: 28,
+    gap: 6,
+  },
+  identityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  author: {
+    color: "#fff",
+  },
+  caption: {
+    color: "#fff",
+  },
+  sideRail: {
+    position: "absolute",
+    right: 16,
+    bottom: 28,
+    alignItems: "center",
+    gap: 18,
+  },
+  railItem: {
+    alignItems: "center",
+    gap: 2,
+  },
+  railLabel: {
+    color: "#fff",
+    fontSize: 12,
+  },
+});

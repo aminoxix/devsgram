@@ -1,25 +1,91 @@
-import { StyleSheet, View } from "react-native";
+import { useRef, useState } from "react";
+import { FlatList, Pressable, StyleSheet, type ListViewToken } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { ScreenHeader } from "@/components/ScreenHeader";
+import ReelCard from "@/components/ReelCard";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { useReelsFeed } from "@/hooks/useReelsFeed";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import type { Reel } from "@/types/reel";
 
 const Reels = () => {
-  const mutedColor = useThemeColor({}, "textMuted");
+  const router = useRouter();
+  const { reels, error } = useReelsFeed();
+  const [itemHeight, setItemHeight] = useState(0);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const iconColor = useThemeColor({}, "icon");
+
+  // Only one reel should ever play at a time -- FlatList keeps a few
+  // neighboring items mounted for smooth scrolling, so without a
+  // viewability check every mounted video would start playing at once.
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+    const visible = viewableItems.find((v) => v.isViewable);
+    setActiveId(visible ? (visible.item as Reel).id : null);
+  }).current;
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
+
+  // Black is reserved for the actual video-bearing state below -- the
+  // empty/error states are plain app screens and should follow the app's
+  // own light/dark theme like every other screen, not look like video player
+  // chrome with nothing to show.
+  const renderBody = () => {
+    if (error) {
+      return (
+        <ThemedView style={styles.empty}>
+          <ThemedText type="muted" style={styles.emptyText}>
+            {error}
+          </ThemedText>
+        </ThemedView>
+      );
+    }
+    if (reels.length === 0) {
+      return (
+        <ThemedView style={styles.empty}>
+          <Ionicons name="film-outline" size={32} color={iconColor} />
+          <ThemedText type="muted" style={styles.emptyText}>
+            No reels yet. Be the first to post one.
+          </ThemedText>
+        </ThemedView>
+      );
+    }
+    if (itemHeight === 0) {
+      return null;
+    }
+    return (
+      <FlatList
+        style={styles.videoContainer}
+        data={reels}
+        keyExtractor={(reel) => reel.id}
+        renderItem={({ item }) => (
+          <ReelCard data={item} isActive={item.id === activeId} height={itemHeight} />
+        )}
+        pagingEnabled
+        showsVerticalScrollIndicator={false}
+        snapToInterval={itemHeight}
+        decelerationRate="fast"
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+      />
+    );
+  };
 
   return (
     <SafeAreaView style={styles.flex} edges={["top"]}>
-      <ThemedView style={styles.flex}>
-        <ScreenHeader title="Reels" subtitle="Short-form video, coming soon" />
-        <View style={styles.empty}>
-          <Ionicons name="film-outline" size={32} color={mutedColor} />
-          <ThemedText type="muted" style={styles.emptyText}>
-            Reels are on the roadmap — nothing to watch here yet.
-          </ThemedText>
-        </View>
+      <ThemedView style={styles.flex} onLayout={(e) => setItemHeight(e.nativeEvent.layout.height)}>
+        {renderBody()}
+
+        <Pressable
+          onPress={() => router.push("/reels/new")}
+          style={styles.newButton}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="New reel"
+        >
+          <Ionicons name="add" size={26} color="#fff" />
+        </Pressable>
       </ThemedView>
     </SafeAreaView>
   );
@@ -31,6 +97,10 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
   },
+  videoContainer: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
   empty: {
     flex: 1,
     alignItems: "center",
@@ -40,5 +110,16 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     textAlign: "center",
+  },
+  newButton: {
+    position: "absolute",
+    top: 16,
+    left: 16,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    borderRadius: 20,
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

@@ -30,7 +30,16 @@
       "expo-router",
       "expo-document-picker",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to pick a video for your reel.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to record a reel.",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record a reel with sound."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -94,6 +94,7 @@ function RootLayout() {
               name="communities/[communityId]/post"
               options={{ headerShown: false, presentation: "modal" }}
             />
+            <Stack.Screen name="reels/new" options={{ headerShown: false, presentation: "modal" }} />
             <Stack.Screen name="+not-found" />
           </Stack>
         </AuthGate>

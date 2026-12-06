@@ -2,7 +2,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { apiFetch, getErrorMessage } from "@/lib/api";
+import { apiFetch, getErrorMessage, uploadAsset } from "@/lib/api";
 import * as DocumentPicker from "expo-document-picker";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -45,29 +45,7 @@ const NewPost = () => {
       const picked = result.assets[0];
       const contentType = picked.mimeType?.toLowerCase() ?? "application/octet-stream";
 
-      const file = new FormData();
-      file.append("file", {
-        uri: picked.uri,
-        name: picked.name,
-        type: contentType,
-      } as any);
-
-      const uploadUrl = await apiFetch<string>("/asset/upload", {
-        method: "POST",
-        body: { fileName: picked.name },
-      });
-      if (!uploadUrl) return;
-      await fetch(uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: {
-          "Content-Type": contentType,
-          "x-ms-blob-type": "BlockBlob",
-        },
-      });
-      // uploadUrl carries a short-lived write SAS token in its query string;
-      // the blob's permanent, publicly-readable address is the URL without it.
-      const permanentUrl = uploadUrl.split("?")[0];
+      const permanentUrl = await uploadAsset(picked.uri, picked.name, contentType);
       setAssets((prev) => [...prev, permanentUrl]);
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't attach that file."));

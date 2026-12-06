@@ -344,15 +344,46 @@ until those are added to `devsgram-backend/.env`.
 - [ ] Frontend: a room screen (speaker tiles, raise-hand/listener list,
       mute controls), a "live now" indicator on the community screen.
 
-### Phase 7 — Reels — not started
+### Phase 7 — Reels ✅ done
 - [x] Nav slot + placeholder screen already exist (`app/(tabs)/reels.tsx`,
       added in Phase 4's tab-bar reorg) so the tab bar wouldn't need
       another reshuffle when this phase actually lands.
-- [ ] Backend: a `Reel` content type (short vertical video, distinct from
-      `Post` — different aspect ratio/length/feed ranking), video upload
-      via the existing Azure blob flow, thumbnail generation.
-- [ ] Frontend: a dedicated vertical swipeable feed, recording/picking a
-      video, basic trim before publish.
+- [x] Backend: a `Reel`/`ReelLike` content type (short vertical video,
+      distinct from `Post` -- its own feed/ranking/aspect ratio rather than
+      another `Post` variant), reusing the existing Azure blob upload flow.
+      Feed ranking is newest-first only -- a real "for you" ranking needs
+      engagement signals (watch time, replay rate) this project doesn't
+      track yet, same "infra this doesn't have" call Phase 6 (Live Rooms)
+      makes. Thumbnail generation is client-side only
+      (`expo-video-thumbnails`, native only) -- there's no server-side
+      video processing in this project, so a reel posted from web has no
+      poster frame.
+- [x] Frontend: a vertical swipeable feed (`FlatList` with paging +
+      viewability tracking so only the on-screen reel plays/decodes;
+      neighboring cards show their thumbnail as a static poster instead of
+      a live player), record/pick a video (`expo-image-picker`), caption,
+      like. No trim step before publish -- out of scope for this pass.
+- [x] Found and fixed a real pre-existing bug this surfaced: `/asset/upload`
+      had no auth guard at all, and even guarded, trusted the client's
+      filename as the literal blob name -- any authenticated user could
+      overwrite another user's blob by name collision, or request a SAS
+      token for an arbitrary extension. Fixed with `JwtAuthGuard` plus a
+      server-generated `${userId}/${randomUUID()}.${ext}` blob name checked
+      against an extension allowlist.
+- [x] Found and fixed a second pre-existing bug, in the already-shipped
+      post composer's upload code (`app/(tabs)/new.tsx`, unexercised until
+      now since this dev environment has no Azure credentials configured):
+      wrapping the picked file in `FormData` for a raw blob PUT doesn't do
+      what it looks like it does -- React Native's `FormData` encodes it as
+      genuine multipart/form-data around the real bytes, sent under a
+      `Content-Type` header that still claims the file's own mime type, so
+      Azure would store the boundary-wrapped multipart bytes verbatim as
+      the blob's content. Fixed by extracting one shared `uploadAsset()`
+      helper (`lib/api.ts`) that reads the local file into a `Blob` via
+      `fetch(uri).then(r => r.blob())` -- React Native's own `fetch`
+      supports this for local URIs the same way browsers do for remote
+      ones, no platform branch needed -- used by both the post composer and
+      the new reel composer.
 
 ### Phase 8 — Stories — not started
 - [ ] Backend: `Story` model (photo/video, 24h expiry, `viewedBy` list);

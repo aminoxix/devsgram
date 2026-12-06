@@ -80,3 +80,31 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 
   return data as T;
 }
+
+// Uploads a locally-picked file (image/video/pdf/audio) to the write-SAS URL
+// `/asset/upload` hands back, then returns its permanent, token-stripped
+// address. `fetch(uri).then(r => r.blob())` reads a local file://, content://,
+// or ph:// URI into a real Blob on native exactly the way it does for a
+// remote URL on web (RN's XHR sets responseType: 'blob' either way) -- so one
+// code path covers both platforms. Wrapping the file in FormData instead
+// (RN's own native module encodes that as genuine multipart/form-data, with
+// boundaries, around the file bytes) would corrupt the upload here: Azure's
+// raw blob PUT has no multipart parser, and the FormData encoding is sent
+// under the `Content-Type` header this still sets to the file's own mime
+// type, not `multipart/form-data`, so Azure would store the boundary-wrapped
+// bytes verbatim as the blob's content.
+export async function uploadAsset(uri: string, fileName: string, mimeType: string): Promise<string> {
+  const blob = await fetch(uri).then((r) => r.blob());
+  const uploadUrl = await apiFetch<string>("/asset/upload", {
+    method: "POST",
+    body: { fileName },
+  });
+  await fetch(uploadUrl, {
+    method: "PUT",
+    body: blob,
+    headers: { "Content-Type": mimeType, "x-ms-blob-type": "BlockBlob" },
+  });
+  // uploadUrl carries a short-lived write SAS token in its query string; the
+  // blob's permanent, publicly-readable address is the URL without it.
+  return uploadUrl.split("?")[0];
+}
