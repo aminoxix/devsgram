@@ -283,17 +283,40 @@ until those are added to `devsgram-backend/.env`.
       a scrollable list into a header icon button -- reachable without
       scrolling, consistent with Chat's compose-icon header pattern.
 
-### Phase 5 — Communities — not started
-- [ ] Backend: `Community` (name, slug, description, visibility), `Membership`
+### Phase 5 — Communities ✅ done
+- [x] Backend: `Community` (name, slug, description, visibility), `Membership`
       (user ↔ community, role: owner/moderator/member), `Channel` (a
-      community has one or more text channels) models; CRUD + join/leave
-      endpoints.
-- [ ] Frontend: browse/search communities, create one, a community's own
-      screen (member list, channel list), posting into a channel reuses the
-      post/comment models scoped to a channel instead of the public feed.
-- [ ] Permissions: only owners/moderators can edit community settings or
-      remove members; everything else follows the existing post-ownership
-      pattern already established in the backend.
+      community has one or more text channels) models; full CRUD +
+      join/leave/members/remove-member endpoints. `Post` gained an optional
+      `channelId` (null = public feed; set = a community post) -- every
+      existing post-reading path (`getAll`/`getAllPublished`/`getAllDrafts`,
+      global search, likes, comments, AI explain) was updated to exclude or
+      gate channel posts behind membership, not just the new endpoints.
+      `PRIVATE` visibility only affects the browse/search listing
+      (discoverability) -- anyone can still join via a direct link/id, no
+      invite step; a real invite/request-to-join flow is future work.
+      `MODERATOR` is a real schema role nothing promotes a member to yet --
+      every permission check that allows it currently only ever matches
+      `OWNER` in practice.
+- [x] Frontend: browse/search communities, create one, a community's own
+      screen (description, member count, join/leave, channel list, member
+      list, and an owner-only delete-community action with inline confirm
+      -- `leave()` refuses to let an owner leave, so delete is their only
+      in-app exit), a channel's post list (reusing `PostCard`), and a
+      simple channel post composer. Reachable via a new "Communities" icon
+      in the Home feed header rather than a 7th tab, so Phase 4's nav
+      layout stays as asked.
+- [x] Permissions: only owners/moderators can edit community settings,
+      remove members, or create channels; deleting the community is
+      owner-only. Posting/editing a post inside a channel re-checks the
+      author is still a member on every write, not just at creation.
+- [x] Found and fixed a real pre-existing gap this surfaced: `findPublishedPostOrThrow`
+      (shared by likes, comments, and AI explain) and global search had no
+      concept of channel membership at all -- a community's content,
+      including a PRIVATE one's, was fully readable/likeable/commentable by
+      any non-member who obtained a post id, and searchable by anyone.
+      Fixed by threading an optional `userId` through the shared helper and
+      adding `channelId: null` to the search query.
 
 ### Phase 6 — Live Rooms — not started
 - [ ] Research spike first: real-time audio needs either a managed WebRTC

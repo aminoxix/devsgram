@@ -86,6 +86,14 @@ function RootLayout() {
             <Stack.Screen name="(auth)" options={{ headerShown: false }} />
             <Stack.Screen name="chat/[conversationId]" options={{ headerShown: false }} />
             <Stack.Screen name="chat/new" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="communities/index" options={{ headerShown: false }} />
+            <Stack.Screen name="communities/new" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="communities/[communityId]/index" options={{ headerShown: false }} />
+            <Stack.Screen name="communities/[communityId]/[channelId]" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="communities/[communityId]/post"
+              options={{ headerShown: false, presentation: "modal" }}
+            />
             <Stack.Screen name="+not-found" />
           </Stack>
         </AuthGate>
