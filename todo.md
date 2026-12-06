@@ -297,7 +297,7 @@ until those are added to `devsgram-backend/.env`.
       invite step; a real invite/request-to-join flow is future work.
       `MODERATOR` is a real schema role nothing promotes a member to yet --
       every permission check that allows it currently only ever matches
-      `OWNER` in practice.
+      `OWNER` in practice. **Closed in the Phase 5 polish pass below.**
 - [x] Frontend: browse/search communities, create one, a community's own
       screen (description, member count, join/leave, channel list, member
       list, and an owner-only delete-community action with inline confirm
@@ -317,6 +317,21 @@ until those are added to `devsgram-backend/.env`.
       any non-member who obtained a post id, and searchable by anyone.
       Fixed by threading an optional `userId` through the shared helper and
       adding `channelId: null` to the search query.
+- [x] **Phase 5 polish pass** (`feat/p6-polish` backend / `feat/p7-polish`
+      frontend, stacked on the branches above): closed the `MODERATOR` gap
+      noted above -- owners can now promote a member to `MODERATOR`
+      (`PATCH /community/:id/members/:userId`), and owners/moderators can
+      demote a `MODERATOR` back to `MEMBER` at the same permission bar
+      `removeMember` already used (demotion is strictly milder than outright
+      removal, so gating it stricter would've been inconsistent). Also
+      shipped alongside this since they touched the same screens: login now
+      accepts a username or email in one `identifier` field (the old
+      `includes('@')` heuristic could permanently lock out a username
+      containing `@`), search ranks exact/prefix/contains matches the way
+      Instagram does (shared `sortByMatchRank` helper, applied to both user
+      and community-name search), and Search's tab now shows a Discover
+      feed by default with a clearable "Recent" search history on focus,
+      matching Instagram's pattern.
 
 ### Phase 6 — Live Rooms — not started
 - [ ] Research spike first: real-time audio needs either a managed WebRTC
