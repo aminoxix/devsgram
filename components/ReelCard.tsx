@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
+import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import Animated, {
   useAnimatedStyle,
@@ -45,6 +46,15 @@ const ReelCard = ({ data, isActive, height }: Props) => {
       player.pause();
     }
   }, [isActive, player]);
+
+  // AVPlayer/ExoPlayer stream over HTTP range requests (Azure Blob serves
+  // these by default) rather than waiting for the whole file -- playback
+  // starts once enough is buffered, and the player automatically stalls and
+  // resumes itself on a slow/dropped connection. status only reflects that
+  // automatic stall; it doesn't drive it, so there's nothing to implement
+  // for the resume itself, only the loading feedback during it.
+  const { status } = useEvent(player, "statusChange", { status: player.status });
+  const isBuffering = isActive && status === "loading";
 
   const [muted, setMuted] = useState(STARTS_MUTED);
   const toggleMute = () => {
@@ -97,6 +107,12 @@ const ReelCard = ({ data, isActive, height }: Props) => {
         ) : null}
       </Pressable>
 
+      {isBuffering ? (
+        <View style={[StyleSheet.absoluteFill, styles.bufferingOverlay]} pointerEvents="none">
+          <ActivityIndicator color="#fff" size="large" />
+        </View>
+      ) : null}
+
       {isActive ? (
         <View style={styles.muteBadge}>
           <Ionicons name={muted ? "volume-mute" : "volume-high"} size={14} color="#fff" />
@@ -145,6 +161,10 @@ const styles = StyleSheet.create({
   videoFill: {
     width: "100%",
     height: "100%",
+  },
+  bufferingOverlay: {
+    alignItems: "center",
+    justifyContent: "center",
   },
   muteBadge: {
     position: "absolute",
