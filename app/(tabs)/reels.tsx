@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlatList, Pressable, StyleSheet, type ListViewToken } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -26,6 +26,17 @@ const Reels = () => {
     setActiveId(visible ? (visible.item as Reel).id : null);
   }).current;
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
+
+  // onViewableItemsChanged only fires on a scroll event on some RN versions
+  // -- it does not run for the item that's already visible on initial mount.
+  // Without this, the first (or only) reel would never become active until
+  // the user scrolls, leaving it stuck showing its thumbnail forever instead
+  // of ever mounting a real player.
+  useEffect(() => {
+    if (activeId === null && reels.length > 0) {
+      setActiveId(reels[0].id);
+    }
+  }, [reels, activeId]);
 
   // Black is reserved for the actual video-bearing state below -- the
   // empty/error states are plain app screens and should follow the app's

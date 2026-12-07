@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
@@ -13,10 +13,13 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/api";
 import type { Post } from "@/types/post";
+import type { Reel } from "@/types/reel";
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const { user, logout } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [reels, setReels] = useState<Reel[]>([]);
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
   const dangerColor = useThemeColor({}, "danger");
@@ -27,10 +30,17 @@ export default function ProfileScreen() {
       .catch(() => setPosts([]));
   }, []);
 
+  const loadReels = useCallback(() => {
+    apiFetch<Reel[]>("/reel/mine")
+      .then((data) => setReels(Array.isArray(data) ? data : []))
+      .catch(() => setReels([]));
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       loadPosts();
-    }, [loadPosts]),
+      loadReels();
+    }, [loadPosts, loadReels]),
   );
 
   if (!user) {
@@ -90,6 +100,30 @@ export default function ProfileScreen() {
                   </View>
                 ))}
               </View>
+
+              {reels.length > 0 ? (
+                <View style={styles.reelsSection}>
+                  <View style={styles.reelsHeader}>
+                    <Ionicons name="film-outline" size={16} color={mutedColor} />
+                    <ThemedText type="defaultSemiBold">Reels</ThemedText>
+                  </View>
+                  <View style={styles.reelsGrid}>
+                    {reels.map((reel) => (
+                      <Pressable
+                        key={reel.id}
+                        style={[styles.reelCell, { backgroundColor: borderColor }]}
+                        onPress={() => router.push("/reels")}
+                      >
+                        {reel.thumbnailUrl ? (
+                          <Image source={{ uri: reel.thumbnailUrl }} style={styles.reelThumbnail} />
+                        ) : (
+                          <Ionicons name="film-outline" size={22} color={mutedColor} />
+                        )}
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
             </View>
           }
           ListEmptyComponent={
@@ -136,6 +170,31 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 15,
+  },
+  reelsSection: {
+    gap: 10,
+  },
+  reelsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  reelsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 2,
+  },
+  reelCell: {
+    // Three per row with 2px gaps: (100% - 2*gap) / 3.
+    width: "32.5%",
+    aspectRatio: 9 / 16,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  reelThumbnail: {
+    width: "100%",
+    height: "100%",
   },
   empty: {
     textAlign: "center",
