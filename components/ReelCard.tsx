@@ -26,12 +26,14 @@ const STARTS_MUTED = true;
 const ReelCard = ({ data, isActive, height }: Props) => {
   const dangerColor = useThemeColor({}, "danger");
 
-  // Only the active card gets a real player/decoder -- FlatList keeps
-  // neighboring items mounted for smooth scrolling, so without this every
-  // mounted card would decode and buffer its video at once. An inactive
-  // card shows its thumbnail (a static image) instead, and gets a real
-  // source via replaceAsync the moment it becomes active.
-  const player = useVideoPlayer(isActive ? data.videoUrl : null, (p) => {
+  // The player always has its real source -- toggling it between null and
+  // data.videoUrl based on isActive (an earlier version of this) made
+  // becoming active call player.replaceAsync() (async) and this card's own
+  // play()/pause() effect fire in the same instant, racing an in-flight
+  // source swap: play() could land before replaceAsync() resolved and get
+  // silently dropped. isActive still gates play()/pause() below and which
+  // view renders on top, just not the player's source.
+  const player = useVideoPlayer(data.videoUrl, (p) => {
     p.loop = true;
     p.muted = STARTS_MUTED;
   });

@@ -17,6 +17,11 @@ const Reels = () => {
   const [itemHeight, setItemHeight] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const iconColor = useThemeColor({}, "icon");
+  // Tracks whether the initial-mount default below has already run, so it
+  // fires once per feed load rather than re-firing (and fighting a
+  // legitimate "nothing visible mid-swipe" null) every time activeId
+  // happens to become null again later.
+  const hasDefaultedActiveId = useRef(false);
 
   // Only one reel should ever play at a time -- FlatList keeps a few
   // neighboring items mounted for smooth scrolling, so without a
@@ -33,10 +38,11 @@ const Reels = () => {
   // the user scrolls, leaving it stuck showing its thumbnail forever instead
   // of ever mounting a real player.
   useEffect(() => {
-    if (activeId === null && reels.length > 0) {
+    if (!hasDefaultedActiveId.current && reels.length > 0) {
+      hasDefaultedActiveId.current = true;
       setActiveId(reels[0].id);
     }
-  }, [reels, activeId]);
+  }, [reels]);
 
   // Black is reserved for the actual video-bearing state below -- the
   // empty/error states are plain app screens and should follow the app's
