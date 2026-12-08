@@ -8,6 +8,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 
 import { Avatar } from "@/components/Avatar";
 import { ThemedText } from "@/components/ThemedText";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { orderedStoryGroups, useStories } from "@/hooks/useStories";
 import { apiFetch } from "@/lib/api";
@@ -132,6 +133,7 @@ const StoryViewer = () => {
           <ThemedText style={styles.authorName} numberOfLines={1}>
             @{group.Author.username ?? "unknown"}
           </ThemedText>
+          <VerificationBadge tier={group.Author.verificationTier} />
           <ThemedText type="muted" style={styles.timestamp}>
             {formatRelativeTime(story.createdAt)}
           </ThemedText>

@@ -12,6 +12,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "./Avatar";
 import { ThemedText } from "./ThemedText";
+import { VerificationBadge } from "./VerificationBadge";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch } from "@/lib/api";
 import type { Reel } from "@/types/reel";
@@ -138,6 +139,7 @@ const ReelCard = ({ data, isActive, height }: Props) => {
           <ThemedText type="defaultSemiBold" style={styles.author}>
             @{data.Author.username ?? "unknown"}
           </ThemedText>
+          <VerificationBadge tier={data.Author.verificationTier} />
         </View>
         {data.caption ? (
           <ThemedText style={styles.caption} numberOfLines={3}>

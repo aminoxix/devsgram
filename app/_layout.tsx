@@ -97,6 +97,8 @@ function RootLayout() {
             <Stack.Screen name="reels/new" options={{ headerShown: false, presentation: "modal" }} />
             <Stack.Screen name="stories/new" options={{ headerShown: false, presentation: "modal" }} />
             <Stack.Screen name="stories/[authorId]" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="portfolio/edit" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="portfolio/[username]" options={{ headerShown: false }} />
             <Stack.Screen name="+not-found" />
           </Stack>
         </AuthGate>
