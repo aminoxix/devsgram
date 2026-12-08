@@ -1,17 +1,32 @@
-import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { Ionicons } from "@expo/vector-icons";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { apiFetch, getErrorMessage, uploadAsset } from "@/lib/api";
 import * as DocumentPicker from "expo-document-picker";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button, StyleSheet, TextInput } from "react-native";
-import { PostDTO } from "../../../backend/rc/post/dto/post.dto";
-const NewPost = () => {
-  const { control, handleSubmit } = useForm();
-  const [assets, setAssets] = useState<string[]>([]);
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { Post } from "@/types/post";
 
-  const form = useForm<PostDTO>({
+const NewPost = () => {
+  const [assets, setAssets] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const textColor = useThemeColor({}, "text");
+  const mutedColor = useThemeColor({}, "textMuted");
+  const borderColor = useThemeColor({}, "border");
+  const accentColor = useThemeColor({}, "tint");
+  const onAccentColor = useThemeColor({}, "onAccent");
+  const dangerColor = useThemeColor({}, "danger");
+
+  const { control, handleSubmit, reset } = useForm<Post>({
     defaultValues: {
       title: "",
       content: "",
@@ -26,172 +41,152 @@ const NewPost = () => {
       const result = await DocumentPicker.getDocumentAsync({
         type: ["application/pdf", "image/*", "video/*", "audio/*"],
       });
-      const file:
-        | FormData
-        | {
-            uri: string;
-            name: string;
-            type: string;
-          } = new FormData();
-      if (!result.assets) return;
-      const assets = result.assets[0];
-      file.append("file", {
-        uri: assets.uri,
-        name: assets.name,
-        type: assets.mimeType?.toLowerCase() ?? "",
-      } as any);
-      if (!assets) return;
-      const response = await fetch(
-        `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/asset/upload`,
-        {
-          method: "POST",
-          body: JSON.stringify({
-            fileName: assets.name,
-          }),
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": "*",
-          },
-        },
-      );
-      const url = await response.text();
-      if (!url) return;
-      const res = await fetch(url ?? "", {
-        method: "PUT",
-        body: file,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Content-Type": String("type" in file ? file.type : ""),
-          "x-ms-blob-type": "BlockBlob",
-          mode: "no-cors",
-        },
-      });
-      console.log(res.url);
-      setAssets((prev) => [...prev, res.url]);
+      if (!result.assets || result.assets.length === 0) return;
+      const picked = result.assets[0];
+      const contentType = picked.mimeType?.toLowerCase() ?? "application/octet-stream";
+
+      const permanentUrl = await uploadAsset(picked.uri, picked.name, contentType);
+      setAssets((prev) => [...prev, permanentUrl]);
     } catch (e) {
-      console.error(e);
+      setError(getErrorMessage(e, "Couldn't attach that file."));
     }
   };
 
-  // const onSubmit = async (data: PostDTO) => {
-  //   try {
-  //     const response = await fetch(
-  //       `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/create`,
-  //       {
-  //         method: "POST",
-  //         body: JSON.stringify(data),
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           "Access-Control-Allow-Origin": "*",
-  //         },
-  //       }
-  //     );
-  //     const res = await response.text();
-  //     console.log(res);
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
-
   const onSubmit = (published: boolean) =>
     handleSubmit(async (data) => {
+      setError(null);
       try {
-        const response = await fetch(
-          `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/create`,
-          {
-            method: "POST",
-            body: JSON.stringify({
-              ...data,
-              assets,
-              published,
-              authorId: "clxqfye9g00007cwxesm2v0mu",
-            }),
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": "*",
-            },
-          },
-        );
-        const res = await response.text();
-        console.log(res);
+        await apiFetch("/post/create", {
+          method: "POST",
+          body: { ...data, assets, published },
+        });
+        reset();
+        setAssets([]);
+        router.replace("/");
       } catch (e) {
-        console.error(e);
+        setError(getErrorMessage(e, "Couldn't save that post. Try again."));
       }
     });
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-      headerImage={
-        <Ionicons size={310} name="code-slash" style={styles.headerImage} />
-      }
-    >
-      <ThemedText type="title">New Post</ThemedText>
-      <ThemedText type="subtitle">Title</ThemedText>
-      <Controller
-        control={control}
-        name="title"
-        render={({ field: { value, onChange, onBlur } }) => (
-          <TextInput
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            style={{
-              height: 40,
-              borderColor: "gray",
-              borderWidth: 1,
-              padding: 10,
-            }}
-            placeholder="Title"
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader title="New post" subtitle="Share a snippet, a TIL, a bug you fixed" />
+        <ScrollView contentContainerStyle={styles.body}>
+          <ThemedText type="muted">Title</ThemedText>
+          <Controller
+            control={control}
+            name="title"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder="Title"
+                placeholderTextColor={mutedColor}
+                style={[styles.input, { borderColor, color: textColor }]}
+              />
+            )}
           />
-        )}
-      />
-      <ThemedText type="subtitle">Content</ThemedText>
-      <Controller
-        control={control}
-        name="content"
-        render={({ field: { value, onChange, onBlur } }) => (
-          <TextInput
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            style={{
-              height: 40,
-              borderColor: "gray",
-              borderWidth: 1,
-              padding: 10,
-            }}
-            placeholder="Write your thoughts..."
+          <ThemedText type="muted">Content</ThemedText>
+          <Controller
+            control={control}
+            name="content"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <TextInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder="Write your thoughts..."
+                placeholderTextColor={mutedColor}
+                multiline
+                style={[styles.input, styles.multilineInput, { borderColor, color: textColor }]}
+              />
+            )}
           />
-        )}
-      />
-      <ThemedText type="subtitle">Assets</ThemedText>
-      <Button title="Pick Document" onPress={pickDocument} />
-      <ThemedView style={styles.buttonContainer}>
-        <Button title="Drafts" onPress={onSubmit(false)} />
-        <Button title="Publish" color="green" onPress={onSubmit(true)} />
-        <Button title="Discard" color="red" onPress={() => form.reset()} />
+          <ThemedText type="muted">Assets</ThemedText>
+          <Pressable
+            onPress={pickDocument}
+            style={[styles.secondaryButton, { borderColor }]}
+          >
+            <ThemedText>Pick document</ThemedText>
+          </Pressable>
+
+          {error ? (
+            <ThemedText type="muted" style={{ color: dangerColor }}>
+              {error}
+            </ThemedText>
+          ) : null}
+
+          <ThemedView style={styles.actionsRow}>
+            <Pressable
+              onPress={() => onSubmit(false)()}
+              style={[styles.secondaryButton, styles.actionButton, { borderColor }]}
+            >
+              <ThemedText>Save draft</ThemedText>
+            </Pressable>
+            <Pressable
+              onPress={() => onSubmit(true)()}
+              style={[styles.primaryButton, styles.actionButton, { backgroundColor: accentColor }]}
+            >
+              <ThemedText style={{ color: onAccentColor }}>Publish</ThemedText>
+            </Pressable>
+          </ThemedView>
+          <Pressable onPress={() => reset()}>
+            <ThemedText type="link" style={styles.discard}>
+              Discard
+            </ThemedText>
+          </Pressable>
+        </ScrollView>
       </ThemedView>
-    </ParallaxScrollView>
+    </SafeAreaView>
   );
 };
 
 export default NewPost;
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: "#808080",
-    bottom: -90,
-    left: -35,
-    position: "absolute",
+  flex: {
+    flex: 1,
   },
-  titleContainer: {
-    flexDirection: "row",
-    gap: 8,
+  body: {
+    padding: 20,
+    gap: 10,
   },
-  buttonContainer: {
+  input: {
+    height: 44,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    fontSize: 15,
+    marginBottom: 8,
+  },
+  multilineInput: {
+    height: 120,
+    paddingTop: 12,
+    textAlignVertical: "top",
+  },
+  secondaryButton: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  actionsRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 2,
+    gap: 10,
+    marginTop: 12,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  primaryButton: {
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  discard: {
+    textAlign: "center",
+    marginTop: 16,
   },
 });

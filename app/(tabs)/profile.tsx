@@ -1,124 +1,203 @@
+import { useCallback, useState } from "react";
+import { FlatList, Image, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { StyleSheet, Image, Platform } from "react-native";
 
-import { Collapsible } from "@/components/Collapsible";
-import { ExternalLink } from "@/components/ExternalLink";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { Avatar } from "@/components/Avatar";
+import PostCard from "@/components/PostCard";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { useAuth } from "@/contexts/AuthContext";
+import { apiFetch } from "@/lib/api";
+import type { Post } from "@/types/post";
+import type { Reel } from "@/types/reel";
 
-export default function TabTwoScreen() {
+export default function ProfileScreen() {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [reels, setReels] = useState<Reel[]>([]);
+  const mutedColor = useThemeColor({}, "textMuted");
+  const borderColor = useThemeColor({}, "border");
+  const dangerColor = useThemeColor({}, "danger");
+
+  const loadPosts = useCallback(() => {
+    apiFetch<Post[]>("/post/all")
+      .then((data) => setPosts(Array.isArray(data) ? data : []))
+      .catch(() => setPosts([]));
+  }, []);
+
+  const loadReels = useCallback(() => {
+    apiFetch<Reel[]>("/reel/mine")
+      .then((data) => setReels(Array.isArray(data) ? data : []))
+      .catch(() => setReels([]));
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadPosts();
+      loadReels();
+    }, [loadPosts, loadReels]),
+  );
+
+  if (!user) {
+    return null;
+  }
+
+  const publishedPosts = posts.filter((p) => p.published);
+  const stats = [
+    { label: "Posts", icon: "document-text-outline" as const, value: publishedPosts.length },
+    { label: "Streak", icon: "flame-outline" as const, value: user.currentStreak },
+    { label: "XP", icon: "trophy-outline" as const, value: user.xp },
+  ];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-      headerImage={
-        <Ionicons size={310} name="code-slash" style={styles.headerImage} />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Profile</ThemedText>
-      </ThemedView>
-      <ThemedText>
-        This app includes example code to help you get started.
-      </ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{" "}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText>{" "}
-          and{" "}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in{" "}
-          <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{" "}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the
-          web version, press <ThemedText type="defaultSemiBold">w</ThemedText>{" "}
-          in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the{" "}
-          <ThemedText type="defaultSemiBold">@2x</ThemedText> and{" "}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to
-          provide files for different screen densities
-        </ThemedText>
-        <Image
-          source={require("@/assets/images/react-logo.png")}
-          style={{ alignSelf: "center" }}
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader
+          title="Profile"
+          right={
+            <Pressable
+              onPress={logout}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Sign out"
+            >
+              <Ionicons name="log-out-outline" size={22} color={dangerColor} />
+            </Pressable>
+          }
         />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Custom fonts">
-        <ThemedText>
-          Open <ThemedText type="defaultSemiBold">app/_layout.tsx</ThemedText>{" "}
-          to see how to load{" "}
-          <ThemedText style={{ fontFamily: "SpaceMono" }}>
-            custom fonts such as this one.
-          </ThemedText>
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/versions/latest/sdk/font">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{" "}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook
-          lets you inspect what the user's current color scheme is, and so you
-          can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{" "}
-          <ThemedText type="defaultSemiBold">
-            components/HelloWave.tsx
-          </ThemedText>{" "}
-          component uses the powerful{" "}
-          <ThemedText type="defaultSemiBold">
-            react-native-reanimated
-          </ThemedText>{" "}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The{" "}
-              <ThemedText type="defaultSemiBold">
-                components/ParallaxScrollView.tsx
-              </ThemedText>{" "}
-              component provides a parallax effect for the header image.
+        <FlatList
+          data={publishedPosts}
+          keyExtractor={(post) => post.id}
+          renderItem={({ item }) => <PostCard data={item} />}
+          contentContainerStyle={styles.listContent}
+          ListHeaderComponent={
+            <View style={styles.body}>
+              <View style={styles.identity}>
+                <Avatar size={56} />
+                <View style={styles.identityText}>
+                  <ThemedText type="defaultSemiBold">
+                    @{user.username ?? "unnamed"}
+                  </ThemedText>
+                  <ThemedText type="muted" numberOfLines={2}>
+                    {user.bio ?? user.email}
+                  </ThemedText>
+                </View>
+              </View>
+
+              <View style={[styles.statsRow, { borderColor }]}>
+                {stats.map((stat) => (
+                  <View key={stat.label} style={styles.statItem}>
+                    <Ionicons name={stat.icon} size={18} color={mutedColor} />
+                    <ThemedText type="mono" style={styles.statValue}>
+                      {stat.value}
+                    </ThemedText>
+                    <ThemedText type="muted">{stat.label}</ThemedText>
+                  </View>
+                ))}
+              </View>
+
+              {reels.length > 0 ? (
+                <View style={styles.reelsSection}>
+                  <View style={styles.reelsHeader}>
+                    <Ionicons name="film-outline" size={16} color={mutedColor} />
+                    <ThemedText type="defaultSemiBold">Reels</ThemedText>
+                  </View>
+                  <View style={styles.reelsGrid}>
+                    {reels.map((reel) => (
+                      <Pressable
+                        key={reel.id}
+                        style={[styles.reelCell, { backgroundColor: borderColor }]}
+                        onPress={() => router.push("/reels")}
+                      >
+                        {reel.thumbnailUrl ? (
+                          <Image source={{ uri: reel.thumbnailUrl }} style={styles.reelThumbnail} />
+                        ) : (
+                          <Ionicons name="film-outline" size={22} color={mutedColor} />
+                        )}
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
+            </View>
+          }
+          ListEmptyComponent={
+            <ThemedText type="muted" style={styles.empty}>
+              No published posts yet.
             </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+          }
+        />
+      </ThemedView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: "#808080",
-    bottom: -90,
-    left: -35,
-    position: "absolute",
+  flex: {
+    flex: 1,
   },
-  titleContainer: {
+  listContent: {
+    paddingBottom: 24,
+  },
+  body: {
+    padding: 20,
+    gap: 24,
+  },
+  identity: {
     flexDirection: "row",
-    gap: 8,
+    alignItems: "center",
+    gap: 14,
+  },
+  identityText: {
+    flex: 1,
+    gap: 2,
+  },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  statItem: {
+    alignItems: "center",
+    gap: 4,
+  },
+  statValue: {
+    fontSize: 15,
+  },
+  reelsSection: {
+    gap: 10,
+  },
+  reelsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  reelsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 2,
+  },
+  reelCell: {
+    // Three per row with 2px gaps: (100% - 2*gap) / 3.
+    width: "32.5%",
+    aspectRatio: 9 / 16,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  reelThumbnail: {
+    width: "100%",
+    height: "100%",
+  },
+  empty: {
+    textAlign: "center",
+    marginTop: 24,
   },
 });

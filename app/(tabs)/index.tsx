@@ -1,91 +1,79 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { FlatList, Pressable, StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
 import PostCard from "@/components/PostCard";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { StoriesTray } from "@/components/StoriesTray";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { Image, StyleSheet, Platform } from "react-native";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { PostDTO } from "../../../backend/src/post/dto/post.dto";
+import { usePublishedPosts } from "@/hooks/usePublishedPosts";
+import { useThemeColor } from "@/hooks/useThemeColor";
 
 export default function HomeScreen() {
-  const [draftPosts, setDraftPosts] = useState<PostDTO[]>([]);
-  const [publishedPosts, setPublishedPosts] = useState<PostDTO[]>([]);
+  const { posts: publishedPosts, error, reload } = usePublishedPosts();
+  const [refreshing, setRefreshing] = useState(false);
+  const router = useRouter();
+  const tintColor = useThemeColor({}, "tint");
+  const dangerColor = useThemeColor({}, "danger");
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/published`
-        );
-        const data = await response.json();
-        setPublishedPosts(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          `${process.env.EXPO_PUBLIC_BACKEND_ENDPOINT}/post/drafts`
-        );
-        const data = await response.json();
-        setDraftPosts(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchData();
-  }, []);
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await reload();
+    setRefreshing(false);
+  };
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader
+          title="devsgram"
+          subtitle="What are you building today?"
+          right={
+            <Pressable
+              onPress={() => router.push("/communities")}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Communities"
+            >
+              <Ionicons name="people-outline" size={22} color={tintColor} />
+            </Pressable>
+          }
         />
-      }
-    >
-      <ThemedView style={styles.stepContainer}>
-        <ThemedView style={styles.titleContainer}></ThemedView>
-        <ThemedText type="subtitle">Published</ThemedText>
-        <ThemedView>
-          {publishedPosts.map((post) => (
-            <PostCard key={post.id} data={post} />
-          ))}
-        </ThemedView>
-        <ThemedText type="subtitle">Drafts</ThemedText>
-        <ThemedView>
-          {draftPosts.map((post) => (
-            <PostCard key={post.id} data={post} />
-          ))}
-        </ThemedView>
+        <FlatList
+          data={publishedPosts}
+          keyExtractor={(post) => post.id}
+          renderItem={({ item }) => <PostCard data={item} />}
+          contentContainerStyle={styles.listContent}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          ListHeaderComponent={<StoriesTray />}
+          ListEmptyComponent={
+            <ThemedText
+              type="muted"
+              style={[styles.empty, error ? { color: dangerColor } : undefined]}
+            >
+              {error ?? "No posts yet. Be the first to share something."}
+            </ThemedText>
+          }
+        />
       </ThemedView>
-    </ParallaxScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+  flex: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  listContent: {
+    paddingTop: 16,
+    paddingBottom: 24,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: "absolute",
+  empty: {
+    textAlign: "center",
+    marginTop: 40,
   },
 });

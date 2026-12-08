@@ -1,25 +1,70 @@
 import "../global.css";
 
 import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from "@expo-google-fonts/inter";
+import {
+  JetBrainsMono_400Regular,
+  JetBrainsMono_500Medium,
+  JetBrainsMono_700Bold,
+} from "@expo-google-fonts/jetbrains-mono";
+import { useFonts } from "expo-font";
+import {
   DarkTheme,
   DefaultTheme,
+  Stack,
   ThemeProvider,
-} from "@react-navigation/native";
-import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+  useRouter,
+  useSegments,
+} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
+function AuthGate({ children }: { children: React.ReactNode }) {
+  const { user, isLoading } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+  const inAuthGroup = segments[0] === "(auth)";
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!user && !inAuthGroup) {
+      router.replace("/login");
+    } else if (user && inAuthGroup) {
+      router.replace("/");
+    }
+  }, [user, isLoading, inAuthGroup, router]);
+
+  // Don't mount a screen that doesn't match the auth state: it would fire
+  // its own data fetches (e.g. an authed /post/all call) before the redirect
+  // above has a chance to run.
+  if (isLoading) return null;
+  if (!user && !inAuthGroup) return null;
+  if (user && inAuthGroup) return null;
+
+  return <>{children}</>;
+}
+
 function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    JetBrainsMono_400Regular,
+    JetBrainsMono_500Medium,
+    JetBrainsMono_700Bold,
   });
 
   useEffect(() => {
@@ -34,10 +79,28 @@ function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
+      <AuthProvider>
+        <AuthGate>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            <Stack.Screen name="chat/[conversationId]" options={{ headerShown: false }} />
+            <Stack.Screen name="chat/new" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="communities/index" options={{ headerShown: false }} />
+            <Stack.Screen name="communities/new" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="communities/[communityId]/index" options={{ headerShown: false }} />
+            <Stack.Screen name="communities/[communityId]/[channelId]" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="communities/[communityId]/post"
+              options={{ headerShown: false, presentation: "modal" }}
+            />
+            <Stack.Screen name="reels/new" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="stories/new" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="stories/[authorId]" options={{ headerShown: false, presentation: "modal" }} />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+        </AuthGate>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

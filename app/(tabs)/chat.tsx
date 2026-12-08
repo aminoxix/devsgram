@@ -1,32 +1,170 @@
-import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { useCallback, useRef, useState } from "react";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect, useRouter } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { Avatar } from "@/components/Avatar";
+import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
-import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet } from "react-native";
+import { ThemedView } from "@/components/ThemedView";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { useAuth } from "@/contexts/AuthContext";
+import { apiFetch, getErrorMessage } from "@/lib/api";
+import { formatRelativeTime } from "@/utils/formatRelativeTime";
+import { getConversationTitle } from "@/utils/conversation";
+import type { Conversation } from "@/types/conversation";
 
 const Chat = () => {
+  const { user } = useAuth();
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const mutedColor = useThemeColor({}, "textMuted");
+  const borderColor = useThemeColor({}, "border");
+  const tintColor = useThemeColor({}, "tint");
+  const dangerColor = useThemeColor({}, "danger");
+  const router = useRouter();
+
+  // Guards against an older request's response landing after a newer one
+  // (e.g. a fast focus -> blur -> focus), so stale data can't win the race.
+  const requestIdRef = useRef(0);
+
+  const loadConversations = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    try {
+      const data = await apiFetch<Conversation[]>("/conversation");
+      if (requestIdRef.current !== requestId) return;
+      setConversations(Array.isArray(data) ? data : []);
+      setError(null);
+    } catch (e) {
+      if (requestIdRef.current !== requestId) return;
+      setError(getErrorMessage(e, "Couldn't load your conversations."));
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
+      loadConversations();
+    }, [loadConversations, user]),
+  );
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadConversations();
+    setRefreshing(false);
+  };
+
+  if (!user) return null;
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-      headerImage={
-        <Ionicons size={310} name="code-slash" style={styles.headerImage} />
-      }
-    >
-      <ThemedText type="title">Chat</ThemedText>
-    </ParallaxScrollView>
+    <SafeAreaView style={styles.flex} edges={["top"]}>
+      <ThemedView style={styles.flex}>
+        <ScreenHeader
+          title="Chat"
+          subtitle="Direct messages with other devs"
+          right={
+            <Pressable
+              onPress={() => router.push("/chat/new")}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="New message"
+            >
+              <Ionicons name="create-outline" size={22} color={tintColor} />
+            </Pressable>
+          }
+        />
+        {error ? (
+          <ThemedText type="muted" style={[styles.error, { color: dangerColor }]}>
+            {error}
+          </ThemedText>
+        ) : null}
+        <FlatList
+          data={conversations}
+          keyExtractor={(item) => item.id}
+          style={styles.flex}
+          contentContainerStyle={styles.listContent}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          renderItem={({ item }) => {
+            const title = getConversationTitle(item, user.id);
+            const lastMessage = item.messages?.[0];
+            return (
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/chat/[conversationId]",
+                    params: { conversationId: item.id, title },
+                  })
+                }
+                style={[styles.row, { borderBottomColor: borderColor }]}
+              >
+                <Avatar size={44} />
+                <View style={styles.rowText}>
+                  <ThemedText type="defaultSemiBold">{title}</ThemedText>
+                  <ThemedText type="muted" numberOfLines={1}>
+                    {lastMessage?.content ?? "No messages yet"}
+                  </ThemedText>
+                </View>
+                {lastMessage ? (
+                  <ThemedText type="muted" style={styles.timestamp}>
+                    {formatRelativeTime(lastMessage.createdAt)}
+                  </ThemedText>
+                ) : null}
+              </Pressable>
+            );
+          }}
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Ionicons name="chatbubbles-outline" size={32} color={mutedColor} />
+              <ThemedText type="muted" style={styles.emptyText}>
+                No conversations yet.
+              </ThemedText>
+            </View>
+          }
+        />
+      </ThemedView>
+    </SafeAreaView>
   );
 };
 
 export default Chat;
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: "#808080",
-    bottom: -90,
-    left: -35,
-    position: "absolute",
+  flex: {
+    flex: 1,
   },
-  titleContainer: {
+  error: {
+    textAlign: "center",
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
+  listContent: {
+    flexGrow: 1,
+  },
+  row: {
     flexDirection: "row",
-    gap: 8,
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  rowText: {
+    flex: 1,
+    gap: 2,
+  },
+  timestamp: {
+    fontSize: 12,
+  },
+  empty: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  emptyText: {
+    textAlign: "center",
   },
 });
