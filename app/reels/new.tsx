@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Keyboard, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import * as VideoThumbnails from "expo-video-thumbnails";
+import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch, getErrorMessage, uploadAsset } from "@/lib/api";
+import { extensionForMimeType as extensionFor, VIDEO_EXPORT_PRESET } from "@/lib/media";
 import type { Reel } from "@/types/reel";
 
 type PickedVideo = {
@@ -17,15 +19,6 @@ type PickedVideo = {
   mimeType: string;
   fileName: string;
 };
-
-// The blob name just needs to be unique and keep a real extension (Azure
-// doesn't infer content type from bytes) -- the picker's own fileName is
-// `null` more often than not for a camera recording or a library video on
-// some Android ContentProviders, so this can't just reuse it like the post
-// composer's document picker does.
-function extensionFor(mimeType: string): string {
-  return mimeType.includes("quicktime") ? "mov" : "mp4";
-}
 
 const NewReel = () => {
   const router = useRouter();
@@ -45,13 +38,26 @@ const NewReel = () => {
   const previewPlayer = useVideoPlayer(video?.uri ?? null, (p) => {
     p.loop = true;
     p.muted = true;
-    p.play();
   });
+  const { status: previewStatus } = useEvent(previewPlayer, "statusChange", {
+    status: previewPlayer.status,
+  });
+  // Swapping the player's source after creation goes through expo-video's
+  // async replaceAsync(), so play() has to wait until the new source is
+  // actually ready -- calling it in the same tick as the swap (e.g. from the
+  // `setup` callback above, which only runs once at creation) races the swap
+  // and gets silently dropped.
+  useEffect(() => {
+    if (video && previewStatus === "readyToPlay") previewPlayer.play();
+  }, [video?.uri, previewStatus, previewPlayer]);
 
   const handlePicked = async (result: ImagePicker.ImagePickerResult) => {
     if (result.canceled || result.assets.length === 0) return;
     const asset = result.assets[0];
     const mimeType = asset.mimeType ?? "video/mp4";
+    // The picker's own fileName is `null` more often than not for a camera
+    // recording or a library video on some Android ContentProviders, so this
+    // can't just reuse it like the post composer's document picker does.
     setVideo({ uri: asset.uri, mimeType, fileName: asset.fileName ?? `reel.${extensionFor(mimeType)}` });
     setThumbnailUri(null);
     setError(null);
@@ -79,7 +85,7 @@ const NewReel = () => {
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["videos"],
       videoMaxDuration: 60,
-      videoExportPreset: ImagePicker.VideoExportPreset.MediumQuality,
+      videoExportPreset: VIDEO_EXPORT_PRESET,
     });
     await handlePicked(result);
   };
@@ -102,7 +108,7 @@ const NewReel = () => {
     // dev client build rather than Expo Go.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["videos"],
-      videoExportPreset: ImagePicker.VideoExportPreset.MediumQuality,
+      videoExportPreset: VIDEO_EXPORT_PRESET,
     });
     await handlePicked(result);
   };

@@ -6,6 +6,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { StoriesTray } from "@/components/StoriesTray";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { usePublishedPosts } from "@/hooks/usePublishedPosts";
@@ -48,6 +49,7 @@ export default function HomeScreen() {
           contentContainerStyle={styles.listContent}
           refreshing={refreshing}
           onRefresh={onRefresh}
+          ListHeaderComponent={<StoriesTray />}
           ListEmptyComponent={
             <ThemedText
               type="muted"
