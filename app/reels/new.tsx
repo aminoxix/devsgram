@@ -76,7 +76,11 @@ const NewReel = () => {
       setError("Camera access is needed to record a reel.");
       return;
     }
-    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ["videos"], videoMaxDuration: 60 });
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["videos"],
+      videoMaxDuration: 60,
+      videoExportPreset: ImagePicker.VideoExportPreset.MediumQuality,
+    });
     await handlePicked(result);
   };
 
@@ -86,7 +90,20 @@ const NewReel = () => {
       setError("Photo library access is needed to pick a video.");
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["videos"] });
+    // iOS defaults to Passthrough (no re-encode), which can hand us a
+    // multi-hundred-MB 4K/HEVC file straight off the device -- MediumQuality
+    // re-encodes to a capped-bitrate H.264 .mp4 before we ever upload it,
+    // which is most of why playback was slow to start. expo-image-picker
+    // does this transcode itself (VideoUtils.swift), not through the
+    // deprecated UIImagePickerController API, so it applies to both the
+    // camera and the modern PHPicker-based library picker above. Android has
+    // no equivalent option here -- videoExportPreset is iOS-only, and a real
+    // fix there needs a native transcoder (e.g. ffmpeg-kit), which needs a
+    // dev client build rather than Expo Go.
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["videos"],
+      videoExportPreset: ImagePicker.VideoExportPreset.MediumQuality,
+    });
     await handlePicked(result);
   };
 

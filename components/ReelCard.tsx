@@ -34,20 +34,19 @@ const ReelCard = ({ data, isActive, height }: Props) => {
   // source swap: play() could land before replaceAsync() resolved and get
   // silently dropped. isActive still gates play()/pause() below and which
   // view renders on top, just not the player's source.
-  // TODO(perf): playback itself is noticeably slow to start on real devices.
-  // The spinner above makes the wait visible, but doesn't shorten it. The
-  // likely biggest cause: expo-image-picker's default export preset is
-  // "Passthrough" (no re-encode), so an iPhone can upload its raw 4K/HEVC
-  // capture as-is -- a much bigger file over the same connection than a
-  // compressed one would be. Candidates for later, roughly in order of
-  // expected impact: (1) re-encode on upload -- either force a lower
-  // VideoExportPreset client-side, or transcode server-side to a capped
-  // resolution/bitrate H.264 -- so there's just less to pull over the wire;
-  // (2) put a CDN (Azure CDN/Front Door) in front of the blob account to cut
-  // round-trip latency to the device; (3) real adaptive streaming (HLS/DASH
-  // renditions generated at upload time) so a slow connection drops to a
-  // lower-bitrate rendition instead of stalling on the one file; (4) prefetch
-  // the next reel's video while the current one is still playing.
+  // TODO(perf): playback can still be slow to start. iOS now re-encodes to a
+  // capped-bitrate MediumQuality .mp4 on upload instead of passing through
+  // the raw 4K/HEVC capture (see reels/new.tsx) -- Android has no equivalent
+  // yet, since expo-image-picker's videoExportPreset is iOS-only and a real
+  // fix there needs a native transcoder (e.g. ffmpeg-kit), which needs a dev
+  // client build rather than Expo Go. Remaining candidates, roughly in order
+  // of expected impact: (1) an Android/ffmpeg-kit equivalent of the iOS
+  // re-encode; (2) a CDN (Azure CDN/Front Door) in front of the blob account
+  // to cut round-trip latency to the device; (3) real adaptive streaming
+  // (HLS/DASH renditions generated at upload time) so a slow connection
+  // drops to a lower-bitrate rendition instead of stalling on the one file;
+  // (4) prefetch the next reel's video while the current one is still
+  // playing.
   const player = useVideoPlayer(data.videoUrl, (p) => {
     p.loop = true;
     p.muted = STARTS_MUTED;
