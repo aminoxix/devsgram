@@ -385,12 +385,38 @@ until those are added to `devsgram-backend/.env`.
       ones, no platform branch needed -- used by both the post composer and
       the new reel composer.
 
-### Phase 8 — Stories — not started
-- [ ] Backend: `Story` model (photo/video, 24h expiry, `viewedBy` list);
-      a cron/scheduled cleanup for expired stories (or a `published &&
-      expiresAt > now()` filter if deferring the cleanup job).
-- [ ] Frontend: a stories tray at the top of the feed, full-screen story
-      viewer with tap-to-advance, a simple capture flow.
+### Phase 8 — Stories ✅ done
+- [x] Backend: `Story`/`StoryView` models (photo/video, `expiresAt` stored
+      at create-time as `now() + 24h`). No cleanup cron job -- same
+      read-time-expiry pattern as `effectiveStreak()` in
+      `src/common/date.helpers.ts` -- every read filters
+      `expiresAt: { gt: now() }` at query time instead. `StoryView` doubles
+      as the viewed/unviewed ring state and a future "who viewed my story"
+      list; self-views are excluded (an author viewing their own story
+      never creates a row).
+- [x] Frontend: `StoriesTray` atop the Home feed (own stack first, then
+      others unseen-first), a capture screen (`app/stories/new.tsx`,
+      camera/library, image or video), and a full-screen tap-to-advance
+      viewer (`app/stories/[authorId].tsx`) -- image auto-advance on a
+      timer, video auto-advance on `playToEnd`, shared ordering between
+      tray and viewer so tap order always matches swipe order.
+- [x] Backend PR #11, frontend PR #12 -- 8-angle review ran on both.
+      Backend: fixed stack ordering (was newest-first, should be
+      playback/oldest-first), `markViewed()` not excluding self-views, and
+      `delete()` 404ing on an already-expired story with no recovery path;
+      added a missing `@@index([expiresAt])`.
+      Frontend: found and fixed a real reintroduced bug -- the viewer and
+      the capture preview both recreated the exact `replaceAsync()`/
+      `play()` video race `ReelCard.tsx` had already hit and documented
+      (play() firing in the same tick as an async source swap); fixed by
+      gating `play()` on the player's `status` reaching `"readyToPlay"` --
+      same pattern then applied to the pre-existing, previously-unnoticed
+      instance of this bug in the reel capture preview. Also fixed: the
+      viewer silently falling back to group index 0 on an author-not-found
+      race, a redundant mark-viewed POST on re-view, a dead `reload()` call
+      that couldn't reach the tray's state, and `extensionFor`/
+      `MediumQuality` duplicated between the reel and story capture
+      screens (now shared via `lib/media.ts`).
 
 ### Phase 9 — Verification & portfolios — not started
 - [ ] Backend: a `Portfolio` model (title, sections/blocks, each block
