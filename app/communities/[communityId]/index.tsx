@@ -10,6 +10,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import type { CommunityDetail, CommunityMember } from "@/types/community";
+import type { PublicLiveRoom } from "@/types/liveRoom";
 
 const CommunityScreen = () => {
   const { communityId } = useLocalSearchParams<{ communityId: string }>();
@@ -24,6 +25,8 @@ const CommunityScreen = () => {
   const [expandedMemberId, setExpandedMemberId] = useState<string | null>(null);
   const [memberActionPending, setMemberActionPending] = useState(false);
   const [memberActionError, setMemberActionError] = useState<string | null>(null);
+  const [liveRoom, setLiveRoom] = useState<PublicLiveRoom | null>(null);
+  const [startingRoom, setStartingRoom] = useState(false);
   const borderColor = useThemeColor({}, "border");
   const mutedColor = useThemeColor({}, "textMuted");
   const textColor = useThemeColor({}, "text");
@@ -42,19 +45,33 @@ const CommunityScreen = () => {
       setError(getErrorMessage(e, "Couldn't load this community."));
       return;
     }
-    // A separate try/catch so a members-fetch failure doesn't misreport as
-    // "the whole community failed to load" when it actually loaded fine.
+    // Separate try/catches (run concurrently, since neither fetch depends
+    // on the other) so one failing doesn't misreport as "the whole
+    // community failed to load" when it actually loaded fine.
     if (data.myRole) {
-      try {
-        const list = await apiFetch<CommunityMember[]>(`/community/${communityId}/members`);
-        setMembers(list);
-        setMembersError(null);
-      } catch (e) {
-        setMembersError(getErrorMessage(e, "Couldn't load members."));
-      }
+      await Promise.all([
+        (async () => {
+          try {
+            const list = await apiFetch<CommunityMember[]>(`/community/${communityId}/members`);
+            setMembers(list);
+            setMembersError(null);
+          } catch (e) {
+            setMembersError(getErrorMessage(e, "Couldn't load members."));
+          }
+        })(),
+        (async () => {
+          try {
+            const room = await apiFetch<PublicLiveRoom | null>(`/community/${communityId}/live-room`);
+            setLiveRoom(room);
+          } catch {
+            setLiveRoom(null);
+          }
+        })(),
+      ]);
     } else {
       setMembers([]);
       setMembersError(null);
+      setLiveRoom(null);
     }
   }, [communityId]);
 
@@ -113,6 +130,21 @@ const CommunityScreen = () => {
         prev ? { ...prev, _count: { memberships: prev._count.memberships - 1 } } : prev,
       );
     }, "Couldn't remove that member.");
+
+  const startLiveRoom = async () => {
+    if (startingRoom) return;
+    setStartingRoom(true);
+    try {
+      const result = await apiFetch<{ roomId: string }>(`/community/${communityId}/live-room`, {
+        method: "POST",
+      });
+      router.push({ pathname: "/live-room/[roomId]", params: { roomId: result.roomId } });
+    } catch (e) {
+      setError(getErrorMessage(e, "Couldn't start a live room."));
+    } finally {
+      setStartingRoom(false);
+    }
+  };
 
   const toggleMembership = async () => {
     if (!community || membershipPending) return;
@@ -222,6 +254,40 @@ const CommunityScreen = () => {
 
             {community.myRole ? (
               <>
+                {liveRoom ? (
+                  <Pressable
+                    onPress={() =>
+                      router.push({
+                        pathname: "/live-room/[roomId]",
+                        params: { roomId: liveRoom.id },
+                      })
+                    }
+                    style={[styles.liveRoomBanner, { borderColor: dangerColor }]}
+                  >
+                    <View style={[styles.liveDot, { backgroundColor: dangerColor }]} />
+                    <View style={styles.liveRoomInfo}>
+                      <ThemedText type="defaultSemiBold">{liveRoom.title ?? "Live room"}</ThemedText>
+                      <ThemedText type="muted" style={styles.liveRoomSubtitle}>
+                        @{liveRoom.host.username ?? "unnamed"} ·{" "}
+                        {liveRoom.speakerCount + liveRoom.listenerCount} listening
+                      </ThemedText>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={mutedColor} />
+                  </Pressable>
+                ) : community.myRole === "OWNER" || community.myRole === "MODERATOR" ? (
+                  <Pressable
+                    onPress={startLiveRoom}
+                    disabled={startingRoom}
+                    style={[
+                      styles.goLiveButton,
+                      { borderWidth: StyleSheet.hairlineWidth, borderColor, opacity: startingRoom ? 0.6 : 1 },
+                    ]}
+                  >
+                    <Ionicons name="radio-outline" size={16} color={textColor} />
+                    <ThemedText>{startingRoom ? "Starting…" : "Go live"}</ThemedText>
+                  </Pressable>
+                ) : null}
+
                 <ThemedText type="muted" style={styles.sectionHeading}>
                   Channels
                 </ThemedText>
@@ -448,5 +514,35 @@ const styles = StyleSheet.create({
   },
   joinPrompt: {
     marginTop: 12,
+  },
+  liveRoomBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  liveRoomInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  liveRoomSubtitle: {
+    fontSize: 12,
+  },
+  goLiveButton: {
+    flexDirection: "row",
+    alignSelf: "flex-start",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
 });

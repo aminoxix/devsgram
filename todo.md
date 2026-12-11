@@ -333,16 +333,61 @@ until those are added to `devsgram-backend/.env`.
       feed by default with a clearable "Recent" search history on focus,
       matching Instagram's pattern.
 
-### Phase 6 — Live Rooms — not started
-- [ ] Research spike first: real-time audio needs either a managed WebRTC
-      SFU service or a self-hosted one (LiveKit, Daily, Agora, etc.) —
-      pick one before writing app code; this phase is infra-heavy, budget
-      time accordingly.
-- [ ] Backend: `LiveRoom` tied to a community (host, active speakers,
-      listeners, started/ended timestamps); endpoints to start/end a room,
-      request/grant speaking, join as listener.
-- [ ] Frontend: a room screen (speaker tiles, raise-hand/listener list,
-      mute controls), a "live now" indicator on the community screen.
+### Phase 6 — Live Rooms ✅ done (web + native)
+- [x] Research spike first: compared LiveKit, Daily, and Agora on free-tier
+      pricing and React Native/Expo fit. Picked LiveKit -- open-source, a
+      free Cloud tier with no credit card, no reported "suspended on
+      overage" risk. Separately found a real architecture blocker not in
+      the original plan: this project has stayed on plain Expo Go the
+      whole way (no `expo-dev-client`, no `eas.json`), and every mainstream
+      WebRTC SDK (LiveKit's React Native SDK included) needs native modules
+      Expo Go doesn't ship. Scoped to **web only for now** rather than
+      pulling in an EAS dev-client build -- native shows a "available on
+      web for now" placeholder instead.
+- [x] Backend: `LiveRoom`/`LiveRoomParticipant` tied to a community (host,
+      speakers, listeners, raised hands, started/ended timestamps);
+      create/end/join/leave/raise-hand/promote/demote endpoints. No
+      websocket transport added -- raised-hand/role state is polled via
+      `GET /live-room/:roomId/participants`, matching the project's
+      existing "focus-refetch/poll, not push" style used everywhere else
+      (chat, Stories).
+- [x] Frontend: `app/live-room/[roomId].tsx` (speaker/listener lists,
+      raise-hand, host promote/demote, leave/end), a "🔴 live" banner / "Go
+      live" button on the community screen. `lib/liveRoomClient.web.ts`
+      carries the real `livekit-client` integration; `lib/liveRoomClient.ts`
+      is a native stub picked automatically by Metro's platform-extension
+      resolution.
+- [x] Backend PR #15, frontend PR #15 -- 8-angle review ran on both diffs
+      together. Fixed: a real race in room creation (two concurrent "Go
+      live" taps could both pass the `findFirst` check under Postgres's
+      default isolation -- closed with a partial unique index + a caught
+      P2002, since Prisma's schema DSL can't express a conditional unique
+      constraint); inconsistent authorization (`end()` allowed any
+      OWNER/MODERATOR, `promote`/`demote` only the room's literal creator --
+      unified, and reused `CommunityService.requireRole` instead of a
+      second hand-rolled check); a DB/LiveKit ordering bug where a role
+      flip was written to Postgres before the LiveKit permission grant,
+      risking the two disagreeing if the external call then failed; the
+      "Go live" button having no platform gate, so native could create an
+      active room it then couldn't join or end; and a few reuse/efficiency
+      cleanups (memoized LiveKit client, `Promise.all`'d independent
+      fetches, a shared `canPublishRole`/`isSpeakerRole` predicate instead
+      of three ad hoc restatements).
+- [x] Native audio (Android + iOS): added `@livekit/react-native` +
+      `@livekit/react-native-webrtc` and their Expo config plugins, rewrote
+      `lib/liveRoomClient.ts` as a real native implementation (was a stub)
+      mirroring `lib/liveRoomClient.web.ts`'s API, and removed the
+      `Platform.OS !== "web"` gate on the "Go live" button. Verified
+      end-to-end on both a custom Android dev-client build (emulator) and an
+      iOS Simulator dev-client build: real mic capture, a genuine LiveKit
+      connection, and the roster poll correctly reflecting the live
+      publisher -- confirmed independently via each OS's own mic-in-use
+      indicator, not just app-level state.
+- [x] Real-time "who's speaking" indicator: a pulsing ring around a
+      speaker's avatar, driven by LiveKit's own audio-level-based
+      `RoomEvent.ActiveSpeakersChanged` (not the static HOST/SPEAKER role),
+      added to `lib/liveRoomClient.ts`/`.web.ts` and the live-room screen.
+      Also folds into the existing role label text for screen readers.
 
 ### Phase 7 — Reels ✅ done
 - [x] Nav slot + placeholder screen already exist (`app/(tabs)/reels.tsx`,

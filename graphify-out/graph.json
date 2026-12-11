@@ -9,7 +9,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/tailwind.config.js",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_tailwind_config_js",
-      "community": 26,
+      "community": 27,
       "norm_label": "tailwind.config.js"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/expo-env.d.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_expo_env_d_ts",
-      "community": 27,
+      "community": 28,
       "norm_label": "expo-env.d.ts"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/nativewind-env.d.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_nativewind_env_d_ts",
-      "community": 28,
+      "community": 29,
       "norm_label": "nativewind-env.d.ts"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/metro.config.js",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_metro_config_js",
-      "community": 29,
+      "community": 30,
       "norm_label": "metro.config.js"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/babel.config.js",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_babel_config_js",
-      "community": 30,
+      "community": 31,
       "norm_label": "babel.config.js"
     },
     {
@@ -54,17 +54,8 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/types/challenge.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_types_challenge_ts",
-      "community": 31,
-      "norm_label": "challenge.ts"
-    },
-    {
-      "label": "portfolio.ts",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/types/portfolio.ts",
-      "source_location": "L1",
-      "id": "users_aminos_downloads_vsc_devsgram_types_portfolio_ts",
       "community": 32,
-      "norm_label": "portfolio.ts"
+      "norm_label": "challenge.ts"
     },
     {
       "label": "community.ts",
@@ -112,6 +103,24 @@
       "norm_label": "user.ts"
     },
     {
+      "label": "liveRoom.ts",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/types/liveRoom.ts",
+      "source_location": "L1",
+      "id": "users_aminos_downloads_vsc_devsgram_types_liveroom_ts",
+      "community": 9,
+      "norm_label": "liveroom.ts"
+    },
+    {
+      "label": "canPublishRole()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/types/liveRoom.ts",
+      "source_location": "L8",
+      "id": "liveroom_canpublishrole",
+      "community": 9,
+      "norm_label": "canpublishrole()"
+    },
+    {
       "label": "post.ts",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/types/post.ts",
@@ -126,7 +135,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/contexts/AuthContext.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_contexts_authcontext_tsx",
-      "community": 11,
+      "community": 10,
       "norm_label": "authcontext.tsx"
     },
     {
@@ -135,7 +144,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/contexts/AuthContext.tsx",
       "source_location": "L30",
       "id": "authcontext_authprovider",
-      "community": 11,
+      "community": 10,
       "norm_label": "authprovider()"
     },
     {
@@ -144,7 +153,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/+not-found.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_not_found_tsx",
-      "community": 12,
+      "community": 11,
       "norm_label": "+not-found.tsx"
     },
     {
@@ -153,7 +162,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/+not-found.tsx",
       "source_location": "L7",
       "id": "not_found_notfoundscreen",
-      "community": 12,
+      "community": 11,
       "norm_label": "notfoundscreen()"
     },
     {
@@ -162,7 +171,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/_layout.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_layout_tsx",
-      "community": 8,
+      "community": 5,
       "norm_label": "_layout.tsx"
     },
     {
@@ -171,7 +180,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/_layout.tsx",
       "source_location": "L33",
       "id": "layout_authgate",
-      "community": 8,
+      "community": 5,
       "norm_label": "authgate()"
     },
     {
@@ -180,7 +189,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/_layout.tsx",
       "source_location": "L58",
       "id": "layout_rootlayout",
-      "community": 8,
+      "community": 5,
       "norm_label": "rootlayout()"
     },
     {
@@ -189,7 +198,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/+html.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_html_tsx",
-      "community": 13,
+      "community": 12,
       "norm_label": "+html.tsx"
     },
     {
@@ -198,7 +207,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/+html.tsx",
       "source_location": "L8",
       "id": "html_root",
-      "community": 13,
+      "community": 12,
       "norm_label": "root()"
     },
     {
@@ -207,7 +216,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/chat/new.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_chat_new_tsx",
-      "community": 5,
+      "community": 4,
       "norm_label": "new.tsx"
     },
     {
@@ -216,7 +225,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/chat/new.tsx",
       "source_location": "L62",
       "id": "new_startconversation",
-      "community": 5,
+      "community": 4,
       "norm_label": "startconversation()"
     },
     {
@@ -252,14 +261,14 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
-      "community": 6,
+      "community": 0,
       "norm_label": "index.tsx"
     },
     {
       "label": "deleteCommunity()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L67",
+      "source_location": "L84",
       "id": "index_deletecommunity",
       "community": 0,
       "norm_label": "deletecommunity()"
@@ -268,37 +277,55 @@
       "label": "performMemberAction()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L85",
+      "source_location": "L102",
       "id": "index_performmemberaction",
-      "community": 6,
+      "community": 0,
       "norm_label": "performmemberaction()"
     },
     {
       "label": "setMemberRole()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L99",
+      "source_location": "L116",
       "id": "index_setmemberrole",
-      "community": 6,
+      "community": 0,
       "norm_label": "setmemberrole()"
     },
     {
       "label": "removeMember()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L108",
+      "source_location": "L125",
       "id": "index_removemember",
-      "community": 6,
+      "community": 0,
       "norm_label": "removemember()"
+    },
+    {
+      "label": "startLiveRoom()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
+      "source_location": "L134",
+      "id": "index_startliveroom",
+      "community": 0,
+      "norm_label": "startliveroom()"
     },
     {
       "label": "toggleMembership()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L117",
+      "source_location": "L149",
       "id": "index_togglemembership",
       "community": 0,
       "norm_label": "togglemembership()"
+    },
+    {
+      "label": "membersError()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
+      "source_location": "L321",
+      "id": "index_memberserror",
+      "community": 0,
+      "norm_label": "memberserror()"
     },
     {
       "label": "post.tsx",
@@ -306,7 +333,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/post.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_post_tsx",
-      "community": 14,
+      "community": 13,
       "norm_label": "post.tsx"
     },
     {
@@ -315,7 +342,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/post.tsx",
       "source_location": "L79",
       "id": "post_error",
-      "community": 14,
+      "community": 13,
       "norm_label": "error()"
     },
     {
@@ -333,7 +360,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/(tabs)/index.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_tabs_index_tsx",
-      "community": 15,
+      "community": 14,
       "norm_label": "index.tsx"
     },
     {
@@ -342,7 +369,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/(tabs)/index.tsx",
       "source_location": "L22",
       "id": "index_onrefresh",
-      "community": 15,
+      "community": 14,
       "norm_label": "onrefresh()"
     },
     {
@@ -423,7 +450,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/reels/new.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_reels_new_tsx",
-      "community": 4,
+      "community": 3,
       "norm_label": "new.tsx"
     },
     {
@@ -432,7 +459,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/new.tsx",
       "source_location": "L53",
       "id": "new_handlepicked",
-      "community": 4,
+      "community": 3,
       "norm_label": "handlepicked()"
     },
     {
@@ -441,7 +468,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/reels/new.tsx",
       "source_location": "L79",
       "id": "new_recordvideo",
-      "community": 4,
+      "community": 3,
       "norm_label": "recordvideo()"
     },
     {
@@ -450,7 +477,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/new.tsx",
       "source_location": "L75",
       "id": "new_pickfromlibrary",
-      "community": 4,
+      "community": 3,
       "norm_label": "pickfromlibrary()"
     },
     {
@@ -459,7 +486,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/new.tsx",
       "source_location": "L88",
       "id": "new_submit",
-      "community": 0,
+      "community": 3,
       "norm_label": "submit()"
     },
     {
@@ -468,16 +495,16 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/[authorId].tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_stories_authorid_tsx",
-      "community": 16,
+      "community": 15,
       "norm_label": "[authorid].tsx"
     },
     {
       "label": "advance()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/[authorId].tsx",
-      "source_location": "L66",
+      "source_location": "L65",
       "id": "authorid_advance",
-      "community": 16,
+      "community": 15,
       "norm_label": "advance()"
     },
     {
@@ -486,7 +513,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/new.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_stories_new_tsx",
-      "community": 4,
+      "community": 3,
       "norm_label": "new.tsx"
     },
     {
@@ -495,125 +522,8 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/new.tsx",
       "source_location": "L61",
       "id": "new_recordmedia",
-      "community": 4,
+      "community": 3,
       "norm_label": "recordmedia()"
-    },
-    {
-      "label": "[username].tsx",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/[username].tsx",
-      "source_location": "L1",
-      "id": "users_aminos_downloads_vsc_devsgram_app_portfolio_username_tsx",
-      "community": 49,
-      "norm_label": "[username].tsx"
-    },
-    {
-      "label": "edit.tsx",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L1",
-      "id": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "community": 2,
-      "norm_label": "edit.tsx"
-    },
-    {
-      "label": "blockPreview()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L20",
-      "id": "edit_blockpreview",
-      "community": 2,
-      "norm_label": "blockpreview()"
-    },
-    {
-      "label": "fieldsFromContent()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L39",
-      "id": "edit_fieldsfromcontent",
-      "community": 2,
-      "norm_label": "fieldsfromcontent()"
-    },
-    {
-      "label": "buildContent()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L52",
-      "id": "edit_buildcontent",
-      "community": 2,
-      "norm_label": "buildcontent()"
-    },
-    {
-      "label": "isFormValid()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L65",
-      "id": "edit_isformvalid",
-      "community": 2,
-      "norm_label": "isformvalid()"
-    },
-    {
-      "label": "createOrSaveTitle()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L119",
-      "id": "edit_createorsavetitle",
-      "community": 0,
-      "norm_label": "createorsavetitle()"
-    },
-    {
-      "label": "openAddForm()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L139",
-      "id": "edit_openaddform",
-      "community": 2,
-      "norm_label": "openaddform()"
-    },
-    {
-      "label": "openEditForm()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L146",
-      "id": "edit_openeditform",
-      "community": 2,
-      "norm_label": "openeditform()"
-    },
-    {
-      "label": "closeForm()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L153",
-      "id": "edit_closeform",
-      "community": 2,
-      "norm_label": "closeform()"
-    },
-    {
-      "label": "submitBlock()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L158",
-      "id": "edit_submitblock",
-      "community": 2,
-      "norm_label": "submitblock()"
-    },
-    {
-      "label": "deleteBlock()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L178",
-      "id": "edit_deleteblock",
-      "community": 2,
-      "norm_label": "deleteblock()"
-    },
-    {
-      "label": "moveBlock()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L196",
-      "id": "edit_moveblock",
-      "community": 0,
-      "norm_label": "moveblock()"
     },
     {
       "label": "login.tsx",
@@ -657,7 +567,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/(auth)/_layout.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_app_auth_layout_tsx",
-      "community": 17,
+      "community": 16,
       "norm_label": "_layout.tsx"
     },
     {
@@ -666,8 +576,44 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/(auth)/_layout.tsx",
       "source_location": "L3",
       "id": "layout_authlayout",
-      "community": 17,
+      "community": 16,
       "norm_label": "authlayout()"
+    },
+    {
+      "label": "[roomId].tsx",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L1",
+      "id": "users_aminos_downloads_vsc_devsgram_app_live_room_roomid_tsx",
+      "community": 1,
+      "norm_label": "[roomid].tsx"
+    },
+    {
+      "label": "LiveRoomScreen()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L18",
+      "id": "roomid_liveroomscreen",
+      "community": 1,
+      "norm_label": "liveroomscreen()"
+    },
+    {
+      "label": "onExit()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L218",
+      "id": "roomid_onexit",
+      "community": 1,
+      "norm_label": "onexit()"
+    },
+    {
+      "label": "error()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L256",
+      "id": "roomid_error",
+      "community": 1,
+      "norm_label": "error()"
     },
     {
       "label": "Colors.ts",
@@ -675,7 +621,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/constants/Colors.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_constants_colors_ts",
-      "community": 50,
+      "community": 49,
       "norm_label": "colors.ts"
     },
     {
@@ -684,7 +630,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/constants/Typography.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_constants_typography_ts",
-      "community": 51,
+      "community": 50,
       "norm_label": "typography.ts"
     },
     {
@@ -693,7 +639,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/utils/formatRelativeTime.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_utils_formatrelativetime_ts",
-      "community": 18,
+      "community": 17,
       "norm_label": "formatrelativetime.ts"
     },
     {
@@ -702,7 +648,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/utils/formatRelativeTime.ts",
       "source_location": "L1",
       "id": "formatrelativetime_formatrelativetime",
-      "community": 18,
+      "community": 17,
       "norm_label": "formatrelativetime()"
     },
     {
@@ -711,7 +657,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/utils/conversation.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_utils_conversation_ts",
-      "community": 5,
+      "community": 4,
       "norm_label": "conversation.ts"
     },
     {
@@ -720,7 +666,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/utils/conversation.ts",
       "source_location": "L3",
       "id": "conversation_getotherparticipants",
-      "community": 5,
+      "community": 4,
       "norm_label": "getotherparticipants()"
     },
     {
@@ -729,7 +675,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/utils/conversation.ts",
       "source_location": "L7",
       "id": "conversation_getconversationtitle",
-      "community": 5,
+      "community": 4,
       "norm_label": "getconversationtitle()"
     },
     {
@@ -738,7 +684,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ThemedText.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_components_themedtext_tsx",
-      "community": 19,
+      "community": 18,
       "norm_label": "themedtext.tsx"
     },
     {
@@ -747,7 +693,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ThemedText.tsx",
       "source_location": "L12",
       "id": "themedtext_themedtext",
-      "community": 19,
+      "community": 18,
       "norm_label": "themedtext()"
     },
     {
@@ -763,7 +709,7 @@
       "label": "toggleExplain()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/PostCard.tsx",
-      "source_location": "L67",
+      "source_location": "L66",
       "id": "postcard_toggleexplain",
       "community": 0,
       "norm_label": "toggleexplain()"
@@ -772,7 +718,7 @@
       "label": "toggleLike()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/PostCard.tsx",
-      "source_location": "L86",
+      "source_location": "L85",
       "id": "postcard_togglelike",
       "community": 0,
       "norm_label": "togglelike()"
@@ -801,7 +747,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ThemedView.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_components_themedview_tsx",
-      "community": 20,
+      "community": 19,
       "norm_label": "themedview.tsx"
     },
     {
@@ -810,7 +756,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ThemedView.tsx",
       "source_location": "L12",
       "id": "themedview_themedview",
-      "community": 20,
+      "community": 19,
       "norm_label": "themedview()"
     },
     {
@@ -819,53 +765,26 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_components_reelcard_tsx",
-      "community": 7,
+      "community": 6,
       "norm_label": "reelcard.tsx"
     },
     {
       "label": "toggleMute()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
-      "source_location": "L74",
+      "source_location": "L73",
       "id": "reelcard_togglemute",
-      "community": 7,
+      "community": 6,
       "norm_label": "togglemute()"
     },
     {
       "label": "toggleLike()",
       "file_type": "code",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
-      "source_location": "L91",
+      "source_location": "L90",
       "id": "reelcard_togglelike",
-      "community": 7,
+      "community": 6,
       "norm_label": "togglelike()"
-    },
-    {
-      "label": "isActive()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
-      "source_location": "L130",
-      "id": "reelcard_isactive",
-      "community": 7,
-      "norm_label": "isactive()"
-    },
-    {
-      "label": "VerificationBadge.tsx",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/VerificationBadge.tsx",
-      "source_location": "L1",
-      "id": "users_aminos_downloads_vsc_devsgram_components_verificationbadge_tsx",
-      "community": 1,
-      "norm_label": "verificationbadge.tsx"
-    },
-    {
-      "label": "VerificationBadge()",
-      "file_type": "code",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/VerificationBadge.tsx",
-      "source_location": "L16",
-      "id": "verificationbadge_verificationbadge",
-      "community": 1,
-      "norm_label": "verificationbadge()"
     },
     {
       "label": "Avatar.tsx",
@@ -891,7 +810,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/StoriesTray.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_components_storiestray_tsx",
-      "community": 21,
+      "community": 20,
       "norm_label": "storiestray.tsx"
     },
     {
@@ -900,7 +819,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/StoriesTray.tsx",
       "source_location": "L36",
       "id": "storiestray_opengroup",
-      "community": 21,
+      "community": 20,
       "norm_label": "opengroup()"
     },
     {
@@ -909,7 +828,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/navigation/TabBarIcon.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_components_navigation_tabbaricon_tsx",
-      "community": 22,
+      "community": 21,
       "norm_label": "tabbaricon.tsx"
     },
     {
@@ -918,7 +837,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/navigation/TabBarIcon.tsx",
       "source_location": "L7",
       "id": "tabbaricon_tabbaricon",
-      "community": 22,
+      "community": 21,
       "norm_label": "tabbaricon()"
     },
     {
@@ -927,7 +846,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/navigation/CustomTabBar.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_components_navigation_customtabbar_tsx",
-      "community": 9,
+      "community": 7,
       "norm_label": "customtabbar.tsx"
     },
     {
@@ -936,7 +855,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/navigation/CustomTabBar.tsx",
       "source_location": "L178",
       "id": "customtabbar_onpress",
-      "community": 9,
+      "community": 7,
       "norm_label": "onpress()"
     },
     {
@@ -945,7 +864,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/navigation/CustomTabBar.tsx",
       "source_location": "L189",
       "id": "customtabbar_onlongpress",
-      "community": 9,
+      "community": 7,
       "norm_label": "onlongpress()"
     },
     {
@@ -954,7 +873,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/__tests__/ThemedText-test.tsx",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_components_tests_themedtext_test_tsx",
-      "community": 52,
+      "community": 51,
       "norm_label": "themedtext-test.tsx"
     },
     {
@@ -981,7 +900,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/useStories.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_hooks_usestories_ts",
-      "community": 10,
+      "community": 8,
       "norm_label": "usestories.ts"
     },
     {
@@ -990,7 +909,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/useStories.ts",
       "source_location": "L12",
       "id": "usestories_usestories",
-      "community": 10,
+      "community": 8,
       "norm_label": "usestories()"
     },
     {
@@ -999,7 +918,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/useStories.ts",
       "source_location": "L39",
       "id": "usestories_orderedstorygroups",
-      "community": 10,
+      "community": 8,
       "norm_label": "orderedstorygroups()"
     },
     {
@@ -1008,7 +927,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/useColorScheme.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_hooks_usecolorscheme_ts",
-      "community": 53,
+      "community": 52,
       "norm_label": "usecolorscheme.ts"
     },
     {
@@ -1035,7 +954,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/usePublishedPosts.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_hooks_usepublishedposts_ts",
-      "community": 23,
+      "community": 22,
       "norm_label": "usepublishedposts.ts"
     },
     {
@@ -1044,7 +963,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/usePublishedPosts.ts",
       "source_location": "L11",
       "id": "usepublishedposts_usepublishedposts",
-      "community": 23,
+      "community": 22,
       "norm_label": "usepublishedposts()"
     },
     {
@@ -1053,7 +972,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/useDebouncedValue.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_hooks_usedebouncedvalue_ts",
-      "community": 24,
+      "community": 23,
       "norm_label": "usedebouncedvalue.ts"
     },
     {
@@ -1062,7 +981,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/hooks/useDebouncedValue.ts",
       "source_location": "L4",
       "id": "usedebouncedvalue_usedebouncedvalue",
-      "community": 24,
+      "community": 23,
       "norm_label": "usedebouncedvalue()"
     },
     {
@@ -1071,7 +990,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/scripts/reset-project.js",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_scripts_reset_project_js",
-      "community": 54,
+      "community": 53,
       "norm_label": "reset-project.js"
     },
     {
@@ -1080,7 +999,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/secureStorage.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_lib_securestorage_ts",
-      "community": 3,
+      "community": 2,
       "norm_label": "securestorage.ts"
     },
     {
@@ -1089,7 +1008,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/secureStorage.ts",
       "source_location": "L37",
       "id": "securestorage_getitemasync",
-      "community": 3,
+      "community": 2,
       "norm_label": "getitemasync()"
     },
     {
@@ -1098,7 +1017,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/secureStorage.ts",
       "source_location": "L41",
       "id": "securestorage_setitemasync",
-      "community": 3,
+      "community": 2,
       "norm_label": "setitemasync()"
     },
     {
@@ -1107,7 +1026,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/secureStorage.ts",
       "source_location": "L45",
       "id": "securestorage_deleteitemasync",
-      "community": 3,
+      "community": 2,
       "norm_label": "deleteitemasync()"
     },
     {
@@ -1116,7 +1035,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/searchHistory.ts",
       "source_location": "L1",
       "id": "users_aminos_downloads_vsc_devsgram_lib_searchhistory_ts",
-      "community": 3,
+      "community": 2,
       "norm_label": "searchhistory.ts"
     },
     {
@@ -1125,7 +1044,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/searchHistory.ts",
       "source_location": "L8",
       "id": "searchhistory_getrecentsearches",
-      "community": 3,
+      "community": 2,
       "norm_label": "getrecentsearches()"
     },
     {
@@ -1134,7 +1053,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/searchHistory.ts",
       "source_location": "L19",
       "id": "searchhistory_addrecentsearch",
-      "community": 3,
+      "community": 2,
       "norm_label": "addrecentsearch()"
     },
     {
@@ -1143,7 +1062,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/searchHistory.ts",
       "source_location": "L40",
       "id": "searchhistory_clearrecentsearches",
-      "community": 3,
+      "community": 2,
       "norm_label": "clearrecentsearches()"
     },
     {
@@ -1170,7 +1089,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/api.ts",
       "source_location": "L10",
       "id": "api_settoken",
-      "community": 3,
+      "community": 2,
       "norm_label": "settoken()"
     },
     {
@@ -1179,7 +1098,7 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/api.ts",
       "source_location": "L14",
       "id": "api_cleartoken",
-      "community": 3,
+      "community": 2,
       "norm_label": "cleartoken()"
     },
     {
@@ -1224,8 +1143,26 @@
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/api.ts",
       "source_location": "L96",
       "id": "api_uploadasset",
-      "community": 0,
+      "community": 3,
       "norm_label": "uploadasset()"
+    },
+    {
+      "label": "liveRoomClient.ts",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/liveRoomClient.ts",
+      "source_location": "L1",
+      "id": "users_aminos_downloads_vsc_devsgram_lib_liveroomclient_ts",
+      "community": 24,
+      "norm_label": "liveroomclient.ts"
+    },
+    {
+      "label": "connectToLiveRoom()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/liveRoomClient.ts",
+      "source_location": "L18",
+      "id": "liveroomclient_connecttoliveroom",
+      "community": 24,
+      "norm_label": "connecttoliveroom()"
     },
     {
       "label": "media.ts",
@@ -1244,9 +1181,39 @@
       "id": "media_extensionformimetype",
       "community": 25,
       "norm_label": "extensionformimetype()"
+    },
+    {
+      "label": "liveRoomClient.web.ts",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/liveRoomClient.web.ts",
+      "source_location": "L1",
+      "id": "users_aminos_downloads_vsc_devsgram_lib_liveroomclient_web_ts",
+      "community": 26,
+      "norm_label": "liveroomclient.web.ts"
+    },
+    {
+      "label": "connectToLiveRoom()",
+      "file_type": "code",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/liveRoomClient.web.ts",
+      "source_location": "L12",
+      "id": "liveroomclient_web_connecttoliveroom",
+      "community": 26,
+      "norm_label": "connecttoliveroom()"
     }
   ],
   "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/types/liveRoom.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_types_liveroom_ts",
+      "_tgt": "liveroom_canpublishrole",
+      "source": "users_aminos_downloads_vsc_devsgram_types_liveroom_ts",
+      "target": "liveroom_canpublishrole",
+      "confidence_score": 1.0
+    },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
@@ -1347,7 +1314,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L67",
+      "source_location": "L84",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
       "_tgt": "index_deletecommunity",
@@ -1359,7 +1326,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L85",
+      "source_location": "L102",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
       "_tgt": "index_performmemberaction",
@@ -1371,7 +1338,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L99",
+      "source_location": "L116",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
       "_tgt": "index_setmemberrole",
@@ -1383,7 +1350,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L108",
+      "source_location": "L125",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
       "_tgt": "index_removemember",
@@ -1395,7 +1362,19 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L117",
+      "source_location": "L134",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
+      "_tgt": "index_startliveroom",
+      "source": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
+      "target": "index_startliveroom",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
+      "source_location": "L149",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
       "_tgt": "index_togglemembership",
@@ -1404,11 +1383,23 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
+      "source_location": "L321",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
+      "_tgt": "index_memberserror",
+      "source": "users_aminos_downloads_vsc_devsgram_app_communities_communityid_index_tsx",
+      "target": "index_memberserror",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L71",
+      "source_location": "L88",
       "weight": 1.0,
       "_src": "index_deletecommunity",
       "_tgt": "api_apifetch",
@@ -1420,7 +1411,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L74",
+      "source_location": "L91",
       "weight": 1.0,
       "_src": "index_deletecommunity",
       "_tgt": "api_geterrormessage",
@@ -1431,7 +1422,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L100",
+      "source_location": "L117",
       "weight": 1.0,
       "_src": "index_setmemberrole",
       "_tgt": "index_performmemberaction",
@@ -1443,7 +1434,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L109",
+      "source_location": "L126",
       "weight": 1.0,
       "_src": "index_removemember",
       "_tgt": "index_performmemberaction",
@@ -1456,7 +1447,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L93",
+      "source_location": "L110",
       "weight": 1.0,
       "_src": "index_performmemberaction",
       "_tgt": "api_geterrormessage",
@@ -1468,7 +1459,19 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L121",
+      "source_location": "L143",
+      "weight": 1.0,
+      "_src": "index_startliveroom",
+      "_tgt": "api_geterrormessage",
+      "source": "index_startliveroom",
+      "target": "api_geterrormessage"
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
+      "source_location": "L153",
       "weight": 1.0,
       "_src": "index_togglemembership",
       "_tgt": "api_apifetch",
@@ -1480,7 +1483,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/communities/[communityId]/index.tsx",
-      "source_location": "L126",
+      "source_location": "L158",
       "weight": 1.0,
       "_src": "index_togglemembership",
       "_tgt": "api_geterrormessage",
@@ -1707,7 +1710,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/stories/[authorId].tsx",
-      "source_location": "L66",
+      "source_location": "L65",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_app_stories_authorid_tsx",
       "_tgt": "authorid_advance",
@@ -1726,258 +1729,6 @@
       "source": "users_aminos_downloads_vsc_devsgram_app_stories_new_tsx",
       "target": "new_recordmedia",
       "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L20",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_blockpreview",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_blockpreview",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L39",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_fieldsfromcontent",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_fieldsfromcontent",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L52",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_buildcontent",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_buildcontent",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L65",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_isformvalid",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_isformvalid",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L119",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_createorsavetitle",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_createorsavetitle",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L139",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_openaddform",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_openaddform",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L146",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_openeditform",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_openeditform",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L153",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_closeform",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_closeform",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L158",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_submitblock",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_submitblock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L178",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_deleteblock",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_deleteblock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L196",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "_tgt": "edit_moveblock",
-      "source": "users_aminos_downloads_vsc_devsgram_app_portfolio_edit_tsx",
-      "target": "edit_moveblock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L149",
-      "weight": 1.0,
-      "_src": "edit_openeditform",
-      "_tgt": "edit_fieldsfromcontent",
-      "source": "edit_fieldsfromcontent",
-      "target": "edit_openeditform",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L162",
-      "weight": 1.0,
-      "_src": "edit_submitblock",
-      "_tgt": "edit_buildcontent",
-      "source": "edit_buildcontent",
-      "target": "edit_submitblock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L159",
-      "weight": 1.0,
-      "_src": "edit_submitblock",
-      "_tgt": "edit_isformvalid",
-      "source": "edit_isformvalid",
-      "target": "edit_submitblock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L126",
-      "weight": 1.0,
-      "_src": "edit_createorsavetitle",
-      "_tgt": "api_apifetch",
-      "source": "edit_createorsavetitle",
-      "target": "api_apifetch"
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L133",
-      "weight": 1.0,
-      "_src": "edit_createorsavetitle",
-      "_tgt": "api_geterrormessage",
-      "source": "edit_createorsavetitle",
-      "target": "api_geterrormessage"
-    },
-    {
-      "relation": "calls",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L169",
-      "weight": 1.0,
-      "_src": "edit_submitblock",
-      "_tgt": "edit_closeform",
-      "source": "edit_closeform",
-      "target": "edit_submitblock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L165",
-      "weight": 1.0,
-      "_src": "edit_submitblock",
-      "_tgt": "api_apifetch",
-      "source": "edit_submitblock",
-      "target": "api_apifetch"
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L172",
-      "weight": 1.0,
-      "_src": "edit_submitblock",
-      "_tgt": "api_geterrormessage",
-      "source": "edit_submitblock",
-      "target": "api_geterrormessage"
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L205",
-      "weight": 1.0,
-      "_src": "edit_moveblock",
-      "_tgt": "api_apifetch",
-      "source": "edit_moveblock",
-      "target": "api_apifetch"
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/portfolio/edit.tsx",
-      "source_location": "L208",
-      "weight": 1.0,
-      "_src": "edit_moveblock",
-      "_tgt": "api_geterrormessage",
-      "source": "edit_moveblock",
-      "target": "api_geterrormessage"
     },
     {
       "relation": "contains",
@@ -2038,6 +1789,54 @@
       "source": "users_aminos_downloads_vsc_devsgram_app_auth_layout_tsx",
       "target": "layout_authlayout",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_app_live_room_roomid_tsx",
+      "_tgt": "roomid_liveroomscreen",
+      "source": "users_aminos_downloads_vsc_devsgram_app_live_room_roomid_tsx",
+      "target": "roomid_liveroomscreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L218",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_app_live_room_roomid_tsx",
+      "_tgt": "roomid_onexit",
+      "source": "users_aminos_downloads_vsc_devsgram_app_live_room_roomid_tsx",
+      "target": "roomid_onexit",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L256",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_app_live_room_roomid_tsx",
+      "_tgt": "roomid_error",
+      "source": "users_aminos_downloads_vsc_devsgram_app_live_room_roomid_tsx",
+      "target": "roomid_error",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/app/live-room/[roomId].tsx",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_src": "roomid_liveroomscreen",
+      "_tgt": "usethemecolor_usethemecolor",
+      "source": "roomid_liveroomscreen",
+      "target": "usethemecolor_usethemecolor"
     },
     {
       "relation": "contains",
@@ -2103,7 +1902,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/PostCard.tsx",
-      "source_location": "L67",
+      "source_location": "L66",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_components_postcard_tsx",
       "_tgt": "postcard_toggleexplain",
@@ -2115,7 +1914,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/PostCard.tsx",
-      "source_location": "L86",
+      "source_location": "L85",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_components_postcard_tsx",
       "_tgt": "postcard_togglelike",
@@ -2128,7 +1927,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/PostCard.tsx",
-      "source_location": "L82",
+      "source_location": "L81",
       "weight": 1.0,
       "_src": "postcard_toggleexplain",
       "_tgt": "api_geterrormessage",
@@ -2140,7 +1939,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/PostCard.tsx",
-      "source_location": "L92",
+      "source_location": "L91",
       "weight": 1.0,
       "_src": "postcard_togglelike",
       "_tgt": "api_apifetch",
@@ -2187,7 +1986,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
-      "source_location": "L74",
+      "source_location": "L73",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_components_reelcard_tsx",
       "_tgt": "reelcard_togglemute",
@@ -2199,7 +1998,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
-      "source_location": "L91",
+      "source_location": "L90",
       "weight": 1.0,
       "_src": "users_aminos_downloads_vsc_devsgram_components_reelcard_tsx",
       "_tgt": "reelcard_togglelike",
@@ -2208,52 +2007,16 @@
       "confidence_score": 1.0
     },
     {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
-      "source_location": "L130",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_components_reelcard_tsx",
-      "_tgt": "reelcard_isactive",
-      "source": "users_aminos_downloads_vsc_devsgram_components_reelcard_tsx",
-      "target": "reelcard_isactive",
-      "confidence_score": 1.0
-    },
-    {
       "relation": "calls",
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/ReelCard.tsx",
-      "source_location": "L97",
+      "source_location": "L96",
       "weight": 1.0,
       "_src": "reelcard_togglelike",
       "_tgt": "api_apifetch",
       "source": "reelcard_togglelike",
       "target": "api_apifetch"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/VerificationBadge.tsx",
-      "source_location": "L16",
-      "weight": 1.0,
-      "_src": "users_aminos_downloads_vsc_devsgram_components_verificationbadge_tsx",
-      "_tgt": "verificationbadge_verificationbadge",
-      "source": "users_aminos_downloads_vsc_devsgram_components_verificationbadge_tsx",
-      "target": "verificationbadge_verificationbadge",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "calls",
-      "confidence": "INFERRED",
-      "confidence_score": 0.8,
-      "source_file": "/Users/aminos/Downloads/vsc/devsgram/components/VerificationBadge.tsx",
-      "source_location": "L17",
-      "weight": 1.0,
-      "_src": "verificationbadge_verificationbadge",
-      "_tgt": "usethemecolor_usethemecolor",
-      "source": "verificationbadge_verificationbadge",
-      "target": "usethemecolor_usethemecolor"
     },
     {
       "relation": "contains",
@@ -2666,6 +2429,18 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/liveRoomClient.ts",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_lib_liveroomclient_ts",
+      "_tgt": "liveroomclient_connecttoliveroom",
+      "source": "users_aminos_downloads_vsc_devsgram_lib_liveroomclient_ts",
+      "target": "liveroomclient_connecttoliveroom",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/media.ts",
       "source_location": "L13",
       "weight": 1.0,
@@ -2673,6 +2448,18 @@
       "_tgt": "media_extensionformimetype",
       "source": "users_aminos_downloads_vsc_devsgram_lib_media_ts",
       "target": "media_extensionformimetype",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "/Users/aminos/Downloads/vsc/devsgram/lib/liveRoomClient.web.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_src": "users_aminos_downloads_vsc_devsgram_lib_liveroomclient_web_ts",
+      "_tgt": "liveroomclient_web_connecttoliveroom",
+      "source": "users_aminos_downloads_vsc_devsgram_lib_liveroomclient_web_ts",
+      "target": "liveroomclient_web_connecttoliveroom",
       "confidence_score": 1.0
     }
   ],
