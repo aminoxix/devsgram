@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -274,8 +274,7 @@ const CommunityScreen = () => {
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={mutedColor} />
                   </Pressable>
-                ) : Platform.OS === "web" &&
-                  (community.myRole === "OWNER" || community.myRole === "MODERATOR") ? (
+                ) : community.myRole === "OWNER" || community.myRole === "MODERATOR" ? (
                   <Pressable
                     onPress={startLiveRoom}
                     disabled={startingRoom}

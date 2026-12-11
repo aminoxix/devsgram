@@ -3,6 +3,10 @@ import { Room, RoomEvent, Track } from "livekit-client";
 export type LiveRoomConnection = {
   setCanPublish: (canPublish: boolean) => Promise<void>;
   disconnect: () => Promise<void>;
+  // speakerIds are LiveKit participant identities, which the backend mints as
+  // the user's id (AccessToken identity: userId) -- callers can match them
+  // directly against roster entries' id field.
+  onActiveSpeakersChanged: (callback: (speakerIds: Set<string>) => void) => () => void;
 };
 
 // Audio-only: every subscribed remote track is attached to a hidden <audio>
@@ -62,6 +66,13 @@ export async function connectToLiveRoom(
       await room.disconnect();
       attachedElements.forEach((el) => el.remove());
       attachedElements.clear();
+    },
+    onActiveSpeakersChanged: (callback) => {
+      const handler: Parameters<typeof room.on<RoomEvent.ActiveSpeakersChanged>>[1] = (speakers) => {
+        callback(new Set(speakers.map((p) => p.identity)));
+      };
+      room.on(RoomEvent.ActiveSpeakersChanged, handler);
+      return () => room.off(RoomEvent.ActiveSpeakersChanged, handler);
     },
   };
 }

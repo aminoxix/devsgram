@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -14,6 +14,54 @@ import { connectToLiveRoom, type LiveRoomConnection } from "@/lib/liveRoomClient
 import { canPublishRole, type LiveRoomJoinResult, type LiveRoomRole, type LiveRoomRosterEntry } from "@/types/liveRoom";
 
 const ROSTER_POLL_MS = 3000;
+const AVATAR_SIZE = 56;
+
+// A pulsing ring around a speaker's avatar, driven by LiveKit's own
+// audio-level-based active-speaker detection (not the roster's static
+// SPEAKER/HOST role) so it only lights up while someone is actually talking.
+const SpeakingRing = ({ speaking, color }: { speaking: boolean; color: string }) => {
+  const pulse = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!speaking) {
+      pulse.stopAnimation();
+      pulse.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 550,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 0,
+          duration: 550,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [speaking, pulse]);
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.speakingRing,
+        {
+          borderColor: color,
+          opacity: speaking ? pulse.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) : 0,
+          transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] }) }],
+        },
+      ]}
+    />
+  );
+};
 
 const LiveRoomScreen = () => {
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
@@ -33,10 +81,12 @@ const LiveRoomScreen = () => {
   const [raisingHand, setRaisingHand] = useState(false);
   const [leavingOrEnding, setLeavingOrEnding] = useState(false);
   const [actionPendingId, setActionPendingId] = useState<string | null>(null);
+  const [speakingIds, setSpeakingIds] = useState<Set<string>>(new Set());
 
   const connectionRef = useRef<LiveRoomConnection | null>(null);
   const roleRef = useRef<LiveRoomRole | null>(null);
   const leftRef = useRef(false);
+  const unsubscribeActiveSpeakersRef = useRef<(() => void) | null>(null);
 
   // Server-side permission grants (RoomServiceClient.updateParticipant) don't
   // make the already-connected LiveKit client start/stop publishing on their
@@ -56,11 +106,12 @@ const LiveRoomScreen = () => {
   }, []);
 
   useEffect(() => {
-    if (!roomId || Platform.OS !== "web") {
+    if (!roomId) {
       setConnecting(false);
       return;
     }
     let cancelled = false;
+    setSpeakingIds(new Set());
     (async () => {
       try {
         const result = await apiFetch<LiveRoomJoinResult>(`/live-room/${roomId}/join`, {
@@ -79,6 +130,15 @@ const LiveRoomScreen = () => {
           return;
         }
         connectionRef.current = connection;
+        unsubscribeActiveSpeakersRef.current = connection.onActiveSpeakersChanged((next) => {
+          // Skip the re-render when membership hasn't actually changed --
+          // LiveKit keeps re-emitting this event on an interval for as long
+          // as anyone is talking, not just on transitions.
+          setSpeakingIds((prev) => {
+            if (prev.size === next.size && [...prev].every((id) => next.has(id))) return prev;
+            return next;
+          });
+        });
         setConnecting(false);
       } catch (e) {
         if (!cancelled) {
@@ -93,7 +153,7 @@ const LiveRoomScreen = () => {
   }, [roomId]);
 
   useEffect(() => {
-    if (!roomId || Platform.OS !== "web" || connecting) return;
+    if (!roomId || connecting) return;
     let cancelled = false;
     // Guards against an older, slower request's response landing after a
     // newer one's and clobbering it with stale roster/role data.
@@ -130,6 +190,7 @@ const LiveRoomScreen = () => {
 
   useEffect(() => {
     return () => {
+      unsubscribeActiveSpeakersRef.current?.();
       connectionRef.current?.disconnect();
       // Best-effort: if the user swipes/navigates away instead of pressing
       // Leave/End, still tell the backend so they don't linger in the roster.
@@ -195,22 +256,6 @@ const LiveRoomScreen = () => {
     }
   };
 
-  if (Platform.OS !== "web") {
-    return (
-      <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
-        <ThemedView style={[styles.flex, styles.center]}>
-          <Ionicons name="desktop-outline" size={32} color={mutedColor} />
-          <ThemedText type="muted" style={styles.placeholderText}>
-            Live Rooms are available on web for now. Open devsgram in a browser to join.
-          </ThemedText>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <ThemedText type="link">Go back</ThemedText>
-          </Pressable>
-        </ThemedView>
-      </SafeAreaView>
-    );
-  }
-
   const speakers = roster.filter((p) => canPublishRole(p.role));
   const listeners = roster.filter((p) => p.role === "LISTENER");
   const me = roster.find((p) => p.id === user?.id);
@@ -265,12 +310,16 @@ const LiveRoomScreen = () => {
             <View style={styles.participantGrid}>
               {speakers.map((p) => (
                 <View key={p.id} style={styles.participantCell}>
-                  <Avatar size={56} />
+                  <View style={styles.avatarWrap}>
+                    <SpeakingRing speaking={speakingIds.has(p.id)} color={tintColor} />
+                    <Avatar size={AVATAR_SIZE} />
+                  </View>
                   <ThemedText numberOfLines={1} style={styles.participantName}>
                     @{p.username ?? "unnamed"}
                   </ThemedText>
                   <ThemedText type="muted" style={styles.participantRole}>
                     {p.role === "HOST" ? "Host" : "Speaker"}
+                    {speakingIds.has(p.id) ? " · speaking" : ""}
                   </ThemedText>
                   {isHost && p.role === "SPEAKER" ? (
                     <Pressable
@@ -384,6 +433,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     width: 84,
+  },
+  avatarWrap: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  speakingRing: {
+    position: "absolute",
+    top: -6,
+    left: -6,
+    right: -6,
+    bottom: -6,
+    borderRadius: (AVATAR_SIZE + 12) / 2,
+    borderWidth: 2.5,
   },
   participantName: {
     fontSize: 12,
