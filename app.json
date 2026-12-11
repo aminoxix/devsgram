@@ -13,13 +13,26 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bitcode": false,
+      "bundleIdentifier": "com.aminoxix.client"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.INTERNET",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WAKE_LOCK",
+        "android.permission.BLUETOOTH"
+      ],
+      "package": "com.aminoxix.client"
     },
     "web": {
       "bundler": "metro",
@@ -37,7 +50,14 @@
         {
           "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to pick a video for your reel.",
           "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to record a reel.",
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record a reel with sound."
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record reels and speak in live rooms."
+        }
+      ],
+      "@livekit/react-native-expo-plugin",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record reels and speak in live rooms."
         }
       ]
     ],
