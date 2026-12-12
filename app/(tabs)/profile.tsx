@@ -97,7 +97,7 @@ export default function ProfileScreen() {
                     <ThemedText type="defaultSemiBold">
                       @{user.username ?? "unnamed"}
                     </ThemedText>
-                    <VerificationBadge tier={user.verificationTier} />
+                    <VerificationBadge tier={user.verificationTier} allowUpgrade />
                   </View>
                   <ThemedText type="muted" numberOfLines={2}>
                     {user.bio ?? user.email}
