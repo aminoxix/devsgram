@@ -9,9 +9,11 @@ import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch } from "@/lib/api";
+import type { Portfolio } from "@/types/portfolio";
 import type { Post } from "@/types/post";
 import type { Reel } from "@/types/reel";
 
@@ -20,9 +22,12 @@ export default function ProfileScreen() {
   const { user, logout } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [reels, setReels] = useState<Reel[]>([]);
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
   const dangerColor = useThemeColor({}, "danger");
+  const accentColor = useThemeColor({}, "tint");
+  const onAccentColor = useThemeColor({}, "onAccent");
 
   const loadPosts = useCallback(() => {
     apiFetch<Post[]>("/post/all")
@@ -36,11 +41,18 @@ export default function ProfileScreen() {
       .catch(() => setReels([]));
   }, []);
 
+  const loadPortfolio = useCallback(() => {
+    apiFetch<Portfolio | null>("/portfolio/me")
+      .then(setPortfolio)
+      .catch(() => setPortfolio(null));
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       loadPosts();
       loadReels();
-    }, [loadPosts, loadReels]),
+      loadPortfolio();
+    }, [loadPosts, loadReels, loadPortfolio]),
   );
 
   if (!user) {
@@ -50,6 +62,7 @@ export default function ProfileScreen() {
   const publishedPosts = posts.filter((p) => p.published);
   const stats = [
     { label: "Posts", icon: "document-text-outline" as const, value: publishedPosts.length },
+    { label: "Reels", icon: "film-outline" as const, value: reels.length },
     { label: "Streak", icon: "flame-outline" as const, value: user.currentStreak },
     { label: "XP", icon: "trophy-outline" as const, value: user.xp },
   ];
@@ -80,9 +93,12 @@ export default function ProfileScreen() {
               <View style={styles.identity}>
                 <Avatar size={56} />
                 <View style={styles.identityText}>
-                  <ThemedText type="defaultSemiBold">
-                    @{user.username ?? "unnamed"}
-                  </ThemedText>
+                  <View style={styles.usernameRow}>
+                    <ThemedText type="defaultSemiBold">
+                      @{user.username ?? "unnamed"}
+                    </ThemedText>
+                    <VerificationBadge tier={user.verificationTier} allowUpgrade />
+                  </View>
                   <ThemedText type="muted" numberOfLines={2}>
                     {user.bio ?? user.email}
                   </ThemedText>
@@ -99,6 +115,49 @@ export default function ProfileScreen() {
                     <ThemedText type="muted">{stat.label}</ThemedText>
                   </View>
                 ))}
+              </View>
+
+              <View style={[styles.portfolioSection, { borderColor }]}>
+                <View style={styles.portfolioHeader}>
+                  <Ionicons name="briefcase-outline" size={16} color={mutedColor} />
+                  <ThemedText type="defaultSemiBold">Portfolio</ThemedText>
+                </View>
+                {portfolio ? (
+                  <>
+                    <ThemedText type="muted" numberOfLines={1}>
+                      {portfolio.title} · {portfolio.blocks.length}{" "}
+                      {portfolio.blocks.length === 1 ? "block" : "blocks"}
+                    </ThemedText>
+                    <View style={styles.portfolioActions}>
+                      <Pressable
+                        onPress={() => router.push("/portfolio/edit")}
+                        style={[styles.portfolioButton, { borderColor }]}
+                      >
+                        <ThemedText type="defaultSemiBold">Edit</ThemedText>
+                      </Pressable>
+                      {user.username ? (
+                        <Pressable
+                          onPress={() =>
+                            router.push({
+                              pathname: "/portfolio/[username]",
+                              params: { username: user.username! },
+                            })
+                          }
+                          style={[styles.portfolioButton, { borderColor }]}
+                        >
+                          <ThemedText type="defaultSemiBold">View public</ThemedText>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  </>
+                ) : (
+                  <Pressable
+                    onPress={() => router.push("/portfolio/edit")}
+                    style={[styles.portfolioButton, styles.portfolioCreateButton, { backgroundColor: accentColor }]}
+                  >
+                    <ThemedText style={{ color: onAccentColor }}>Build your portfolio</ThemedText>
+                  </Pressable>
+                )}
               </View>
 
               {reels.length > 0 ? (
@@ -157,6 +216,11 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  usernameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
   statsRow: {
     flexDirection: "row",
     justifyContent: "space-around",
@@ -170,6 +234,32 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 15,
+  },
+  portfolioSection: {
+    gap: 8,
+    padding: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+  },
+  portfolioHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  portfolioActions: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 2,
+  },
+  portfolioButton: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+  },
+  portfolioCreateButton: {
+    borderWidth: 0,
   },
   reelsSection: {
     gap: 10,
