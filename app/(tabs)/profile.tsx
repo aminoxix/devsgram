@@ -14,6 +14,7 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch, uploadAsset } from "@/lib/api";
+import { FEATURES } from "@/lib/features";
 import { extensionForMimeType as extensionFor } from "@/lib/media";
 import type { Portfolio } from "@/types/portfolio";
 import type { Post } from "@/types/post";
@@ -89,7 +90,7 @@ export default function ProfileScreen() {
     useCallback(() => {
       loadPosts();
       loadReels();
-      loadPortfolio();
+      if (FEATURES.portfolio) loadPortfolio();
     }, [loadPosts, loadReels, loadPortfolio]),
   );
 
@@ -164,48 +165,50 @@ export default function ProfileScreen() {
                 ))}
               </View>
 
-              <View style={[styles.portfolioSection, { borderColor }]}>
-                <View style={styles.portfolioHeader}>
-                  <Ionicons name="briefcase-outline" size={16} color={mutedColor} />
-                  <ThemedText type="defaultSemiBold">Portfolio</ThemedText>
-                </View>
-                {portfolio ? (
-                  <>
-                    <ThemedText type="muted" numberOfLines={1}>
-                      {portfolio.title} · {portfolio.blocks.length}{" "}
-                      {portfolio.blocks.length === 1 ? "block" : "blocks"}
-                    </ThemedText>
-                    <View style={styles.portfolioActions}>
-                      <Pressable
-                        onPress={() => router.push("/portfolio/edit")}
-                        style={[styles.portfolioButton, { borderColor }]}
-                      >
-                        <ThemedText type="defaultSemiBold">Edit</ThemedText>
-                      </Pressable>
-                      {user.username ? (
+              {FEATURES.portfolio ? (
+                <View style={[styles.portfolioSection, { borderColor }]}>
+                  <View style={styles.portfolioHeader}>
+                    <Ionicons name="briefcase-outline" size={16} color={mutedColor} />
+                    <ThemedText type="defaultSemiBold">Portfolio</ThemedText>
+                  </View>
+                  {portfolio ? (
+                    <>
+                      <ThemedText type="muted" numberOfLines={1}>
+                        {portfolio.title} · {portfolio.blocks.length}{" "}
+                        {portfolio.blocks.length === 1 ? "block" : "blocks"}
+                      </ThemedText>
+                      <View style={styles.portfolioActions}>
                         <Pressable
-                          onPress={() =>
-                            router.push({
-                              pathname: "/portfolio/[username]",
-                              params: { username: user.username! },
-                            })
-                          }
+                          onPress={() => router.push("/portfolio/edit")}
                           style={[styles.portfolioButton, { borderColor }]}
                         >
-                          <ThemedText type="defaultSemiBold">View public</ThemedText>
+                          <ThemedText type="defaultSemiBold">Edit</ThemedText>
                         </Pressable>
-                      ) : null}
-                    </View>
-                  </>
-                ) : (
-                  <Pressable
-                    onPress={() => router.push("/portfolio/edit")}
-                    style={[styles.portfolioButton, styles.portfolioCreateButton, { backgroundColor: accentColor }]}
-                  >
-                    <ThemedText style={{ color: onAccentColor }}>Build your portfolio</ThemedText>
-                  </Pressable>
-                )}
-              </View>
+                        {user.username ? (
+                          <Pressable
+                            onPress={() =>
+                              router.push({
+                                pathname: "/portfolio/[username]",
+                                params: { username: user.username! },
+                              })
+                            }
+                            style={[styles.portfolioButton, { borderColor }]}
+                          >
+                            <ThemedText type="defaultSemiBold">View public</ThemedText>
+                          </Pressable>
+                        ) : null}
+                      </View>
+                    </>
+                  ) : (
+                    <Pressable
+                      onPress={() => router.push("/portfolio/edit")}
+                      style={[styles.portfolioButton, styles.portfolioCreateButton, { backgroundColor: accentColor }]}
+                    >
+                      <ThemedText style={{ color: onAccentColor }}>Build your portfolio</ThemedText>
+                    </Pressable>
+                  )}
+                </View>
+              ) : null}
 
               {reels.length > 0 ? (
                 <View style={styles.reelsSection}>

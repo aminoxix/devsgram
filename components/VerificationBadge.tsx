@@ -4,6 +4,7 @@ import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native
 import { useRouter } from "expo-router";
 
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { FEATURES } from "@/lib/features";
 import type { VerificationTier } from "@/types/user";
 
 const ICON_BY_TIER: Partial<Record<VerificationTier, keyof typeof Ionicons.glyphMap>> = {
@@ -40,7 +41,8 @@ export function VerificationBadge({ tier, size = 13, allowUpgrade = false }: Pro
   const surfaceColor = useThemeColor({}, "surface");
   const textColor = useThemeColor({}, "text");
   const borderColor = useThemeColor({}, "border");
-  const icon = tier === "NONE" ? (allowUpgrade ? ICON_BY_TIER.NONE : undefined) : ICON_BY_TIER[tier];
+  const icon =
+    tier === "NONE" ? (allowUpgrade && FEATURES.portfolio ? ICON_BY_TIER.NONE : undefined) : ICON_BY_TIER[tier];
   const title = TITLE_BY_TIER[tier];
   const description = DESCRIPTION_BY_TIER[tier];
   const [infoVisible, setInfoVisible] = useState(false);

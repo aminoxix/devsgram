@@ -102,6 +102,8 @@ function RootLayout() {
               <Stack.Screen name="portfolio/edit" options={{ headerShown: false, presentation: "modal" }} />
               <Stack.Screen name="portfolio/upgrade" options={{ headerShown: false, presentation: "modal" }} />
               <Stack.Screen name="portfolio/[username]" options={{ headerShown: false }} />
+              <Stack.Screen name="post/[id]" options={{ headerShown: false }} />
+              <Stack.Screen name="reel/[id]" options={{ headerShown: false }} />
               <Stack.Screen name="profile/[username]" options={{ headerShown: false }} />
               <Stack.Screen name="profile/[username]/followers" options={{ headerShown: false }} />
               <Stack.Screen name="profile/[username]/following" options={{ headerShown: false }} />
