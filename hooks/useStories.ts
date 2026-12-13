@@ -9,19 +9,21 @@ import type { StoryGroup } from "@/types/story";
 // hand-rolled per screen. The viewer re-fetches rather than receiving the
 // tray's list via navigation params, matching how CommunityScreen re-fetches
 // by id instead of being passed its parent's already-loaded data.
-export function useStories() {
+export function useStories(followingOnly = false) {
   const [groups, setGroups] = useState<StoryGroup[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const data = await apiFetch<StoryGroup[]>("/story/feed");
+      const data = await apiFetch<StoryGroup[]>(
+        followingOnly ? "/story/feed?followingOnly=true" : "/story/feed",
+      );
       setGroups(Array.isArray(data) ? data : []);
       setError(null);
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't load stories."));
     }
-  }, []);
+  }, [followingOnly]);
 
   useFocusEffect(
     useCallback(() => {

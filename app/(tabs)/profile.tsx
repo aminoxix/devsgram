@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
-import { FlatList, Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
@@ -12,22 +13,59 @@ import { ThemedView } from "@/components/ThemedView";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, uploadAsset } from "@/lib/api";
+import { extensionForMimeType as extensionFor } from "@/lib/media";
 import type { Portfolio } from "@/types/portfolio";
 import type { Post } from "@/types/post";
 import type { Reel } from "@/types/reel";
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [reels, setReels] = useState<Reel[]>([]);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
   const dangerColor = useThemeColor({}, "danger");
   const accentColor = useThemeColor({}, "tint");
   const onAccentColor = useThemeColor({}, "onAccent");
+
+  const confirmLogout = () => {
+    Alert.alert("Log out?", "You'll need to sign in again to use devsgram.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Log out", style: "destructive", onPress: logout },
+    ]);
+  };
+
+  const changeAvatar = async () => {
+    if (avatarUploading) return;
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert("Permission needed", "Photo library access is needed to change your avatar.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.9,
+    });
+    if (result.canceled || result.assets.length === 0) return;
+    const asset = result.assets[0];
+    const mimeType = asset.mimeType ?? "image/jpeg";
+    setAvatarUploading(true);
+    try {
+      const avatarUrl = await uploadAsset(asset.uri, `avatar-${Date.now()}.${extensionFor(mimeType)}`, mimeType);
+      await apiFetch("/user/me", { method: "PATCH", body: { avatarUrl } });
+      await refreshUser();
+    } catch {
+      Alert.alert("Upload failed", "Couldn't update your avatar. Try again.");
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
 
   const loadPosts = useCallback(() => {
     apiFetch<Post[]>("/post/all")
@@ -74,7 +112,7 @@ export default function ProfileScreen() {
           title="Profile"
           right={
             <Pressable
-              onPress={logout}
+              onPress={confirmLogout}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Sign out"
@@ -91,7 +129,16 @@ export default function ProfileScreen() {
           ListHeaderComponent={
             <View style={styles.body}>
               <View style={styles.identity}>
-                <Avatar size={56} />
+                <Pressable onPress={changeAvatar} disabled={avatarUploading} accessibilityLabel="Change profile photo">
+                  <Avatar size={56} uri={user?.avatarUrl} />
+                  <View style={[styles.avatarEditBadge, { backgroundColor: accentColor }]}>
+                    {avatarUploading ? (
+                      <ActivityIndicator size="small" color={onAccentColor} />
+                    ) : (
+                      <Ionicons name="camera" size={12} color={onAccentColor} />
+                    )}
+                  </View>
+                </Pressable>
                 <View style={styles.identityText}>
                   <View style={styles.usernameRow}>
                     <ThemedText type="defaultSemiBold">
@@ -211,6 +258,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
+  },
+  avatarEditBadge: {
+    position: "absolute",
+    right: -2,
+    bottom: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
   },
   identityText: {
     flex: 1,

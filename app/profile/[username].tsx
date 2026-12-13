@@ -1,0 +1,298 @@
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { Avatar } from "@/components/Avatar";
+import PostCard from "@/components/PostCard";
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { VerificationBadge } from "@/components/VerificationBadge";
+import { useAuth } from "@/contexts/AuthContext";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
+import type { Post } from "@/types/post";
+import type { PublicProfile } from "@/types/user";
+
+// Another user's profile -- the logged-in user's own profile stays the
+// "Profile" tab (app/(tabs)/profile.tsx), which has editing/logout/own-draft
+// affordances this screen deliberately doesn't. Navigating here with your
+// own username redirects there instead of showing a half-functional
+// read-only copy of your own profile.
+export default function PublicProfileScreen() {
+  const { username } = useLocalSearchParams<{ username: string }>();
+  const router = useRouter();
+  const { user: me } = useAuth();
+  const mutedColor = useThemeColor({}, "textMuted");
+  const borderColor = useThemeColor({}, "border");
+  const accentColor = useThemeColor({}, "tint");
+  const onAccentColor = useThemeColor({}, "onAccent");
+
+  const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  const isOwnProfile = !!me?.username && me.username === username;
+
+  useEffect(() => {
+    if (isOwnProfile) {
+      router.replace("/(tabs)/profile");
+    }
+  }, [isOwnProfile, router]);
+
+  const load = useCallback(async () => {
+    if (!username || isOwnProfile) return;
+    try {
+      const [profileData, postsData] = await Promise.all([
+        apiFetch<PublicProfile>(`/user/${username}`),
+        apiFetch<Post[]>(`/post/published/${username}`),
+      ]);
+      setProfile(profileData);
+      setPosts(postsData);
+      setError(null);
+      if (me) {
+        apiFetch<{ isFollowing: boolean }>(`/user/${username}/me-relationship`)
+          .then((r) => setIsFollowing(r.isFollowing))
+          .catch(() => {});
+      }
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        setProfile(null);
+        setError("User not found.");
+      } else {
+        setError(getErrorMessage(e, "Couldn't load this profile."));
+      }
+    } finally {
+      setLoaded(true);
+    }
+  }, [username, isOwnProfile, me]);
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const toggleFollow = async () => {
+    if (!profile || followBusy) return;
+    const next = !isFollowing;
+    // Optimistic -- rolled back on failure, same pattern PostCard's like
+    // toggle uses.
+    setIsFollowing(next);
+    setProfile((p) =>
+      p ? { ...p, _count: { ...p._count, followers: p._count.followers + (next ? 1 : -1) } } : p,
+    );
+    setFollowBusy(true);
+    try {
+      await apiFetch(`/user/${profile.id}/follow`, { method: next ? "POST" : "DELETE" });
+    } catch {
+      setIsFollowing(!next);
+      setProfile((p) =>
+        p ? { ...p, _count: { ...p._count, followers: p._count.followers - (next ? 1 : -1) } } : p,
+      );
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  if (isOwnProfile) return null;
+
+  return (
+    <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
+      <ThemedView style={styles.flex}>
+        <View style={[styles.header, { borderBottomColor: borderColor }]}>
+          <Pressable onPress={() => router.back()} hitSlop={8}>
+            <Ionicons name="chevron-back" size={22} color={mutedColor} />
+          </Pressable>
+          <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.headerTitle}>
+            @{username}
+          </ThemedText>
+          <View style={styles.headerSpacer} />
+        </View>
+
+        {!loaded ? (
+          <ActivityIndicator style={styles.loading} color={mutedColor} />
+        ) : error ? (
+          <ThemedText type="muted" style={styles.empty}>
+            {error}
+          </ThemedText>
+        ) : !profile ? null : (
+          <FlatList
+            data={posts}
+            keyExtractor={(post) => post.id}
+            renderItem={({ item }) => <PostCard data={item} />}
+            contentContainerStyle={styles.listContent}
+            ListHeaderComponent={
+              <View style={styles.body}>
+                <View style={styles.identity}>
+                  <Avatar size={56} uri={profile.avatarUrl} />
+                  <View style={styles.identityText}>
+                    <View style={styles.usernameRow}>
+                      <ThemedText type="defaultSemiBold">@{profile.username}</ThemedText>
+                      <VerificationBadge tier={profile.verificationTier} />
+                    </View>
+                    {profile.bio ? <ThemedText type="muted" numberOfLines={2}>{profile.bio}</ThemedText> : null}
+                  </View>
+                </View>
+
+                {me ? (
+                  <Pressable
+                    onPress={toggleFollow}
+                    disabled={followBusy}
+                    style={[
+                      styles.followButton,
+                      isFollowing
+                        ? { borderWidth: StyleSheet.hairlineWidth, borderColor }
+                        : { backgroundColor: accentColor },
+                    ]}
+                  >
+                    <ThemedText
+                      type="defaultSemiBold"
+                      style={isFollowing ? undefined : { color: onAccentColor }}
+                    >
+                      {isFollowing ? "Following" : "Follow"}
+                    </ThemedText>
+                  </Pressable>
+                ) : null}
+
+                <View style={[styles.statsRow, { borderColor }]}>
+                  <View style={styles.statItem}>
+                    <ThemedText type="mono" style={styles.statValue}>
+                      {profile._count.posts}
+                    </ThemedText>
+                    <ThemedText type="muted">Posts</ThemedText>
+                  </View>
+                  <Pressable
+                    style={styles.statItem}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/profile/[username]/followers",
+                        params: { username: username!, userId: profile.id },
+                      })
+                    }
+                  >
+                    <ThemedText type="mono" style={styles.statValue}>
+                      {profile._count.followers}
+                    </ThemedText>
+                    <ThemedText type="muted">Followers</ThemedText>
+                  </Pressable>
+                  <Pressable
+                    style={styles.statItem}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/profile/[username]/following",
+                        params: { username: username!, userId: profile.id },
+                      })
+                    }
+                  >
+                    <ThemedText type="mono" style={styles.statValue}>
+                      {profile._count.following}
+                    </ThemedText>
+                    <ThemedText type="muted">Following</ThemedText>
+                  </Pressable>
+                </View>
+
+                {profile.hasPortfolio ? (
+                  <Pressable
+                    onPress={() => router.push(`/portfolio/${username}`)}
+                    style={[styles.portfolioButton, { borderColor }]}
+                  >
+                    <Ionicons name="briefcase-outline" size={16} color={mutedColor} />
+                    <ThemedText type="defaultSemiBold">View portfolio</ThemedText>
+                  </Pressable>
+                ) : null}
+              </View>
+            }
+            ListEmptyComponent={
+              <ThemedText type="muted" style={styles.empty}>
+                No published posts yet.
+              </ThemedText>
+            }
+          />
+        )}
+      </ThemedView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  headerTitle: {
+    flex: 1,
+    textAlign: "center",
+    marginHorizontal: 8,
+  },
+  headerSpacer: {
+    width: 22,
+  },
+  listContent: {
+    paddingBottom: 24,
+  },
+  loading: {
+    marginTop: 40,
+  },
+  body: {
+    padding: 20,
+    gap: 16,
+  },
+  identity: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  identityText: {
+    flex: 1,
+    gap: 2,
+  },
+  usernameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  followButton: {
+    alignItems: "center",
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  statItem: {
+    alignItems: "center",
+    gap: 4,
+  },
+  statValue: {
+    fontSize: 15,
+  },
+  portfolioButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+  },
+  empty: {
+    textAlign: "center",
+    marginTop: 24,
+  },
+});

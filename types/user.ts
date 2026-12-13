@@ -8,6 +8,20 @@ export interface PublicUser {
   verificationTier: VerificationTier;
 }
 
+export interface PublicProfile {
+  id: string;
+  username: string | null;
+  avatarUrl: string | null;
+  verificationTier: VerificationTier;
+  bio: string | null;
+  xp: number;
+  currentStreak: number;
+  longestStreak: number;
+  createdAt: string;
+  _count: { posts: number; followers: number; following: number };
+  hasPortfolio: boolean;
+}
+
 export interface AuthUser {
   id: string;
   email: string;

@@ -39,7 +39,7 @@ export const StoriesTray = memo(function StoriesTray() {
   const renderItem = ({ item }: { item: StoryGroup }) => (
     <Pressable onPress={() => openGroup(item.Author.id)} style={styles.item} hitSlop={4}>
       <View style={[styles.ring, { borderColor: item.viewedByMe ? borderColor : accentColor }]}>
-        <Avatar size={RING_SIZE} />
+        <Avatar size={RING_SIZE} uri={item.Author.avatarUrl} />
       </View>
       <ThemedText type="muted" style={styles.label} numberOfLines={1}>
         @{item.Author.username ?? "unknown"}
@@ -67,12 +67,19 @@ export const StoriesTray = memo(function StoriesTray() {
               StoryService.markViewed()), so viewedByMe on your own group is
               always false and would otherwise show as permanently "unseen". */}
           <View style={[styles.ring, { borderColor }]}>
-            <Avatar size={RING_SIZE} />
-            {!myGroup ? (
-              <View style={[styles.addBadge, { backgroundColor: accentColor }]}>
-                <Ionicons name="add" size={12} color={onAccentColor} />
-              </View>
-            ) : null}
+            <Avatar size={RING_SIZE} uri={user.avatarUrl} />
+            {/* Always visible (not gated on !myGroup) so you can add another
+                story the same day without first opening the viewer -- its
+                own Pressable, layered on top, so it always opens the
+                camera/library picker even when the ring itself opens the
+                viewer. */}
+            <Pressable
+              onPress={() => router.push("/stories/new")}
+              style={[styles.addBadge, { backgroundColor: accentColor }]}
+              hitSlop={8}
+            >
+              <Ionicons name="add" size={12} color={onAccentColor} />
+            </Pressable>
           </View>
           <ThemedText type="muted" style={styles.label} numberOfLines={1}>
             Your story

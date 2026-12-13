@@ -1,24 +1,39 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import {
+  FlatList,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
+import { ExploreTile } from "@/components/ExploreTile";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { VerificationBadge } from "@/components/VerificationBadge";
+import { useAuth } from "@/contexts/AuthContext";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { usePublishedPosts } from "@/hooks/usePublishedPosts";
+import { useExplore } from "@/hooks/useExplore";
+import { orderedStoryGroups, useStories } from "@/hooks/useStories";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch } from "@/lib/api";
 import { addRecentSearch, clearRecentSearches, getRecentSearches } from "@/lib/searchHistory";
 import type { Post } from "@/types/post";
+import type { Reel } from "@/types/reel";
 import type { PublicUser } from "@/types/user";
 
-type SearchResults = { users: PublicUser[]; posts: Post[] };
+type SearchResults = { users: PublicUser[]; posts: Post[]; reels: Reel[] };
+
+const GRID_COLUMNS = 3;
+const GRID_GAP = 2;
 
 // On web, tapping a history row fires the TextInput's blur before the
 // row's own press event resolves (standard DOM mousedown-before-click
@@ -30,18 +45,33 @@ type SearchResults = { users: PublicUser[]; posts: Post[] };
 const BLUR_HIDE_DELAY_MS = 150;
 
 const Search = () => {
+  const router = useRouter();
+  const { user } = useAuth();
+  const { width } = useWindowDimensions();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const [results, setResults] = useState<SearchResults>({ users: [], posts: [] });
+  const [results, setResults] = useState<SearchResults>({ users: [], posts: [], reels: [] });
   const [loading, setLoading] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const { posts: discoverPosts, error: discoverError } = usePublishedPosts();
+  const { items: exploreItems, error: exploreError } = useExplore();
+  const { groups: followingStoryGroups } = useStories(true);
   const debouncedQuery = useDebouncedValue(query, 300);
   const textColor = useThemeColor({}, "text");
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
+  const accentColor = useThemeColor({}, "tint");
   const dangerColor = useThemeColor({}, "danger");
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const tileSize = (width - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+  // The Explore grid itself runs edge-to-edge, but the reels row inside
+  // search-query results sits inside the same 20px-padded section as the
+  // users list above it, so its tiles need a narrower size or they'd
+  // overflow the screen.
+  const resultsTileSize = (width - 40 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+  const otherFollowingGroups = user
+    ? orderedStoryGroups(followingStoryGroups, user.id).filter((g) => g.Author.id !== user.id)
+    : [];
 
   useEffect(() => {
     return () => {
@@ -70,7 +100,7 @@ const Search = () => {
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
     if (!trimmed) {
-      setResults({ users: [], posts: [] });
+      setResults({ users: [], posts: [], reels: [] });
       setLoading(false);
       return;
     }
@@ -80,7 +110,7 @@ const Search = () => {
         if (!cancelled) setResults(data);
       })
       .catch(() => {
-        if (!cancelled) setResults({ users: [], posts: [] });
+        if (!cancelled) setResults({ users: [], posts: [], reels: [] });
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -92,7 +122,8 @@ const Search = () => {
 
   // Recent-search history only matters before/between searches, so it
   // refreshes whenever the tab regains focus rather than on every keystroke.
-  // (The Discover feed's own refresh-on-focus is handled by usePublishedPosts.)
+  // (The Discover grid and following row's own refresh-on-focus is handled
+  // by useExplore/useStories.)
   useFocusEffect(
     useCallback(() => {
       getRecentSearches().then(setRecentSearches);
@@ -120,12 +151,17 @@ const Search = () => {
   };
 
   const hasQuery = query.trim().length > 0;
-  const hasResults = results.users.length > 0 || results.posts.length > 0;
+  const hasResults = results.users.length > 0 || results.posts.length > 0 || results.reels.length > 0;
   const showHistory = focused && !hasQuery;
 
   return (
     <SafeAreaView style={styles.flex} edges={["top"]}>
       <ThemedView style={styles.flex}>
+        {/* Dismiss on any tap that isn't claimed by a child touchable (the
+            input itself, a row, a tile) -- "tap outside to close the
+            keyboard" the way every other text field in this app's design
+            language should behave. */}
+        <Pressable style={styles.flex} onPress={Keyboard.dismiss}>
         <ScreenHeader title="Search" subtitle="Find devs, posts, and languages" />
         <View style={styles.searchBar}>
           <View style={[styles.inputRow, { borderColor }]}>
@@ -181,21 +217,55 @@ const Search = () => {
           </View>
         ) : !hasQuery ? (
           <FlatList
-            data={discoverPosts}
-            keyExtractor={(post) => post.id}
-            renderItem={({ item }) => <PostCard data={item} />}
+            data={exploreItems}
+            numColumns={GRID_COLUMNS}
+            keyExtractor={(item) => `${item.kind}-${item.id}`}
+            renderItem={({ item }) => <ExploreTile item={item} size={tileSize} />}
+            columnWrapperStyle={styles.gridRow}
             contentContainerStyle={styles.listContent}
             ListHeaderComponent={
-              <ThemedText type="muted" style={styles.sectionHeading}>
-                Discover
-              </ThemedText>
+              <>
+                <ThemedText type="muted" style={styles.sectionHeading}>
+                  Discover
+                </ThemedText>
+                {otherFollowingGroups.length > 0 ? (
+                  <FlatList
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    data={otherFollowingGroups}
+                    keyExtractor={(g) => g.Author.id}
+                    style={styles.followingRow}
+                    contentContainerStyle={styles.followingRowContent}
+                    renderItem={({ item: group }) => (
+                      <Pressable
+                        style={styles.followingItem}
+                        onPress={() =>
+                          router.push({ pathname: "/stories/[authorId]", params: { authorId: group.Author.id } })
+                        }
+                      >
+                        <View
+                          style={[
+                            styles.followingRing,
+                            { borderColor: group.viewedByMe ? borderColor : accentColor },
+                          ]}
+                        >
+                          <Avatar size={52} uri={group.Author.avatarUrl} />
+                        </View>
+                        <ThemedText type="muted" style={styles.followingLabel} numberOfLines={1}>
+                          @{group.Author.username ?? "unknown"}
+                        </ThemedText>
+                      </Pressable>
+                    )}
+                  />
+                ) : null}
+              </>
             }
             ListEmptyComponent={
               <ThemedText
                 type="muted"
-                style={[styles.empty, discoverError ? { color: dangerColor } : undefined]}
+                style={[styles.empty, exploreError ? { color: dangerColor } : undefined]}
               >
-                {discoverError ?? "Nothing to discover yet."}
+                {exploreError ?? "Nothing to discover yet."}
               </ThemedText>
             }
           />
@@ -214,29 +284,49 @@ const Search = () => {
             renderItem={({ item }) => <PostCard data={item} />}
             contentContainerStyle={styles.listContent}
             ListHeaderComponent={
-              results.users.length > 0 ? (
-                <View style={styles.usersSection}>
-                  {results.users.map((user) => (
-                    <View key={user.id} style={[styles.userRow, { borderColor }]}>
-                      <Avatar size={36} />
-                      <View style={styles.userInfo}>
-                        <View style={styles.usernameRow}>
-                          <ThemedText type="defaultSemiBold">@{user.username}</ThemedText>
-                          <VerificationBadge tier={user.verificationTier} />
+              <>
+                {results.users.length > 0 ? (
+                  <View style={styles.usersSection}>
+                    {results.users.map((user) => (
+                      <Pressable
+                        key={user.id}
+                        disabled={!user.username}
+                        onPress={() => router.push(`/profile/${user.username}`)}
+                        style={[styles.userRow, { borderColor }]}
+                      >
+                        <Avatar size={36} uri={user.avatarUrl} />
+                        <View style={styles.userInfo}>
+                          <View style={styles.usernameRow}>
+                            <ThemedText type="defaultSemiBold">@{user.username}</ThemedText>
+                            <VerificationBadge tier={user.verificationTier} />
+                          </View>
+                          {user.bio ? (
+                            <ThemedText type="muted" numberOfLines={1}>
+                              {user.bio}
+                            </ThemedText>
+                          ) : null}
                         </View>
-                        {user.bio ? (
-                          <ThemedText type="muted" numberOfLines={1}>
-                            {user.bio}
-                          </ThemedText>
-                        ) : null}
-                      </View>
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
+                {results.reels.length > 0 ? (
+                  <View style={styles.reelsResultsSection}>
+                    <ThemedText type="muted" style={styles.sectionHeading}>
+                      Reels
+                    </ThemedText>
+                    <View style={styles.reelsResultsGrid}>
+                      {results.reels.map((reel) => (
+                        <ExploreTile key={reel.id} item={{ kind: "reel", ...reel }} size={resultsTileSize} />
+                      ))}
                     </View>
-                  ))}
-                </View>
-              ) : undefined
+                  </View>
+                ) : null}
+              </>
             }
           />
         )}
+        </Pressable>
       </ThemedView>
     </SafeAreaView>
   );
@@ -279,6 +369,38 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     paddingHorizontal: 20,
     marginBottom: 12,
+  },
+  gridRow: {
+    gap: GRID_GAP,
+  },
+  followingRow: {
+    marginBottom: 16,
+  },
+  followingRowContent: {
+    paddingHorizontal: 20,
+    gap: 14,
+  },
+  followingItem: {
+    alignItems: "center",
+    width: 64,
+  },
+  followingRing: {
+    borderWidth: 2,
+    borderRadius: 30,
+    padding: 2,
+  },
+  followingLabel: {
+    marginTop: 4,
+    fontSize: 11,
+  },
+  reelsResultsSection: {
+    marginBottom: 12,
+  },
+  reelsResultsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: GRID_GAP,
+    paddingHorizontal: 20,
   },
   usersSection: {
     paddingHorizontal: 20,
