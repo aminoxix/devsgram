@@ -9,9 +9,16 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_BACKEND_ENDPOINT": "https://devsgram-backend.onrender.com"
+      }
     },
-    "production": {}
+    "production": {
+      "env": {
+        "EXPO_PUBLIC_BACKEND_ENDPOINT": "https://devsgram-backend.onrender.com"
+      }
+    }
   },
   "submit": {
     "production": {}
