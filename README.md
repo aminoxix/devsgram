@@ -1,8 +1,51 @@
-# Welcome to your Expo app 👋
+# 🧑‍💻 devsgram
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+### Instagram-style social, built for developers — games, study tools, and AI built in.
 
-## Get started
+[Screenshots](#screenshots) · [Features](#features) · [Tech stack](#tech-stack) · [Running locally](#running-locally)
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="./assets/screenshots/profile.png" width="45%" alt="Profile screen — posts, reels, streak, and XP" />
+  <img src="./assets/screenshots/discover.png" width="45%" alt="Discover grid — search and explore posts and reels" />
+</p>
+
+<details>
+<summary>More screenshots</summary>
+<br />
+
+<p align="center">
+  <img src="./assets/screenshots/home-feed.png" width="45%" alt="Home feed with AI post summary and tags" />
+  <img src="./assets/screenshots/communities.png" width="45%" alt="Community channels and Live Rooms" />
+</p>
+<p align="center">
+  <img src="./assets/screenshots/reels.png" width="45%" alt="Reels feed" />
+  <img src="./assets/screenshots/chat.png" width="45%" alt="Direct messages" />
+</p>
+<p align="center">
+  <img src="./assets/screenshots/leaderboard.png" width="45%" alt="Daily streaks and leaderboard" />
+</p>
+
+</details>
+
+## ✨ Features
+
+- **Core social** — auth, profiles, follow, Instagram-style explore/search grid, likes, comments
+- **AI post intelligence** — every post gets an AI-generated summary and tags, plus on-demand "explain this code" for any snippet
+- **Reels & Stories** — short-form video feed and 24h-expiry stories
+- **Communities** — Discord-style channels, posting, and multi-role moderation
+- **Live Rooms** — real-time audio rooms (LiveKit-backed), with speaking indicators
+- **Gamification** — daily streaks and a leaderboard
+- **Direct messages** — one-to-one chat between developers
+
+## ⚙️ stack played well
+
+[![Expo](https://img.shields.io/badge/expo-1C1E24?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev) [![React Native](https://img.shields.io/badge/react%20native-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)](https://reactnative.dev) [![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org) [![Expo Router](https://img.shields.io/badge/expo%20router-000020?style=for-the-badge&logo=expo&logoColor=white)](https://docs.expo.dev/router/introduction/) [![LiveKit](https://img.shields.io/badge/livekit-FF2D55?style=for-the-badge&logo=webrtc&logoColor=white)](https://livekit.io)
+
+## 🛠 running locally
 
 1. Install dependencies
 
@@ -10,41 +53,26 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Copy `.env.example` to `.env` and point `EXPO_PUBLIC_BACKEND_ENDPOINT` at the backend:
 
    ```bash
-    npx expo start
+   cp .env.example .env
    ```
 
-   (If not) Clear cache while starting:
+   - Simulator/emulator: `http://localhost:8000` works.
+   - Physical device: use your Mac's LAN IP instead of `localhost` (e.g. `http://192.168.x.x:8000`), and make sure [devsgram-backend](../devsgram-backend) is running with Postgres up (see that repo's README). Phone and Mac must be on the same Wi-Fi network.
 
+3. Start the app
+
+   ```bash
+   npx expo start
    ```
-    npx expo start -c
-   ```
 
-In the output, you'll find options to open the app in a
+   Clear the cache if something looks stale: `npx expo start -c`.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### ⚠️ Expo Go cannot run this app
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Environment setup
-
-Copy `.env.example` to `.env` and point `EXPO_PUBLIC_BACKEND_ENDPOINT` at the backend:
-
-```bash
-cp .env.example .env
-```
-
-- Simulator/emulator: `http://localhost:8000` works.
-- Physical device: use your Mac's LAN IP instead of `localhost` (e.g. `http://192.168.x.x:8000`), and make sure the [devsgram-backend](../devsgram-backend) is running with Postgres up (see that repo's README). Phone and Mac must be on the same Wi-Fi network.
-
-## ⚠️ Expo Go cannot run this app
-
-This project uses native modules (LiveKit's WebRTC bindings for Live Rooms) that Expo Go does not bundle. Opening it in Expo Go installs fine but **crashes with "tried to access a native module that doesn't exist" the moment you hit "Go Live."** You must use a custom **development build** instead — either:
+This project uses native modules (LiveKit's WebRTC bindings for Live Rooms) that Expo Go does not bundle. Opening it in Expo Go installs fine but **crashes with "tried to access a native module that doesn't exist" the moment you hit "Go Live."** You need a custom **development build** instead — either:
 
 - `npx expo run:ios` / `npx expo run:android` (builds and installs locally), or
 - an EAS development build (`eas build --profile development`) if you don't want to build locally.
@@ -59,26 +87,12 @@ npx expo start --dev-client --host lan
 
 `--host lan` is what makes the bundler reachable from a phone on the same network. If the installed app ever shows a manual "enter server URL" prompt, use `<your-mac-lan-ip>:8081`.
 
-## Get a fresh project
+## 📰 license
 
-When you're ready, run:
+> © 2026 aminoxix. All rights reserved.
 
-```bash
-npm run reset-project
-```
+<hr>
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### built with ♡ by
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+> **profile** <a href="https://aminoxix.vercel.app" target="_blank" rel="noopener">@aminoxix</a> &nbsp;&middot;&nbsp; **x** <a href="https://twitter.com/aminoxix" target="_blank" rel="noopener">@aminoxix</a>
