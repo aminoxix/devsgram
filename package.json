@@ -1,6 +1,12 @@
 {
   "name": "client",
+  "description": "devsgram -- an Instagram-style social app for developers, with games, study tools, and AI built in.",
   "author": "aminoxix",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aminoxix/devsgram"
+  },
   "main": "expo-router/entry",
   "version": "0.1.0",
   "scripts": {
