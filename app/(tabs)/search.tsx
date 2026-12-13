@@ -9,6 +9,7 @@ import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { usePublishedPosts } from "@/hooks/usePublishedPosts";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -219,7 +220,10 @@ const Search = () => {
                     <View key={user.id} style={[styles.userRow, { borderColor }]}>
                       <Avatar size={36} />
                       <View style={styles.userInfo}>
-                        <ThemedText type="defaultSemiBold">@{user.username}</ThemedText>
+                        <View style={styles.usernameRow}>
+                          <ThemedText type="defaultSemiBold">@{user.username}</ThemedText>
+                          <VerificationBadge tier={user.verificationTier} />
+                        </View>
                         {user.bio ? (
                           <ThemedText type="muted" numberOfLines={1}>
                             {user.bio}
@@ -292,6 +296,11 @@ const styles = StyleSheet.create({
   userInfo: {
     flex: 1,
     gap: 2,
+  },
+  usernameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
   },
   historySection: {
     flex: 1,

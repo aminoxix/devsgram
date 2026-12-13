@@ -1,3 +1,5 @@
+import type { PublicUser } from "./user";
+
 export interface Reel {
   id: string;
   videoUrl: string;
@@ -5,11 +7,7 @@ export interface Reel {
   caption: string | null;
   authorId: string;
   createdAt: string;
-  Author: {
-    id: string;
-    username: string | null;
-    avatarUrl: string | null;
-  };
+  Author: Pick<PublicUser, "id" | "username" | "avatarUrl" | "verificationTier">;
   _count: {
     likes: number;
   };

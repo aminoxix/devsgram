@@ -1,3 +1,5 @@
+import type { PublicUser } from "./user";
+
 export interface Post {
   id: string;
   title: string;
@@ -10,11 +12,7 @@ export interface Post {
   aiSummary?: string;
   aiTags?: string[];
   authorId?: string;
-  Author?: {
-    id: string;
-    username: string | null;
-    avatarUrl: string | null;
-  };
+  Author?: Pick<PublicUser, "id" | "username" | "avatarUrl" | "verificationTier">;
   _count?: {
     likes: number;
     comments: number;

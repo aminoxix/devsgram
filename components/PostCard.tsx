@@ -12,6 +12,7 @@ import Animated, {
 import Carousel from "react-native-reanimated-carousel";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { VerificationBadge } from "./VerificationBadge";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
 import { apiFetch, getErrorMessage } from "@/lib/api";
@@ -103,6 +104,7 @@ const PostCard = ({ data }: { data: Post }) => {
           <ThemedText type="mono" style={{ color: mutedColor }}>
             @{data.Author?.username ?? "unknown"}
           </ThemedText>
+          {data.Author ? <VerificationBadge tier={data.Author.verificationTier} /> : null}
           {data.createdAt ? (
             <ThemedText type="muted" style={styles.timestamp}>
               · {formatRelativeTime(data.createdAt)}

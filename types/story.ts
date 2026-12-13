@@ -1,3 +1,5 @@
+import type { PublicUser } from "./user";
+
 export type StoryMediaType = "IMAGE" | "VIDEO";
 
 export interface Story {
@@ -10,11 +12,7 @@ export interface Story {
 }
 
 export interface StoryGroup {
-  Author: {
-    id: string;
-    username: string | null;
-    avatarUrl: string | null;
-  };
+  Author: Pick<PublicUser, "id" | "username" | "avatarUrl" | "verificationTier">;
   viewedByMe: boolean;
   stories: Story[];
 }
