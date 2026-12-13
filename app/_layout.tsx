@@ -22,6 +22,7 @@ import {
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
@@ -78,37 +79,42 @@ function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <AuthProvider>
-        <AuthGate>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-            <Stack.Screen name="chat/[conversationId]" options={{ headerShown: false }} />
-            <Stack.Screen name="chat/new" options={{ headerShown: false, presentation: "modal" }} />
-            <Stack.Screen name="communities/index" options={{ headerShown: false }} />
-            <Stack.Screen name="communities/new" options={{ headerShown: false, presentation: "modal" }} />
-            <Stack.Screen name="communities/[communityId]/index" options={{ headerShown: false }} />
-            <Stack.Screen name="communities/[communityId]/[channelId]" options={{ headerShown: false }} />
-            <Stack.Screen
-              name="communities/[communityId]/post"
-              options={{ headerShown: false, presentation: "modal" }}
-            />
-            <Stack.Screen name="reels/new" options={{ headerShown: false, presentation: "modal" }} />
-            <Stack.Screen name="stories/new" options={{ headerShown: false, presentation: "modal" }} />
-            <Stack.Screen name="stories/[authorId]" options={{ headerShown: false, presentation: "modal" }} />
-            <Stack.Screen name="portfolio/edit" options={{ headerShown: false, presentation: "modal" }} />
-            <Stack.Screen name="portfolio/upgrade" options={{ headerShown: false, presentation: "modal" }} />
-            <Stack.Screen name="portfolio/[username]" options={{ headerShown: false }} />
-            <Stack.Screen
-              name="live-room/[roomId]"
-              options={{ headerShown: false, presentation: "fullScreenModal" }}
-            />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-        </AuthGate>
-      </AuthProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        <AuthProvider>
+          <AuthGate>
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+              <Stack.Screen name="chat/[conversationId]" options={{ headerShown: false }} />
+              <Stack.Screen name="chat/new" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="communities/index" options={{ headerShown: false }} />
+              <Stack.Screen name="communities/new" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="communities/[communityId]/index" options={{ headerShown: false }} />
+              <Stack.Screen name="communities/[communityId]/[channelId]" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="communities/[communityId]/post"
+                options={{ headerShown: false, presentation: "modal" }}
+              />
+              <Stack.Screen name="reels/new" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="stories/new" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="stories/[authorId]" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="portfolio/edit" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="portfolio/upgrade" options={{ headerShown: false, presentation: "modal" }} />
+              <Stack.Screen name="portfolio/[username]" options={{ headerShown: false }} />
+              <Stack.Screen name="profile/[username]" options={{ headerShown: false }} />
+              <Stack.Screen name="profile/[username]/followers" options={{ headerShown: false }} />
+              <Stack.Screen name="profile/[username]/following" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="live-room/[roomId]"
+                options={{ headerShown: false, presentation: "fullScreenModal" }}
+              />
+              <Stack.Screen name="+not-found" />
+            </Stack>
+          </AuthGate>
+        </AuthProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 

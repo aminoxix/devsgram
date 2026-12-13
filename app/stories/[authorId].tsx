@@ -129,7 +129,7 @@ const StoryViewer = () => {
         </View>
 
         <View style={styles.header} pointerEvents="box-none">
-          <Avatar size={28} />
+          <Avatar size={28} uri={group.Author.avatarUrl} />
           <ThemedText style={styles.authorName} numberOfLines={1}>
             @{group.Author.username ?? "unknown"}
           </ThemedText>

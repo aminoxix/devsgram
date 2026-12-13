@@ -312,7 +312,7 @@ const LiveRoomScreen = () => {
                 <View key={p.id} style={styles.participantCell}>
                   <View style={styles.avatarWrap}>
                     <SpeakingRing speaking={speakingIds.has(p.id)} color={tintColor} />
-                    <Avatar size={AVATAR_SIZE} />
+                    <Avatar size={AVATAR_SIZE} uri={p.avatarUrl} />
                   </View>
                   <ThemedText numberOfLines={1} style={styles.participantName}>
                     @{p.username ?? "unnamed"}
@@ -342,7 +342,7 @@ const LiveRoomScreen = () => {
             <View style={styles.listenerList}>
               {listeners.map((p) => (
                 <View key={p.id} style={styles.listenerRow}>
-                  <Avatar size={28} />
+                  <Avatar size={28} uri={p.avatarUrl} />
                   <ThemedText style={styles.listenerName} numberOfLines={1}>
                     @{p.username ?? "unnamed"}
                   </ThemedText>

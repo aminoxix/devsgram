@@ -125,7 +125,7 @@ export default function NewConversation() {
               disabled={startingId !== null}
               style={[styles.row, { borderBottomColor: borderColor }]}
             >
-              <Avatar size={36} />
+              <Avatar size={36} uri={item.avatarUrl} />
               <ThemedText type="defaultSemiBold">@{item.username ?? "unnamed"}</ThemedText>
               {startingId === item.id ? (
                 <ThemedText type="muted" style={styles.startingLabel}>

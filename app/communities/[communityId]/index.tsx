@@ -346,7 +346,7 @@ const CommunityScreen = () => {
                           }
                           style={styles.memberRow}
                         >
-                          <Avatar size={28} />
+                          <Avatar size={28} uri={member.avatarUrl} />
                           <ThemedText style={styles.memberName} numberOfLines={1}>
                             @{member.username ?? "unnamed"}
                           </ThemedText>

@@ -3,6 +3,7 @@ import { ThemedText } from "./ThemedText";
 import { ThemedView } from "./ThemedView";
 
 import { Image, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useRouter } from "expo-router";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -12,6 +13,7 @@ import Animated, {
 import Carousel from "react-native-reanimated-carousel";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { Avatar } from "./Avatar";
 import { VerificationBadge } from "./VerificationBadge";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
@@ -25,6 +27,7 @@ type ExplainResult =
   | { status: "error"; message: string };
 
 const PostCard = ({ data }: { data: Post }) => {
+  const router = useRouter();
   const { width } = useWindowDimensions();
   const cardWidth = width - 40;
   const mutedColor = useThemeColor({}, "textMuted");
@@ -100,7 +103,12 @@ const PostCard = ({ data }: { data: Post }) => {
   return (
     <ThemedView variant="surface" style={styles.card}>
       <View style={styles.metaRow}>
-        <View style={styles.identityRow}>
+        <Pressable
+          style={styles.identityRow}
+          disabled={!data.Author?.username}
+          onPress={() => router.push(`/profile/${data.Author!.username}`)}
+        >
+          <Avatar size={24} uri={data.Author?.avatarUrl} />
           <ThemedText type="mono" style={{ color: mutedColor }}>
             @{data.Author?.username ?? "unknown"}
           </ThemedText>
@@ -110,7 +118,7 @@ const PostCard = ({ data }: { data: Post }) => {
               · {formatRelativeTime(data.createdAt)}
             </ThemedText>
           ) : null}
-        </View>
+        </Pressable>
         {data.language ? (
           <View style={[styles.languageTag, { borderColor }]}>
             <ThemedText type="mono" style={styles.languageTagText}>
@@ -235,8 +243,8 @@ const styles = StyleSheet.create({
   },
   identityRow: {
     flexDirection: "row",
-    alignItems: "baseline",
-    gap: 4,
+    alignItems: "center",
+    gap: 6,
   },
   timestamp: {
     fontSize: 13,

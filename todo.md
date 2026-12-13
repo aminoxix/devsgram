@@ -463,17 +463,17 @@ until those are added to `devsgram-backend/.env`.
       `MediumQuality` duplicated between the reel and story capture
       screens (now shared via `lib/media.ts`).
 
-### Phase 9 — Verification & portfolios — not started
-- [ ] Backend: a `Portfolio` model (title, sections/blocks, each block
+### Phase 9 — Verification & portfolios ✅ done
+- [x] Backend: a `Portfolio` model (title, sections/blocks, each block
       typed — text/image/project-link/embed — ordered list) owned by a
       user, separate from their profile bio; a `verificationTier` field on
       `User` (`none` / `verified` / `portfolio`) rather than a single
       boolean, so the two tiers can coexist and be extended later.
-- [ ] Frontend: a drag-and-drop portfolio builder (reorder/add/remove
+- [x] Frontend: a drag-and-drop portfolio builder (reorder/add/remove
       blocks), a public portfolio view linked from the profile screen,
       badge UI next to the username wherever it already appears
       (`PostCard`, profile, search results).
-- [ ] No payment logic in this phase — completing a portfolio grants the
+- [x] No payment logic in this phase — completing a portfolio grants the
       portfolio-tier badge directly; the general verification tier is
       admin/seed-grantable for now. Payment/billing is an explicitly
       separate, later phase (see below) — don't build Stripe or any

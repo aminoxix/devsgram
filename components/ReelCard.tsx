@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 import { useEvent } from "expo";
+import { useRouter } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import Animated, {
   useAnimatedStyle,
@@ -26,6 +27,7 @@ type Props = {
 const STARTS_MUTED = true;
 
 const ReelCard = ({ data, isActive, height }: Props) => {
+  const router = useRouter();
   const dangerColor = useThemeColor({}, "danger");
 
   // The player always has its real source -- toggling it between null and
@@ -134,13 +136,17 @@ const ReelCard = ({ data, isActive, height }: Props) => {
       ) : null}
 
       <View style={styles.bottomOverlay} pointerEvents="box-none">
-        <View style={styles.identityRow}>
-          <Avatar size={28} />
+        <Pressable
+          style={styles.identityRow}
+          disabled={!data.Author.username}
+          onPress={() => router.push(`/profile/${data.Author.username}`)}
+        >
+          <Avatar size={28} uri={data.Author.avatarUrl} />
           <ThemedText type="defaultSemiBold" style={styles.author}>
             @{data.Author.username ?? "unknown"}
           </ThemedText>
           <VerificationBadge tier={data.Author.verificationTier} />
-        </View>
+        </Pressable>
         {data.caption ? (
           <ThemedText style={styles.caption} numberOfLines={3}>
             {data.caption}

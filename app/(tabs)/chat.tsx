@@ -12,7 +12,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
-import { getConversationTitle } from "@/utils/conversation";
+import { getConversationTitle, getOtherParticipants } from "@/utils/conversation";
 import type { Conversation } from "@/types/conversation";
 
 const Chat = () => {
@@ -90,6 +90,11 @@ const Chat = () => {
           renderItem={({ item }) => {
             const title = getConversationTitle(item, user.id);
             const lastMessage = item.messages?.[0];
+            // Group chats have multiple "other" participants; a single
+            // avatar slot in this row only ever shows the first one, same
+            // simplification getConversationTitle already makes (listing
+            // every other participant's @name) for the title text.
+            const avatarUrl = getOtherParticipants(item, user.id)[0]?.user.avatarUrl;
             return (
               <Pressable
                 onPress={() =>
@@ -100,7 +105,7 @@ const Chat = () => {
                 }
                 style={[styles.row, { borderBottomColor: borderColor }]}
               >
-                <Avatar size={44} />
+                <Avatar size={44} uri={avatarUrl} />
                 <View style={styles.rowText}>
                   <ThemedText type="defaultSemiBold">{title}</ThemedText>
                   <ThemedText type="muted" numberOfLines={1}>

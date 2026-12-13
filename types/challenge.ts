@@ -16,6 +16,7 @@ export interface TodayChallenge {
 export interface LeaderboardEntry {
   id: string;
   username: string | null;
+  avatarUrl: string | null;
   xp: number;
   currentStreak: number;
   longestStreak: number;

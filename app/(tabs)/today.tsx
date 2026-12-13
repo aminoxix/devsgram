@@ -124,7 +124,7 @@ const Today = () => {
               <ThemedText type="mono" style={styles.rank}>
                 {index + 1}
               </ThemedText>
-              <Avatar size={32} />
+              <Avatar size={32} uri={item.avatarUrl} />
               <View style={styles.leaderboardInfo}>
                 <ThemedText type="defaultSemiBold">@{item.username ?? "unnamed"}</ThemedText>
                 <View style={styles.leaderboardMeta}>
