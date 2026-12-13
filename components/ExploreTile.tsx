@@ -12,10 +12,9 @@ type Props = {
 };
 
 // A single Explore/search-results tile -- shared so the no-query grid and
-// the reels row in query results render reels identically. Tapping lands on
-// the author's profile: this app has no standalone single-post/reel viewer
-// yet, and every post/reel already shows its own full content on that
-// author's profile grid.
+// the reels row in query results render reels identically. Tapping a post
+// opens the standalone post view; tapping a reel opens the standalone reel
+// view.
 //
 // Most posts here are code/text, not photos (this is a dev-focused feed,
 // not a photo one) -- a literal Instagram-style grid tile with no image
@@ -30,12 +29,10 @@ export function ExploreTile({ item, size }: Props) {
   const mutedColor = useThemeColor({}, "textMuted");
 
   const thumbnailUrl = item.kind === "reel" ? item.thumbnailUrl : item.assets[0];
-  const username = item.kind === "reel" ? item.Author.username : item.Author?.username;
 
   return (
     <Pressable
-      disabled={!username}
-      onPress={() => router.push(`/profile/${username}`)}
+      onPress={() => (item.kind === "post" ? router.push(`/post/${item.id}`) : router.push(`/reel/${item.id}`))}
       style={[
         styles.tile,
         { width: size, height: size, backgroundColor: thumbnailUrl ? borderColor : surfaceColor, borderColor },
