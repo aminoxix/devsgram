@@ -12,6 +12,7 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
+import { FEATURES } from "@/lib/features";
 import type { Post } from "@/types/post";
 import type { PublicProfile } from "@/types/user";
 
@@ -196,7 +197,7 @@ export default function PublicProfileScreen() {
                   </Pressable>
                 </View>
 
-                {profile.hasPortfolio ? (
+                {FEATURES.portfolio && profile.hasPortfolio ? (
                   <Pressable
                     onPress={() => router.push(`/portfolio/${username}`)}
                     style={[styles.portfolioButton, { borderColor }]}
