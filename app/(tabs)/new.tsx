@@ -1,149 +1,198 @@
+import { useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
+import * as DocumentPicker from "expo-document-picker";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { Button } from "@/components/Button";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { TextField } from "@/components/TextField";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { useThemeColor } from "@/hooks/useThemeColor";
+import { Fonts } from "@/constants/Typography";
+import { useThemeColors } from "@/hooks/useThemeColors";
 import { apiFetch, getErrorMessage, uploadAsset } from "@/lib/api";
-import * as DocumentPicker from "expo-document-picker";
-import { router } from "expo-router";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import type { Post } from "@/types/post";
+import { confirmAsync } from "@/lib/dialogs";
+import { Limits } from "@/constants/limits";
 
-const NewPost = () => {
-  const [assets, setAssets] = useState<string[]>([]);
+type Attachment = { url: string; name: string };
+
+export default function NewPostScreen() {
+  const colors = useThemeColors();
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState<"draft" | "publish" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const textColor = useThemeColor({}, "text");
-  const mutedColor = useThemeColor({}, "textMuted");
-  const borderColor = useThemeColor({}, "border");
-  const accentColor = useThemeColor({}, "tint");
-  const onAccentColor = useThemeColor({}, "onAccent");
-  const dangerColor = useThemeColor({}, "danger");
 
-  const { control, handleSubmit, reset } = useForm<Post>({
-    defaultValues: {
-      title: "",
-      content: "",
-      assets: [],
-      published: false,
-    },
-    mode: "onChange",
-  });
+  const isDirty = title.length > 0 || content.length > 0 || attachments.length > 0;
+  const busy = uploading || submitting !== null;
+  const canSubmit = title.trim().length > 0 && !busy;
 
-  const pickDocument = async () => {
+  const clear = () => {
+    setTitle("");
+    setContent("");
+    setAttachments([]);
+    setError(null);
+  };
+
+  const attachFile = async () => {
+    const result = await DocumentPicker.getDocumentAsync({
+      type: ["application/pdf", "image/*", "video/*", "audio/*"],
+    });
+    if (result.canceled || result.assets.length === 0) return;
+    const picked = result.assets[0];
+    setError(null);
+    setUploading(true);
     try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: ["application/pdf", "image/*", "video/*", "audio/*"],
-      });
-      if (!result.assets || result.assets.length === 0) return;
-      const picked = result.assets[0];
-      const contentType = picked.mimeType?.toLowerCase() ?? "application/octet-stream";
-
-      const permanentUrl = await uploadAsset(picked.uri, picked.name, contentType);
-      setAssets((prev) => [...prev, permanentUrl]);
+      const url = await uploadAsset(
+        picked.uri,
+        picked.name,
+        picked.mimeType?.toLowerCase() ?? "application/octet-stream",
+      );
+      setAttachments((prev) => [...prev, { url, name: picked.name }]);
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't attach that file."));
+    } finally {
+      setUploading(false);
     }
   };
 
-  const onSubmit = (published: boolean) =>
-    handleSubmit(async (data) => {
-      setError(null);
-      try {
-        await apiFetch("/post/create", {
-          method: "POST",
-          body: { ...data, assets, published },
-        });
-        reset();
-        setAssets([]);
-        router.replace("/");
-      } catch (e) {
-        setError(getErrorMessage(e, "Couldn't save that post. Try again."));
-      }
+  const submit = async (published: boolean) => {
+    if (!canSubmit) return;
+    setError(null);
+    setSubmitting(published ? "publish" : "draft");
+    try {
+      await apiFetch("/post/create", {
+        method: "POST",
+        body: { title: title.trim(), content, assets: attachments.map((a) => a.url), published },
+      });
+      clear();
+      router.replace(published ? "/" : "/profile");
+    } catch (e) {
+      setError(getErrorMessage(e, "Couldn't save that post. Try again."));
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
+  const discard = async () => {
+    const ok = await confirmAsync({
+      title: "Discard this post?",
+      message: "Your title, content and attachments will be cleared.",
+      confirmText: "Discard",
+      destructive: true,
     });
+    if (ok) clear();
+  };
 
   return (
     <SafeAreaView style={styles.flex} edges={["top"]}>
       <ThemedView style={styles.flex}>
         <ScreenHeader title="New post" subtitle="Share a snippet, a TIL, a bug you fixed" />
-        <ScrollView contentContainerStyle={styles.body}>
-          <ThemedText type="muted">Title</ThemedText>
-          <Controller
-            control={control}
-            name="title"
-            render={({ field: { value, onChange, onBlur } }) => (
-              <TextInput
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="Title"
-                placeholderTextColor={mutedColor}
-                style={[styles.input, { borderColor, color: textColor }]}
+        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+            <View style={styles.column}>
+              <ThemedText type="muted">Title</ThemedText>
+              <TextField
+                value={title}
+                onChangeText={setTitle}
+                placeholder="What's this about?"
+                maxLength={Limits.postTitle}
+                returnKeyType="next"
+                accessibilityLabel="Title"
               />
-            )}
-          />
-          <ThemedText type="muted">Content</ThemedText>
-          <Controller
-            control={control}
-            name="content"
-            render={({ field: { value, onChange, onBlur } }) => (
-              <TextInput
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="Write your thoughts..."
-                placeholderTextColor={mutedColor}
+
+              <ThemedText type="muted" style={styles.label}>
+                Content
+              </ThemedText>
+              <TextField
+                value={content}
+                onChangeText={setContent}
+                placeholder="Paste a snippet or write your thoughts…"
                 multiline
-                style={[styles.input, styles.multilineInput, { borderColor, color: textColor }]}
+                autoCapitalize="none"
+                autoCorrect={false}
+                spellCheck={false}
+                accessibilityLabel="Content"
+                maxLength={Limits.postContent}
+                style={styles.contentInput}
               />
-            )}
-          />
-          <ThemedText type="muted">Assets</ThemedText>
-          <Pressable
-            onPress={pickDocument}
-            style={[styles.secondaryButton, { borderColor }]}
-          >
-            <ThemedText>Pick document</ThemedText>
-          </Pressable>
 
-          {error ? (
-            <ThemedText type="muted" style={{ color: dangerColor }}>
-              {error}
-            </ThemedText>
-          ) : null}
+              <ThemedText type="muted" style={styles.label}>
+                Attachments
+              </ThemedText>
+              {attachments.map((attachment) => (
+                <View key={attachment.url} style={[styles.attachment, { borderColor: colors.border }]}>
+                  <Ionicons name="document-attach-outline" size={16} color={colors.textMuted} />
+                  <ThemedText numberOfLines={1} style={styles.attachmentName}>
+                    {attachment.name}
+                  </ThemedText>
+                  <Pressable
+                    onPress={() => setAttachments((prev) => prev.filter((a) => a.url !== attachment.url))}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${attachment.name}`}
+                  >
+                    <Ionicons name="close" size={18} color={colors.textMuted} />
+                  </Pressable>
+                </View>
+              ))}
+              <Button
+                label={
+                  uploading
+                    ? "Uploading…"
+                    : attachments.length >= Limits.postAttachments
+                      ? `Up to ${Limits.postAttachments} attachments`
+                      : "Attach image or file"
+                }
+                variant="outline"
+                onPress={attachFile}
+                disabled={busy || attachments.length >= Limits.postAttachments}
+                loading={uploading}
+              />
 
-          <ThemedView style={styles.actionsRow}>
-            <Pressable
-              onPress={() => onSubmit(false)()}
-              style={[styles.secondaryButton, styles.actionButton, { borderColor }]}
-            >
-              <ThemedText>Save draft</ThemedText>
-            </Pressable>
-            <Pressable
-              onPress={() => onSubmit(true)()}
-              style={[styles.primaryButton, styles.actionButton, { backgroundColor: accentColor }]}
-            >
-              <ThemedText style={{ color: onAccentColor }}>Publish</ThemedText>
-            </Pressable>
-          </ThemedView>
-          <Pressable onPress={() => reset()}>
-            <ThemedText type="link" style={styles.discard}>
-              Discard
-            </ThemedText>
-          </Pressable>
-        </ScrollView>
+              {error ? (
+                <ThemedText type="muted" style={{ color: colors.danger }} accessibilityLiveRegion="polite">
+                  {error}
+                </ThemedText>
+              ) : null}
+
+              <View style={styles.actionsRow}>
+                <Button
+                  label="Save draft"
+                  variant="outline"
+                  onPress={() => submit(false)}
+                  disabled={!canSubmit}
+                  loading={submitting === "draft"}
+                  style={styles.actionButton}
+                />
+                <Button
+                  label="Publish"
+                  onPress={() => submit(true)}
+                  disabled={!canSubmit}
+                  loading={submitting === "publish"}
+                  style={styles.actionButton}
+                />
+              </View>
+              <ThemedText type="muted" style={styles.hint}>
+                Drafts are saved to your profile.
+              </ThemedText>
+
+              {isDirty ? (
+                <Pressable onPress={discard} disabled={busy} accessibilityRole="button" style={styles.discard}>
+                  <ThemedText type="link">Discard</ThemedText>
+                </Pressable>
+              ) : null}
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </ThemedView>
     </SafeAreaView>
   );
-};
-
-export default NewPost;
+}
 
 const styles = StyleSheet.create({
   flex: {
@@ -151,42 +200,51 @@ const styles = StyleSheet.create({
   },
   body: {
     padding: 20,
-    gap: 10,
+    paddingBottom: 48,
   },
-  input: {
-    height: 44,
+  column: {
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+    gap: 8,
+  },
+  label: {
+    marginTop: 8,
+  },
+  contentInput: {
+    height: 160,
+    paddingTop: 12,
+    textAlignVertical: "top",
+    fontFamily: Fonts.mono,
+    fontSize: 14,
+  },
+  attachment: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 10,
     paddingHorizontal: 12,
-    fontSize: 15,
-    marginBottom: 8,
+    paddingVertical: 10,
   },
-  multilineInput: {
-    height: 120,
-    paddingTop: 12,
-    textAlignVertical: "top",
-  },
-  secondaryButton: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: "center",
+  attachmentName: {
+    flex: 1,
+    fontSize: 14,
   },
   actionsRow: {
     flexDirection: "row",
     gap: 10,
-    marginTop: 12,
+    marginTop: 16,
   },
   actionButton: {
     flex: 1,
   },
-  primaryButton: {
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: "center",
+  hint: {
+    textAlign: "center",
+    fontSize: 12,
   },
   discard: {
-    textAlign: "center",
-    marginTop: 16,
+    alignSelf: "center",
+    marginTop: 12,
   },
 });

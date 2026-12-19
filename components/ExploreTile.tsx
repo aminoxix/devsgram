@@ -4,6 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { isImageUrl } from "@/lib/media";
 import type { ExploreItem } from "@/types/explore";
 
 type Props = {
@@ -28,11 +29,13 @@ export function ExploreTile({ item, size }: Props) {
   const textColor = useThemeColor({}, "text");
   const mutedColor = useThemeColor({}, "textMuted");
 
-  const thumbnailUrl = item.kind === "reel" ? item.thumbnailUrl : item.assets[0];
+  const thumbnailUrl = item.kind === "reel" ? item.thumbnailUrl : item.assets.find(isImageUrl);
 
   return (
     <Pressable
       onPress={() => (item.kind === "post" ? router.push(`/post/${item.id}`) : router.push(`/reel/${item.id}`))}
+      accessibilityRole="link"
+      accessibilityLabel={item.kind === "post" ? `Post: ${item.title}` : "Reel"}
       style={[
         styles.tile,
         { width: size, height: size, backgroundColor: thumbnailUrl ? borderColor : surfaceColor, borderColor },

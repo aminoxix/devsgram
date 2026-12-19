@@ -12,6 +12,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { usePublishedPosts } from "@/hooks/usePublishedPosts";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { Layout } from "@/constants/Layout";
 
 export default function HomeScreen() {
   const { posts: publishedPosts, error, reload } = usePublishedPosts();
@@ -65,7 +66,7 @@ export default function HomeScreen() {
             data={publishedPosts}
             keyExtractor={(post) => post.id}
             renderItem={({ item }) => <PostCard data={item} />}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, Layout.readableColumn]}
             refreshing={refreshing}
             onRefresh={onRefresh}
             ListHeaderComponent={<StoriesTray />}

@@ -36,20 +36,23 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const segments = useSegments();
   const router = useRouter();
   const inAuthGroup = segments[0] === "(auth)";
+  // Legal pages have to be readable before signing up, not just after.
+  const isPublic = segments[0] === "legal";
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || isPublic) return;
     if (!user && !inAuthGroup) {
       router.replace("/login");
     } else if (user && inAuthGroup) {
       router.replace("/");
     }
-  }, [user, isLoading, inAuthGroup, router]);
+  }, [user, isLoading, inAuthGroup, isPublic, router]);
 
   // Don't mount a screen that doesn't match the auth state: it would fire
   // its own data fetches (e.g. an authed /post/all call) before the redirect
   // above has a chance to run.
   if (isLoading) return null;
+  if (isPublic) return <>{children}</>;
   if (!user && !inAuthGroup) return null;
   if (user && inAuthGroup) return null;
 
@@ -111,6 +114,11 @@ function RootLayout() {
                 name="live-room/[roomId]"
                 options={{ headerShown: false, presentation: "fullScreenModal" }}
               />
+              <Stack.Screen name="settings/index" options={{ headerShown: false }} />
+              <Stack.Screen name="settings/delete-account" options={{ headerShown: false }} />
+              <Stack.Screen name="settings/blocked" options={{ headerShown: false }} />
+              <Stack.Screen name="legal/privacy" options={{ headerShown: false }} />
+              <Stack.Screen name="legal/terms" options={{ headerShown: false }} />
               <Stack.Screen name="+not-found" />
             </Stack>
           </AuthGate>

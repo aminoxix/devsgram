@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage } from "@/lib/api";
+import { Limits } from "@/constants/limits";
 
 const NewChannelPost = () => {
   // communityId isn't read here (it's just this route's dynamic segment --
   // submit() only needs channelId, and the back button returns to the
   // already-mounted channel screen that has it).
   const { channelId } = useLocalSearchParams<{ channelId: string }>();
-  const router = useRouter();
+  const goBack = useGoBack("/communities");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -38,7 +40,7 @@ const NewChannelPost = () => {
       // title/community-name params intact and re-fetches on refocus --
       // simpler than replacing with a fresh instance we'd have to re-thread
       // those display-only params into.
-      router.back();
+      goBack();
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't post that."));
       setSubmitting(false);
@@ -49,7 +51,7 @@ const NewChannelPost = () => {
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
         <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
+          <Pressable onPress={goBack} hitSlop={8}>
             <ThemedText style={{ color: mutedColor }}>Cancel</ThemedText>
           </Pressable>
           <ThemedText type="defaultSemiBold">New post</ThemedText>
@@ -61,6 +63,7 @@ const NewChannelPost = () => {
           <TextInput
             value={title}
             onChangeText={setTitle}
+            maxLength={Limits.postTitle}
             placeholder="Title"
             placeholderTextColor={mutedColor}
             style={[styles.input, { borderColor, color: textColor }]}
@@ -70,9 +73,13 @@ const NewChannelPost = () => {
           <TextInput
             value={content}
             onChangeText={setContent}
+            maxLength={Limits.postContent}
             placeholder="Share a snippet, a question, a TIL..."
             placeholderTextColor={mutedColor}
             multiline
+            autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
             style={[styles.input, styles.multilineInput, { borderColor, color: textColor }]}
           />
 

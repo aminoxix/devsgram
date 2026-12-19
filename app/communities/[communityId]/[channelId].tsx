@@ -1,9 +1,10 @@
 import { useCallback, useRef, useState } from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
 import PostCard from "@/components/PostCard";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -21,8 +22,6 @@ const ChannelScreen = () => {
   const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const borderColor = useThemeColor({}, "border");
-  const mutedColor = useThemeColor({}, "textMuted");
   const tintColor = useThemeColor({}, "tint");
   const dangerColor = useThemeColor({}, "danger");
 
@@ -54,43 +53,28 @@ const ChannelScreen = () => {
   return (
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
-        <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable
-            onPress={() => router.back()}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-          >
-            <Ionicons name="chevron-back" size={24} color={mutedColor} />
-          </Pressable>
-          <View style={styles.headerTitle}>
-            <ThemedText type="defaultSemiBold" numberOfLines={1}>
-              {channelName ? `#${channelName}` : "Channel"}
-            </ThemedText>
-            {communityName ? (
-              <ThemedText type="muted" numberOfLines={1}>
-                {communityName}
-              </ThemedText>
-            ) : null}
-          </View>
-          {!error ? (
-            <Pressable
-              onPress={() =>
-                router.push({
-                  pathname: "/communities/[communityId]/post",
-                  params: { communityId, channelId },
-                })
-              }
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel="New post"
-            >
-              <Ionicons name="create-outline" size={22} color={tintColor} />
-            </Pressable>
-          ) : (
-            <View style={styles.headerSpacer} />
-          )}
-        </View>
+        <BackHeader
+          title={channelName ? `#${channelName}` : "Channel"}
+          subtitle={communityName ?? undefined}
+          fallbackHref="/communities"
+          right={
+            !error ? (
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/communities/[communityId]/post",
+                    params: { communityId, channelId },
+                  })
+                }
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="New post"
+              >
+                <Ionicons name="create-outline" size={22} color={tintColor} />
+              </Pressable>
+            ) : null
+          }
+        />
 
         {error ? (
           <ThemedText type="muted" style={[styles.error, { color: dangerColor }]}>
@@ -122,20 +106,6 @@ export default ChannelScreen;
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerTitle: {
-    flex: 1,
-  },
-  headerSpacer: {
-    width: 22,
   },
   error: {
     textAlign: "center",

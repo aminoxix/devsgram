@@ -2,8 +2,8 @@ import { useCallback, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
-import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
 import { Avatar } from "@/components/Avatar";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -62,15 +62,7 @@ export function FollowListScreen({ username, kind, userId }: Props) {
   return (
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
-        <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <Ionicons name="chevron-back" size={22} color={mutedColor} />
-          </Pressable>
-          <ThemedText type="defaultSemiBold">
-            {kind === "followers" ? "Followers" : "Following"}
-          </ThemedText>
-          <View style={styles.headerSpacer} />
-        </View>
+        <BackHeader title={kind === "followers" ? "Followers" : "Following"} />
 
         {!loaded ? (
           <ActivityIndicator style={styles.loading} color={mutedColor} />
@@ -118,17 +110,6 @@ export function FollowListScreen({ username, kind, userId }: Props) {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerSpacer: {
-    width: 22,
   },
   listContent: {
     paddingBottom: 24,

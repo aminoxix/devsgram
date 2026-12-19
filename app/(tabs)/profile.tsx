@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
+import { DraftsSection } from "@/components/DraftsSection";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
@@ -14,37 +15,31 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch, uploadAsset } from "@/lib/api";
+import { showAlert } from "@/lib/dialogs";
 import { FEATURES } from "@/lib/features";
 import { extensionForMimeType as extensionFor } from "@/lib/media";
 import type { Portfolio } from "@/types/portfolio";
 import type { Post } from "@/types/post";
 import type { Reel } from "@/types/reel";
+import { Layout } from "@/constants/Layout";
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, logout, refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [reels, setReels] = useState<Reel[]>([]);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
-  const dangerColor = useThemeColor({}, "danger");
   const accentColor = useThemeColor({}, "tint");
   const onAccentColor = useThemeColor({}, "onAccent");
-
-  const confirmLogout = () => {
-    Alert.alert("Log out?", "You'll need to sign in again to use devsgram.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: logout },
-    ]);
-  };
 
   const changeAvatar = async () => {
     if (avatarUploading) return;
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert("Permission needed", "Photo library access is needed to change your avatar.");
+      showAlert("Permission needed", "Photo library access is needed to change your avatar.");
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -62,7 +57,7 @@ export default function ProfileScreen() {
       await apiFetch("/user/me", { method: "PATCH", body: { avatarUrl } });
       await refreshUser();
     } catch {
-      Alert.alert("Upload failed", "Couldn't update your avatar. Try again.");
+      showAlert("Upload failed", "Couldn't update your avatar. Try again.");
     } finally {
       setAvatarUploading(false);
     }
@@ -99,6 +94,7 @@ export default function ProfileScreen() {
   }
 
   const publishedPosts = posts.filter((p) => p.published);
+  const drafts = posts.filter((p) => !p.published);
   const stats = [
     { label: "Posts", icon: "document-text-outline" as const, value: publishedPosts.length },
     { label: "Reels", icon: "film-outline" as const, value: reels.length },
@@ -113,20 +109,20 @@ export default function ProfileScreen() {
           title="Profile"
           right={
             <Pressable
-              onPress={confirmLogout}
+              onPress={() => router.push("/settings")}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Sign out"
+              accessibilityLabel="Settings"
             >
-              <Ionicons name="log-out-outline" size={22} color={dangerColor} />
+              <Ionicons name="settings-outline" size={22} color={accentColor} />
             </Pressable>
           }
         />
         <FlatList
           data={publishedPosts}
           keyExtractor={(post) => post.id}
-          renderItem={({ item }) => <PostCard data={item} />}
-          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => <PostCard data={item} onDeleted={loadPosts} />}
+          contentContainerStyle={[styles.listContent, Layout.readableColumn]}
           ListHeaderComponent={
             <View style={styles.body}>
               <View style={styles.identity}>
@@ -210,6 +206,8 @@ export default function ProfileScreen() {
                 </View>
               ) : null}
 
+              <DraftsSection drafts={drafts} onChanged={loadPosts} />
+
               {reels.length > 0 ? (
                 <View style={styles.reelsSection}>
                   <View style={styles.reelsHeader}>
@@ -221,7 +219,9 @@ export default function ProfileScreen() {
                       <Pressable
                         key={reel.id}
                         style={[styles.reelCell, { backgroundColor: borderColor }]}
-                        onPress={() => router.push("/reels")}
+                        onPress={() => router.push(`/reel/${reel.id}`)}
+                        accessibilityRole="link"
+                        accessibilityLabel={reel.caption ? `Reel: ${reel.caption}` : "Reel"}
                       >
                         {reel.thumbnailUrl ? (
                           <Image source={{ uri: reel.thumbnailUrl }} style={styles.reelThumbnail} />

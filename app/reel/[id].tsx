@@ -1,13 +1,14 @@
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import ReelCard from "@/components/ReelCard";
 import { ThemedText } from "@/components/ThemedText";
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
 import type { Reel } from "@/types/reel";
+import { useGoBack } from "@/hooks/useGoBack";
 
 // Standalone single-reel view -- reached by tapping a reel tile in the
 // Discover grid (ExploreTile), which used to route straight to the
@@ -16,7 +17,7 @@ import type { Reel } from "@/types/reel";
 // one video to play here).
 export default function ReelDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
+  const goBack = useGoBack("/reels");
 
   const [reel, setReel] = useState<Reel | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -59,7 +60,13 @@ export default function ReelDetailScreen() {
           <ReelCard data={reel} isActive height={height} />
         ) : null}
 
-        <Pressable onPress={() => router.back()} style={styles.backButton} hitSlop={8}>
+        <Pressable
+          onPress={goBack}
+          style={styles.backButton}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
           <Ionicons name="chevron-back" size={26} color="#fff" />
         </Pressable>
       </View>

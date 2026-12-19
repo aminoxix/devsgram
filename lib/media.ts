@@ -18,3 +18,21 @@ export function extensionForMimeType(mimeType: string): string {
   if (mimeType.includes("webp")) return "webp";
   return "jpg";
 }
+
+const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "gif", "webp"]);
+
+function extensionOf(url: string): string {
+  return url.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+}
+
+export function isImageUrl(url: string): boolean {
+  return IMAGE_EXTENSIONS.has(extensionOf(url));
+}
+
+export function fileLabelForUrl(url: string): string {
+  const ext = extensionOf(url);
+  if (ext === "pdf") return "PDF document";
+  if (["mp4", "mov", "webm"].includes(ext)) return "Video";
+  if (["mp3", "wav", "m4a"].includes(ext)) return "Audio";
+  return "Attachment";
+}

@@ -6,11 +6,14 @@ import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import type { CommunityDetail } from "@/types/community";
+import { Limits } from "@/constants/limits";
 
 const NewCommunity = () => {
   const router = useRouter();
+  const goBack = useGoBack("/communities");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
@@ -48,7 +51,7 @@ const NewCommunity = () => {
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
         <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
+          <Pressable onPress={goBack} hitSlop={8}>
             <ThemedText style={{ color: mutedColor }}>Cancel</ThemedText>
           </Pressable>
           <ThemedText type="defaultSemiBold">New community</ThemedText>
@@ -60,6 +63,7 @@ const NewCommunity = () => {
           <TextInput
             value={name}
             onChangeText={setName}
+            maxLength={Limits.communityName}
             placeholder="Rust Devs"
             placeholderTextColor={mutedColor}
             style={[styles.input, { borderColor, color: textColor }]}
@@ -69,6 +73,7 @@ const NewCommunity = () => {
           <TextInput
             value={description}
             onChangeText={setDescription}
+            maxLength={Limits.communityDescription}
             placeholder="What's this community about?"
             placeholderTextColor={mutedColor}
             multiline
@@ -79,7 +84,7 @@ const NewCommunity = () => {
             <View style={styles.visibilityText}>
               <ThemedText type="defaultSemiBold">Private</ThemedText>
               <ThemedText type="muted">
-                Hidden from browse/search unless you're already a member.
+                Hidden from browse/search unless you&apos;re already a member.
               </ThemedText>
             </View>
             <Switch value={isPrivate} onValueChange={setIsPrivate} />

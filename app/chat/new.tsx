@@ -10,6 +10,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import { getConversationTitle } from "@/utils/conversation";
 import type { Conversation } from "@/types/conversation";
@@ -17,6 +18,7 @@ import type { PublicUser } from "@/types/user";
 
 export default function NewConversation() {
   const router = useRouter();
+  const goBack = useGoBack("/chat");
   const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PublicUser[]>([]);
@@ -70,7 +72,11 @@ export default function NewConversation() {
       });
       router.replace({
         pathname: "/chat/[conversationId]",
-        params: { conversationId: conversation.id, title: getConversationTitle(conversation, user.id) },
+        params: {
+          conversationId: conversation.id,
+          title: getConversationTitle(conversation, user.id),
+          ...(participant.username ? { peerId: participant.id, peerUsername: participant.username } : {}),
+        },
       });
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't start that conversation."));
@@ -83,7 +89,7 @@ export default function NewConversation() {
       <ThemedView style={styles.flex}>
         <View style={[styles.header, { borderBottomColor: borderColor }]}>
           <Pressable
-            onPress={() => router.back()}
+            onPress={goBack}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Cancel"
