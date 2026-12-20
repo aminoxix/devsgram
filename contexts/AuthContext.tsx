@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { apiFetch, clearToken, getToken, setToken } from "@/lib/api";
+import { clearSessionBlocks } from "@/lib/moderation";
 import type { AuthUser } from "@/types/user";
 
 type AuthResponse = {
@@ -20,8 +21,9 @@ type AuthContextValue = {
   user: AuthUser | null;
   isLoading: boolean;
   login: (identifier: string, password: string) => Promise<void>;
-  register: (email: string, password: string, username?: string) => Promise<void>;
+  register: (email: string, password: string, username: string) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
   refreshUser: () => Promise<void>;
 };
 
@@ -64,7 +66,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   );
 
   const register = useCallback(
-    async (email: string, password: string, username?: string) => {
+    async (email: string, password: string, username: string) => {
       const res = await apiFetch<AuthResponse>("/auth/register", {
         method: "POST",
         body: { email, password, username },
@@ -78,12 +80,21 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const logout = useCallback(async () => {
     await clearToken();
+    clearSessionBlocks();
     setUser(null);
   }, []);
 
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await apiFetch("/user/me", { method: "DELETE", body: { password } });
+      await logout();
+    },
+    [logout],
+  );
+
   const value = useMemo(
-    () => ({ user, isLoading, login, register, logout, refreshUser }),
-    [user, isLoading, login, register, logout, refreshUser],
+    () => ({ user, isLoading, login, register, logout, deleteAccount, refreshUser }),
+    [user, isLoading, login, register, logout, deleteAccount, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

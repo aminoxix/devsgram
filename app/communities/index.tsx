@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -54,25 +55,19 @@ const CommunitiesScreen = () => {
   return (
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
-        <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable
-            onPress={() => router.back()}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-          >
-            <Ionicons name="chevron-back" size={24} color={mutedColor} />
-          </Pressable>
-          <ThemedText type="defaultSemiBold">Communities</ThemedText>
-          <Pressable
-            onPress={() => router.push("/communities/new")}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Create community"
-          >
-            <Ionicons name="add-circle-outline" size={24} color={tintColor} />
-          </Pressable>
-        </View>
+        <BackHeader
+          title="Communities"
+          right={
+            <Pressable
+              onPress={() => router.push("/communities/new")}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Create community"
+            >
+              <Ionicons name="add-circle-outline" size={24} color={tintColor} />
+            </Pressable>
+          }
+        />
 
         <View style={styles.searchBar}>
           <View style={[styles.inputRow, { borderColor }]}>
@@ -140,14 +135,6 @@ export default CommunitiesScreen;
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   searchBar: {
     padding: 20,

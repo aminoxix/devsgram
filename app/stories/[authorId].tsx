@@ -7,10 +7,12 @@ import { useEvent, useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 
 import { Avatar } from "@/components/Avatar";
+import { ModerationMenuButton } from "@/components/ModerationMenu";
 import { ThemedText } from "@/components/ThemedText";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { orderedStoryGroups, useStories } from "@/hooks/useStories";
+import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
 
@@ -21,6 +23,7 @@ const IMAGE_DURATION_MS = 5000;
 const StoryViewer = () => {
   const { authorId } = useLocalSearchParams<{ authorId: string }>();
   const router = useRouter();
+  const goBack = useGoBack();
   const { user } = useAuth();
   const { groups } = useStories();
 
@@ -30,6 +33,9 @@ const StoryViewer = () => {
   // so there's no separate ref to keep in sync with this state.
   const [groupIndex, setGroupIndex] = useState<number | null>(null);
   const [storyIndex, setStoryIndex] = useState(0);
+  // While the report/block sheet is open, so the story can't advance (or a
+  // video keep playing) underneath it.
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     if (groupIndex !== null || ordered.length === 0) return;
@@ -38,7 +44,7 @@ const StoryViewer = () => {
       // The requested author has no active stories (e.g. everything expired
       // between the tray's render and this navigation) -- close rather than
       // silently falling back to whichever group sorts first.
-      router.back();
+      goBack();
       return;
     }
     setGroupIndex(idx);
@@ -57,8 +63,10 @@ const StoryViewer = () => {
   // the swap races it and the play() call gets silently dropped (see
   // ReelCard.tsx's comment on the same race).
   useEffect(() => {
-    if (story?.mediaType === "VIDEO" && status === "readyToPlay") player.play();
-  }, [story?.id, status, player]);
+    if (story?.mediaType !== "VIDEO" || status !== "readyToPlay") return;
+    if (paused) player.pause();
+    else player.play();
+  }, [story?.id, status, player, paused]);
 
   // Tap past the last story of the last author, or before the first story of
   // the first author, closes the viewer -- same "edge of the tray" semantics
@@ -76,7 +84,7 @@ const StoryViewer = () => {
       setStoryIndex(direction === 1 ? 0 : ordered[nextGroupIndex].stories.length - 1);
       return;
     }
-    router.back();
+    goBack();
   };
 
   useEventListener(player, "playToEnd", () => advance(1));
@@ -87,15 +95,16 @@ const StoryViewer = () => {
   }, [story?.id, story?.viewedByMe]);
 
   useEffect(() => {
-    if (!story || story.mediaType !== "IMAGE") return;
+    if (!story || story.mediaType !== "IMAGE" || paused) return;
     const timer = setTimeout(() => advance(1), IMAGE_DURATION_MS);
     return () => clearTimeout(timer);
     // advance() closes over state that's already current for this render;
     // re-running this effect on every state change would reset the timer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [story?.id]);
+  }, [story?.id, paused]);
 
   if (!group || !story) return null;
+  const isOwnStory = group.Author.id === user?.id;
 
   return (
     <View style={styles.flex}>
@@ -137,7 +146,16 @@ const StoryViewer = () => {
           <ThemedText type="muted" style={styles.timestamp}>
             {formatRelativeTime(story.createdAt)}
           </ThemedText>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
+          {!isOwnStory ? (
+            <ModerationMenuButton
+              target={{ type: "STORY", id: story.id, owner: { id: group.Author.id, username: group.Author.username } }}
+              color="#fff"
+              size={24}
+              onOpenChange={setPaused}
+              onBlocked={goBack}
+            />
+          ) : null}
+          <Pressable onPress={goBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
             <Ionicons name="close" size={26} color="#fff" />
           </Pressable>
         </View>
@@ -208,9 +226,11 @@ const styles = StyleSheet.create({
   authorName: {
     color: "#fff",
     fontWeight: "600",
+    flexShrink: 1,
   },
   timestamp: {
-    flex: 1,
+    flexShrink: 0,
+    marginRight: "auto",
     color: "rgba(255,255,255,0.7)",
   },
 });

@@ -14,6 +14,7 @@ import { apiFetch, getErrorMessage } from "@/lib/api";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
 import { getConversationTitle, getOtherParticipants } from "@/utils/conversation";
 import type { Conversation } from "@/types/conversation";
+import { Layout } from "@/constants/Layout";
 
 const Chat = () => {
   const { user } = useAuth();
@@ -84,7 +85,7 @@ const Chat = () => {
           data={conversations}
           keyExtractor={(item) => item.id}
           style={styles.flex}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, Layout.readableColumn]}
           refreshing={refreshing}
           onRefresh={onRefresh}
           renderItem={({ item }) => {
@@ -94,20 +95,30 @@ const Chat = () => {
             // avatar slot in this row only ever shows the first one, same
             // simplification getConversationTitle already makes (listing
             // every other participant's @name) for the title text.
-            const avatarUrl = getOtherParticipants(item, user.id)[0]?.user.avatarUrl;
+            const others = getOtherParticipants(item, user.id);
+            const avatarUrl = others[0]?.user.avatarUrl;
+            // One-to-one threads carry who's on the other end, so the thread
+            // can offer report/block for them before any message loads.
+            const peer = others.length === 1 ? others[0].user : null;
             return (
               <Pressable
                 onPress={() =>
                   router.push({
                     pathname: "/chat/[conversationId]",
-                    params: { conversationId: item.id, title },
+                    params: {
+                      conversationId: item.id,
+                      title,
+                      ...(peer?.username ? { peerId: peer.id, peerUsername: peer.username } : {}),
+                    },
                   })
                 }
                 style={[styles.row, { borderBottomColor: borderColor }]}
               >
                 <Avatar size={44} uri={avatarUrl} />
                 <View style={styles.rowText}>
-                  <ThemedText type="defaultSemiBold">{title}</ThemedText>
+                  <ThemedText type="defaultSemiBold" numberOfLines={1}>
+                    {title}
+                  </ThemedText>
                   <ThemedText type="muted" numberOfLines={1}>
                     {lastMessage?.content ?? "No messages yet"}
                   </ThemedText>

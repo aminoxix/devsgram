@@ -4,6 +4,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
+import { Button } from "@/components/Button";
+import { ModerationMenuButton } from "@/components/ModerationMenu";
 import { Avatar } from "@/components/Avatar";
 import PostCard from "@/components/PostCard";
 import { ThemedText } from "@/components/ThemedText";
@@ -13,8 +16,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
 import { FEATURES } from "@/lib/features";
+import { unblockUser, useIsBlocked } from "@/lib/moderation";
 import type { Post } from "@/types/post";
 import type { PublicProfile } from "@/types/user";
+import { Layout } from "@/constants/Layout";
 
 // Another user's profile -- the logged-in user's own profile stays the
 // "Profile" tab (app/(tabs)/profile.tsx), which has editing/logout/own-draft
@@ -33,6 +38,8 @@ export default function PublicProfileScreen() {
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [blockedByMe, setBlockedByMe] = useState(false);
+  const [unblocking, setUnblocking] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -56,8 +63,11 @@ export default function PublicProfileScreen() {
       setPosts(postsData);
       setError(null);
       if (me) {
-        apiFetch<{ isFollowing: boolean }>(`/user/${username}/me-relationship`)
-          .then((r) => setIsFollowing(r.isFollowing))
+        apiFetch<{ isFollowing: boolean; blockedByMe: boolean }>(`/user/${username}/me-relationship`)
+          .then((r) => {
+            setIsFollowing(r.isFollowing);
+            setBlockedByMe(r.blockedByMe);
+          })
           .catch(() => {});
       }
     } catch (e) {
@@ -100,20 +110,46 @@ export default function PublicProfileScreen() {
     }
   };
 
+  // Also true the moment a block lands from this screen's own menu (or a
+  // post card on it), before the relationship refetch comes back.
+  const blockedThisSession = useIsBlocked(profile?.id);
+  const isBlocked = blockedByMe || blockedThisSession;
+
+  const unblock = async () => {
+    if (!profile?.username || unblocking) return;
+    setUnblocking(true);
+    try {
+      await unblockUser({ id: profile.id, username: profile.username });
+      setBlockedByMe(false);
+      await load();
+    } catch (e) {
+      setError(getErrorMessage(e, "Couldn't unblock this account."));
+    } finally {
+      setUnblocking(false);
+    }
+  };
+
   if (isOwnProfile) return null;
 
   return (
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
-        <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <Ionicons name="chevron-back" size={22} color={mutedColor} />
-          </Pressable>
-          <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.headerTitle}>
-            @{username}
-          </ThemedText>
-          <View style={styles.headerSpacer} />
-        </View>
+        <BackHeader
+          title={`@${username}`}
+          right={
+            me && profile && !isBlocked ? (
+              <ModerationMenuButton
+                target={{ type: "USER", id: profile.id, owner: { id: profile.id, username: profile.username } }}
+                size={22}
+                onBlocked={() => {
+                  setBlockedByMe(true);
+                  setIsFollowing(false);
+                  load();
+                }}
+              />
+            ) : null
+          }
+        />
 
         {!loaded ? (
           <ActivityIndicator style={styles.loading} color={mutedColor} />
@@ -123,24 +159,34 @@ export default function PublicProfileScreen() {
           </ThemedText>
         ) : !profile ? null : (
           <FlatList
-            data={posts}
+            data={isBlocked ? [] : posts}
             keyExtractor={(post) => post.id}
             renderItem={({ item }) => <PostCard data={item} />}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, Layout.readableColumn]}
             ListHeaderComponent={
               <View style={styles.body}>
                 <View style={styles.identity}>
                   <Avatar size={56} uri={profile.avatarUrl} />
                   <View style={styles.identityText}>
                     <View style={styles.usernameRow}>
-                      <ThemedText type="defaultSemiBold">@{profile.username}</ThemedText>
+                      <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.username}>
+                        @{profile.username}
+                      </ThemedText>
                       <VerificationBadge tier={profile.verificationTier} />
                     </View>
                     {profile.bio ? <ThemedText type="muted" numberOfLines={2}>{profile.bio}</ThemedText> : null}
                   </View>
                 </View>
 
-                {me ? (
+                {me && isBlocked ? (
+                  <View style={styles.blockedNotice}>
+                    <ThemedText type="muted">
+                      You blocked @{profile.username}. You won&apos;t see each other&apos;s posts, and they
+                      can&apos;t message you.
+                    </ThemedText>
+                    <Button label="Unblock" variant="outline" loading={unblocking} onPress={unblock} />
+                  </View>
+                ) : me ? (
                   <Pressable
                     onPress={toggleFollow}
                     disabled={followBusy}
@@ -209,9 +255,11 @@ export default function PublicProfileScreen() {
               </View>
             }
             ListEmptyComponent={
-              <ThemedText type="muted" style={styles.empty}>
-                No published posts yet.
-              </ThemedText>
+              isBlocked ? undefined : (
+                <ThemedText type="muted" style={styles.empty}>
+                  No published posts yet.
+                </ThemedText>
+              )
             }
           />
         )}
@@ -223,22 +271,6 @@ export default function PublicProfileScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: "center",
-    marginHorizontal: 8,
-  },
-  headerSpacer: {
-    width: 22,
   },
   listContent: {
     paddingBottom: 24,
@@ -263,6 +295,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+  },
+  username: {
+    flexShrink: 1,
   },
   followButton: {
     alignItems: "center",
@@ -295,5 +330,8 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: "center",
     marginTop: 24,
+  },
+  blockedNotice: {
+    gap: 12,
   },
 });

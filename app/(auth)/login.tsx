@@ -1,16 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, router } from "expo-router";
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, StyleSheet, type TextInputInstance, View } from "react-native";
 
+import { AuthFormLayout } from "@/components/AuthFormLayout";
+import { Button } from "@/components/Button";
+import { TextField } from "@/components/TextField";
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
 import { getErrorMessage } from "@/lib/api";
 
@@ -20,15 +15,12 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const passwordRef = useRef<TextInputInstance>(null);
 
-  const textColor = useThemeColor({}, "text");
-  const mutedColor = useThemeColor({}, "textMuted");
-  const borderColor = useThemeColor({}, "border");
-  const accentColor = useThemeColor({}, "tint");
-  const onAccentColor = useThemeColor({}, "onAccent");
-  const dangerColor = useThemeColor({}, "danger");
+  const canSubmit = identifier.trim().length > 0 && password.length > 0 && !submitting;
 
   const onSubmit = async () => {
+    if (!canSubmit) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -42,90 +34,77 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.flex}>
-      <ThemedView style={styles.flex}>
-        <View style={styles.body}>
-          <ThemedText type="title">devsgram</ThemedText>
-          <ThemedText type="muted" style={styles.subtitle}>
-            Sign in to continue
-          </ThemedText>
-
-          <TextInput
-            value={identifier}
-            onChangeText={setIdentifier}
-            placeholder="Email or username"
-            placeholderTextColor={mutedColor}
-            autoCapitalize="none"
-            autoComplete="username"
-            style={[styles.input, { borderColor, color: textColor }]}
-          />
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Password"
-            placeholderTextColor={mutedColor}
-            secureTextEntry
-            style={[styles.input, { borderColor, color: textColor }]}
-          />
-
-          {error ? (
-            <ThemedText type="muted" style={{ color: dangerColor }}>
-              {error}
-            </ThemedText>
-          ) : null}
-
-          <Pressable
-            onPress={onSubmit}
-            disabled={submitting || !identifier || !password}
-            style={[
-              styles.primaryButton,
-              { backgroundColor: accentColor, opacity: submitting || !identifier || !password ? 0.6 : 1 },
-            ]}
-          >
-            <ThemedText style={{ color: onAccentColor }}>
-              {submitting ? "Signing in…" : "Sign in"}
-            </ThemedText>
-          </Pressable>
-
+    <AuthFormLayout
+      title="devsgram"
+      subtitle="Sign in to continue"
+      error={error}
+      footer={
+        <View style={styles.footer}>
           <Link href="/signup" asChild>
-            <Pressable style={styles.linkRow}>
+            <Pressable accessibilityRole="link">
               <ThemedText type="link">Don&apos;t have an account? Sign up</ThemedText>
             </Pressable>
           </Link>
+          <View style={styles.legalRow}>
+            <Link href="/legal/privacy">
+              <ThemedText type="muted">Privacy</ThemedText>
+            </Link>
+            <ThemedText type="muted">·</ThemedText>
+            <Link href="/legal/terms">
+              <ThemedText type="muted">Terms</ThemedText>
+            </Link>
+          </View>
         </View>
-      </ThemedView>
-    </SafeAreaView>
+      }
+    >
+      <TextField
+        value={identifier}
+        onChangeText={setIdentifier}
+        placeholder="Email or username"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+        textContentType="username"
+        returnKeyType="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        submitBehavior="submit"
+        accessibilityLabel="Email or username"
+      />
+      <TextField
+        ref={passwordRef}
+        value={password}
+        onChangeText={setPassword}
+        placeholder="Password"
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={onSubmit}
+        accessibilityLabel="Password"
+      />
+      <Button
+        label="Sign in"
+        onPress={onSubmit}
+        disabled={!canSubmit}
+        loading={submitting}
+        style={styles.submit}
+      />
+    </AuthFormLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
-  body: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 24,
-    gap: 10,
-  },
-  subtitle: {
-    marginBottom: 16,
-  },
-  input: {
-    height: 46,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 15,
-  },
-  primaryButton: {
-    borderRadius: 10,
-    paddingVertical: 13,
-    alignItems: "center",
+  submit: {
     marginTop: 8,
   },
-  linkRow: {
+  footer: {
     alignItems: "center",
+    gap: 20,
     marginTop: 16,
+  },
+  legalRow: {
+    flexDirection: "row",
+    gap: 8,
   },
 });

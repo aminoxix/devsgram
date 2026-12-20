@@ -10,26 +10,33 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
+import { ModerationMenuButton, ModerationSheet, type ModerationTarget } from "@/components/ModerationMenu";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useGoBack } from "@/hooks/useGoBack";
 import { useAuth } from "@/contexts/AuthContext";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import type { Message } from "@/types/conversation";
+import { Limits } from "@/constants/limits";
 
 const POLL_INTERVAL_MS = 4000;
-const MAX_MESSAGE_LENGTH = 2000;
 
 export default function ConversationThread() {
-  const { conversationId, title } = useLocalSearchParams<{
+  const { conversationId, title, peerId, peerUsername } = useLocalSearchParams<{
     conversationId: string;
     title?: string;
+    peerId?: string;
+    peerUsername?: string;
   }>();
   const { user } = useAuth();
-  const router = useRouter();
+  const goBack = useGoBack("/chat");
+  // Set by long-pressing someone else's message: that message is what gets reported.
+  const [reportedMessage, setReportedMessage] = useState<ModerationTarget | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -115,22 +122,43 @@ export default function ConversationThread() {
 
   if (!user) return null;
 
+  // Route params when the thread was opened from the chat list; otherwise
+  // (e.g. a shared link) whoever else has sent messages, as long as that's
+  // a single person.
+  const otherSenders = new Map(
+    messages.filter((m) => m.senderId !== user.id && m.sender).map((m) => [m.senderId, m.sender!]),
+  );
+  const onlySender = otherSenders.size === 1 ? [...otherSenders.values()][0] : null;
+  const peer =
+    peerId && peerUsername
+      ? { id: peerId, username: peerUsername }
+      : onlySender
+        ? { id: onlySender.id, username: onlySender.username }
+        : null;
+
   return (
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
-        <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable
-            onPress={() => router.back()}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-          >
-            <Ionicons name="chevron-back" size={24} color={mutedColor} />
-          </Pressable>
-          <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.headerTitle}>
-            {title || "Conversation"}
-          </ThemedText>
-        </View>
+        <BackHeader
+          title={title || "Conversation"}
+          fallbackHref="/chat"
+          right={
+            peer ? (
+              <ModerationMenuButton
+                target={{ type: "USER", id: peer.id, owner: peer }}
+                size={22}
+                onBlocked={goBack}
+              />
+            ) : null
+          }
+        />
+        {reportedMessage ? (
+          <ModerationSheet
+            target={reportedMessage}
+            onClose={() => setReportedMessage(null)}
+            onBlocked={goBack}
+          />
+        ) : null}
 
         <KeyboardAvoidingView
           style={styles.flex}
@@ -146,7 +174,17 @@ export default function ConversationThread() {
               const isMine = item.senderId === user.id;
               return (
                 <View style={[styles.bubbleRow, isMine ? styles.bubbleRowMine : undefined]}>
-                  <View
+                  <Pressable
+                    disabled={isMine}
+                    delayLongPress={400}
+                    onLongPress={() =>
+                      setReportedMessage({
+                        type: "MESSAGE",
+                        id: item.id,
+                        owner: { id: item.senderId, username: item.sender?.username ?? null },
+                      })
+                    }
+                    accessibilityHint={isMine ? undefined : "Long press to report or block"}
                     style={[
                       styles.bubble,
                       isMine
@@ -157,7 +195,7 @@ export default function ConversationThread() {
                     <ThemedText style={isMine ? { color: onAccentColor } : undefined}>
                       {item.content}
                     </ThemedText>
-                  </View>
+                  </Pressable>
                 </View>
               );
             }}
@@ -181,8 +219,24 @@ export default function ConversationThread() {
               placeholder="Message"
               placeholderTextColor={mutedColor}
               style={[styles.input, { color: textColor }]}
-              maxLength={MAX_MESSAGE_LENGTH}
+              maxLength={Limits.message}
               multiline
+              accessibilityLabel="Message"
+              onKeyPress={(e) => {
+                // Desktop chat convention: Enter sends, Shift+Enter adds a line.
+                if (Platform.OS !== "web") return;
+                const { key, shiftKey, isComposing } = e.nativeEvent as {
+                  key: string;
+                  shiftKey?: boolean;
+                  isComposing?: boolean;
+                };
+                // isComposing: Enter that confirms an IME candidate (CJK
+                // input) must not send a half-typed message.
+                if (key === "Enter" && !shiftKey && !isComposing) {
+                  e.preventDefault();
+                  sendMessage();
+                }
+              }}
             />
             <Pressable
               onPress={sendMessage}
@@ -206,17 +260,6 @@ export default function ConversationThread() {
 
 const styles = StyleSheet.create({
   flex: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerTitle: {
     flex: 1,
   },
   listContent: {

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -9,6 +8,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage, uploadAsset } from "@/lib/api";
 import { extensionForMimeType as extensionFor, VIDEO_EXPORT_PRESET } from "@/lib/media";
 import type { StoryMediaType } from "@/types/story";
@@ -20,7 +20,7 @@ type PickedMedia = {
 };
 
 const NewStory = () => {
-  const router = useRouter();
+  const goBack = useGoBack();
   const [media, setMedia] = useState<PickedMedia | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +99,7 @@ const NewStory = () => {
         method: "POST",
         body: { mediaUrl, mediaType: media.mediaType },
       });
-      router.back();
+      goBack();
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't post that story. Try again."));
       setSubmitting(false);
@@ -110,7 +110,7 @@ const NewStory = () => {
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
         <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
+          <Pressable onPress={goBack} hitSlop={8}>
             <ThemedText style={{ color: mutedColor }}>Cancel</ThemedText>
           </Pressable>
           <ThemedText type="defaultSemiBold">New story</ThemedText>

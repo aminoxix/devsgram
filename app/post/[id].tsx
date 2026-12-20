@@ -1,9 +1,9 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
 import PostCard from "@/components/PostCard";
 import { ThemedText } from "@/components/ThemedText";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -17,7 +17,6 @@ import type { Post } from "@/types/post";
 export default function PostDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const mutedColor = useThemeColor({}, "textMuted");
   const dangerColor = useThemeColor({}, "danger");
 
   const [post, setPost] = useState<Post | null>(null);
@@ -49,13 +48,7 @@ export default function PostDetailScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <Ionicons name="chevron-back" size={26} color={mutedColor} />
-        </Pressable>
-        <ThemedText type="defaultSemiBold">Post</ThemedText>
-        <View style={styles.headerSpacer} />
-      </View>
+      <BackHeader title="Post" bordered={false} />
 
       {!loaded ? (
         <ActivityIndicator style={styles.empty} />
@@ -64,7 +57,9 @@ export default function PostDetailScreen() {
           {error}
         </ThemedText>
       ) : post ? (
-        <PostCard data={post} />
+        <View style={styles.column}>
+          <PostCard data={post} onDeleted={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+        </View>
       ) : null}
     </SafeAreaView>
   );
@@ -74,15 +69,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  headerSpacer: {
-    width: 26,
+  column: {
+    width: "100%",
+    maxWidth: 680,
+    alignSelf: "center",
   },
   empty: {
     textAlign: "center",

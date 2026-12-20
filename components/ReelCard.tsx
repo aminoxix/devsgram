@@ -14,8 +14,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Avatar } from "./Avatar";
 import { ThemedText } from "./ThemedText";
 import { VerificationBadge } from "./VerificationBadge";
+import { ModerationMenuButton } from "./ModerationMenu";
+import { useAuth } from "@/contexts/AuthContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch } from "@/lib/api";
+import { useIsBlocked } from "@/lib/moderation";
 import type { Reel } from "@/types/reel";
 
 type Props = {
@@ -28,7 +31,10 @@ const STARTS_MUTED = true;
 
 const ReelCard = ({ data, isActive, height }: Props) => {
   const router = useRouter();
+  const { user } = useAuth();
   const dangerColor = useThemeColor({}, "danger");
+  const isOwn = !!user && data.Author.id === user.id;
+  const authorBlocked = useIsBlocked(data.Author.id);
 
   // The player always has its real source -- toggling it between null and
   // data.videoUrl based on isActive (an earlier version of this) made
@@ -56,12 +62,12 @@ const ReelCard = ({ data, isActive, height }: Props) => {
   });
 
   useEffect(() => {
-    if (isActive) {
+    if (isActive && !authorBlocked) {
       player.play();
     } else {
       player.pause();
     }
-  }, [isActive, player]);
+  }, [isActive, authorBlocked, player]);
 
   // AVPlayer/ExoPlayer stream over HTTP range requests (Azure Blob serves
   // these by default) rather than waiting for the whole file -- playback
@@ -103,6 +109,17 @@ const ReelCard = ({ data, isActive, height }: Props) => {
     }
   };
 
+  // Reels page at a fixed height, so a blocked author's reel keeps its slot
+  // (returning null would shift every reel after it) until the feed refetches.
+  if (authorBlocked) {
+    return (
+      <View style={[styles.blocked, { height }]}>
+        <Ionicons name="ban-outline" size={28} color="#A1A1AA" />
+        <ThemedText style={styles.blockedText}>You blocked @{data.Author.username ?? "this account"}</ThemedText>
+      </View>
+    );
+  }
+
   return (
     <View style={{ height, width: "100%" }}>
       <Pressable style={StyleSheet.absoluteFill} onPress={toggleMute}>
@@ -142,7 +159,7 @@ const ReelCard = ({ data, isActive, height }: Props) => {
           onPress={() => router.push(`/profile/${data.Author.username}`)}
         >
           <Avatar size={28} uri={data.Author.avatarUrl} />
-          <ThemedText type="defaultSemiBold" style={styles.author}>
+          <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.author}>
             @{data.Author.username ?? "unknown"}
           </ThemedText>
           <VerificationBadge tier={data.Author.verificationTier} />
@@ -171,6 +188,14 @@ const ReelCard = ({ data, isActive, height }: Props) => {
           </Animated.View>
           <ThemedText style={styles.railLabel}>{likeCount}</ThemedText>
         </Pressable>
+        {user && !isOwn ? (
+          <ModerationMenuButton
+            target={{ type: "REEL", id: data.id, owner: { id: data.Author.id, username: data.Author.username } }}
+            color="#fff"
+            size={26}
+            style={styles.railItem}
+          />
+        ) : null}
       </View>
     </View>
   );
@@ -206,9 +231,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    alignSelf: "flex-start",
+    maxWidth: "100%",
   },
   author: {
     color: "#fff",
+    flexShrink: 1,
   },
   caption: {
     color: "#fff",
@@ -223,6 +251,16 @@ const styles = StyleSheet.create({
   railItem: {
     alignItems: "center",
     gap: 2,
+  },
+  blocked: {
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    backgroundColor: "#000",
+  },
+  blockedText: {
+    color: "#A1A1AA",
   },
   railLabel: {
     color: "#fff",

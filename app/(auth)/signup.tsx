@@ -1,39 +1,48 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, router } from "expo-router";
-import {
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Pressable, StyleSheet, type TextInputInstance } from "react-native";
 
+import { AuthFormLayout } from "@/components/AuthFormLayout";
+import { Button } from "@/components/Button";
+import { TextField } from "@/components/TextField";
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
+import { useThemeColors } from "@/hooks/useThemeColors";
 import { getErrorMessage } from "@/lib/api";
+import {
+  USERNAME_MAX_LENGTH,
+  USERNAME_RULE,
+  hasDisallowedCharacter,
+  isValidUsername,
+  normalizeUsernameInput,
+} from "@/lib/username";
+import { Limits } from "@/constants/limits";
 
 export default function SignupScreen() {
   const { register } = useAuth();
+  const colors = useThemeColors();
   const [username, setUsername] = useState("");
+  const [usernameTouched, setUsernameTouched] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const emailRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
 
-  const textColor = useThemeColor({}, "text");
-  const mutedColor = useThemeColor({}, "textMuted");
-  const borderColor = useThemeColor({}, "border");
-  const accentColor = useThemeColor({}, "tint");
-  const onAccentColor = useThemeColor({}, "onAccent");
-  const dangerColor = useThemeColor({}, "danger");
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const usernameValid = isValidUsername(username);
+  const showUsernameRule =
+    username.length > 0 && !usernameValid && (usernameTouched || hasDisallowedCharacter(username));
+  const passwordValid = password.length >= Limits.passwordMin;
+  const canSubmit = usernameValid && email.trim().length > 0 && passwordValid && !submitting;
 
   const onSubmit = async () => {
+    if (!canSubmit) return;
     setError(null);
     setSubmitting(true);
     try {
-      await register(email.trim(), password, username.trim() || undefined);
+      await register(email.trim(), password, username);
       router.replace("/");
     } catch (e) {
       setError(getErrorMessage(e, "Something went wrong. Try again."));
@@ -43,98 +52,116 @@ export default function SignupScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.flex}>
-      <ThemedView style={styles.flex}>
-        <View style={styles.body}>
-          <ThemedText type="title">Create account</ThemedText>
-          <ThemedText type="muted" style={styles.subtitle}>
-            Join devsgram
-          </ThemedText>
-
-          <TextInput
-            value={username}
-            onChangeText={setUsername}
-            placeholder="Username"
-            placeholderTextColor={mutedColor}
-            autoCapitalize="none"
-            style={[styles.input, { borderColor, color: textColor }]}
-          />
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="Email"
-            placeholderTextColor={mutedColor}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            style={[styles.input, { borderColor, color: textColor }]}
-          />
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Password"
-            placeholderTextColor={mutedColor}
-            secureTextEntry
-            style={[styles.input, { borderColor, color: textColor }]}
-          />
-
-          {error ? (
-            <ThemedText type="muted" style={{ color: dangerColor }}>
-              {error}
-            </ThemedText>
-          ) : null}
-
-          <Pressable
-            onPress={onSubmit}
-            disabled={submitting || !email || !password}
-            style={[
-              styles.primaryButton,
-              { backgroundColor: accentColor, opacity: submitting || !email || !password ? 0.6 : 1 },
-            ]}
-          >
-            <ThemedText style={{ color: onAccentColor }}>
-              {submitting ? "Creating account…" : "Sign up"}
-            </ThemedText>
+    <AuthFormLayout
+      title="Create account"
+      subtitle="Join devsgram"
+      error={error}
+      footer={
+        <Link href="/login" asChild>
+          <Pressable accessibilityRole="link" style={styles.footer}>
+            <ThemedText type="link">Already have an account? Sign in</ThemedText>
           </Pressable>
-
-          <Link href="/login" asChild>
-            <Pressable style={styles.linkRow}>
-              <ThemedText type="link">Already have an account? Sign in</ThemedText>
-            </Pressable>
-          </Link>
-        </View>
-      </ThemedView>
-    </SafeAreaView>
+        </Link>
+      }
+    >
+      <TextField
+        value={username}
+        onChangeText={(text) => setUsername(normalizeUsernameInput(text))}
+        onBlur={() => setUsernameTouched(true)}
+        maxLength={USERNAME_MAX_LENGTH}
+        placeholder="Username"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username-new"
+        textContentType="username"
+        returnKeyType="next"
+        onSubmitEditing={() => emailRef.current?.focus()}
+        submitBehavior="submit"
+        accessibilityLabel="Username"
+        accessibilityHint={USERNAME_RULE}
+      />
+      {showUsernameRule ? (
+        <ThemedText
+          type="muted"
+          style={[styles.fieldHint, { color: colors.danger }]}
+          accessibilityLiveRegion="polite"
+        >
+          Username must be {USERNAME_RULE}.
+        </ThemedText>
+      ) : null}
+      <TextField
+        ref={emailRef}
+        value={email}
+        onChangeText={setEmail}
+        placeholder="Email"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
+        keyboardType="email-address"
+        returnKeyType="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        submitBehavior="submit"
+        accessibilityLabel="Email"
+      />
+      <TextField
+        ref={passwordRef}
+        value={password}
+        onChangeText={setPassword}
+        onBlur={() => setPasswordTouched(true)}
+        maxLength={Limits.passwordMax}
+        placeholder="Password"
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="go"
+        onSubmitEditing={onSubmit}
+        accessibilityLabel="Password"
+        accessibilityHint={`At least ${Limits.passwordMin} characters`}
+      />
+      <ThemedText
+        type="muted"
+        style={[
+          styles.fieldHint,
+          passwordTouched && password.length > 0 && !passwordValid ? { color: colors.danger } : null,
+        ]}
+      >
+        At least {Limits.passwordMin} characters.
+      </ThemedText>
+      <ThemedText type="muted" style={styles.consent}>
+        By signing up, you agree to the{" "}
+        <Link href="/legal/terms">
+          <ThemedText type="link" style={styles.consentLink}>
+            Terms of Service
+          </ThemedText>
+        </Link>{" "}
+        and acknowledge the{" "}
+        <Link href="/legal/privacy">
+          <ThemedText type="link" style={styles.consentLink}>
+            Privacy Policy
+          </ThemedText>
+        </Link>
+        .
+      </ThemedText>
+      <Button label="Sign up" onPress={onSubmit} disabled={!canSubmit} loading={submitting} />
+    </AuthFormLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
+  fieldHint: {
+    fontSize: 13,
+    marginTop: -4,
   },
-  body: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 24,
-    gap: 10,
+  consent: {
+    marginTop: 4,
   },
-  subtitle: {
-    marginBottom: 16,
+  consentLink: {
+    fontSize: 14,
+    lineHeight: 20,
   },
-  input: {
-    height: 46,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 15,
-  },
-  primaryButton: {
-    borderRadius: 10,
-    paddingVertical: 13,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  linkRow: {
+  footer: {
     alignItems: "center",
     marginTop: 16,
   },

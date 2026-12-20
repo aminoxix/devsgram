@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
 import { Avatar } from "@/components/Avatar";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -164,20 +165,7 @@ const CommunityScreen = () => {
   return (
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
-        <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable
-            onPress={() => router.back()}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-          >
-            <Ionicons name="chevron-back" size={24} color={mutedColor} />
-          </Pressable>
-          <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.headerTitle}>
-            {community?.name ?? "Community"}
-          </ThemedText>
-          <View style={styles.headerSpacer} />
-        </View>
+        <BackHeader title={community?.name ?? "Community"} fallbackHref="/communities" />
 
         {error ? (
           <ThemedText type="muted" style={[styles.message, { color: dangerColor }]}>
@@ -417,20 +405,6 @@ export default CommunityScreen;
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerTitle: {
-    flex: 1,
-  },
-  headerSpacer: {
-    width: 24,
   },
   message: {
     textAlign: "center",

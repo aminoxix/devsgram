@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
 import { Image, Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { BackHeader } from "@/components/BackHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -54,9 +55,7 @@ function BlockView({ block, borderColor }: { block: PortfolioBlock; borderColor:
 
 export default function PublicPortfolioScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
-  const router = useRouter();
   const borderColor = useThemeColor({}, "border");
-  const mutedColor = useThemeColor({}, "textMuted");
 
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -94,13 +93,7 @@ export default function PublicPortfolioScreen() {
   return (
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
-        <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <Ionicons name="chevron-back" size={22} color={mutedColor} />
-          </Pressable>
-          <ThemedText type="defaultSemiBold">@{username}</ThemedText>
-          <View style={styles.headerSpacer} />
-        </View>
+        <BackHeader title={`@${username}`} />
 
         {!loaded ? null : error ? (
           <ThemedText type="muted" style={styles.empty}>
@@ -128,17 +121,6 @@ export default function PublicPortfolioScreen() {
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  headerSpacer: {
-    width: 22,
   },
   body: {
     padding: 20,

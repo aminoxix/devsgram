@@ -71,7 +71,8 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     let message = `Request failed with status ${response.status}`;
     if (data && typeof data === "object" && "message" in data) {
       const raw = (data as { message: unknown }).message;
-      message = Array.isArray(raw) ? raw.join(", ") : String(raw);
+      // Validation can return several messages; the first is the one to fix.
+      message = Array.isArray(raw) ? String(raw[0] ?? message) : String(raw);
     } else if (typeof data === "string" && data) {
       message = data;
     }
@@ -99,11 +100,17 @@ export async function uploadAsset(uri: string, fileName: string, mimeType: strin
     method: "POST",
     body: { fileName },
   });
-  await fetch(uploadUrl, {
+  const upload = await fetch(uploadUrl, {
     method: "PUT",
     body: blob,
     headers: { "Content-Type": mimeType, "x-ms-blob-type": "BlockBlob" },
   });
+  // Without this, a rejected PUT (expired token, storage outage) still hands
+  // back a URL, and the post/avatar ends up pointing at a blob that was
+  // never written.
+  if (!upload.ok) {
+    throw new ApiError(upload.status, "Upload failed. Check your connection and try again.");
+  }
   // uploadUrl carries a short-lived write SAS token in its query string; the
   // blob's permanent, publicly-readable address is the URL without it.
   return uploadUrl.split("?")[0];

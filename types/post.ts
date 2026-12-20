@@ -8,6 +8,7 @@ export interface Post {
   tags?: string[];
   published: boolean;
   createdAt?: string;
+  updatedAt?: string;
   language?: string;
   aiSummary?: string;
   aiTags?: string[];

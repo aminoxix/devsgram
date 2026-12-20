@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -8,7 +8,9 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch, getErrorMessage } from "@/lib/api";
+import { confirmAsync } from "@/lib/dialogs";
 import type { Portfolio, PortfolioBlock, PortfolioBlockType } from "@/types/portfolio";
+import { Limits } from "@/constants/limits";
 
 const BLOCK_TYPES: { type: PortfolioBlockType; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { type: "TEXT", label: "Text", icon: "document-text-outline" },
@@ -175,22 +177,20 @@ export default function PortfolioEditScreen() {
     }
   };
 
-  const deleteBlock = (blockId: string) => {
-    Alert.alert("Delete block?", "This can't be undone.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await apiFetch(`/portfolio/blocks/${blockId}`, { method: "DELETE" });
-            await load();
-          } catch (e) {
-            setError(getErrorMessage(e, "Couldn't delete that block."));
-          }
-        },
-      },
-    ]);
+  const deleteBlock = async (blockId: string) => {
+    const ok = await confirmAsync({
+      title: "Delete block?",
+      message: "This can't be undone.",
+      confirmText: "Delete",
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await apiFetch(`/portfolio/blocks/${blockId}`, { method: "DELETE" });
+      await load();
+    } catch (e) {
+      setError(getErrorMessage(e, "Couldn't delete that block."));
+    }
   };
 
   const moveBlock = async (index: number, direction: -1 | 1) => {
@@ -233,6 +233,7 @@ export default function PortfolioEditScreen() {
             <TextInput
               value={titleInput}
               onChangeText={setTitleInput}
+              maxLength={Limits.portfolioTitle}
               placeholder="My developer portfolio"
               placeholderTextColor={mutedColor}
               style={[styles.input, styles.titleInput, { borderColor, color: textColor }]}
@@ -363,6 +364,8 @@ export default function PortfolioEditScreen() {
                     placeholder="https://… image URL"
                     placeholderTextColor={mutedColor}
                     autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="url"
                     style={[styles.input, { borderColor, color: textColor }]}
                   />
                   <TextInput
@@ -390,6 +393,8 @@ export default function PortfolioEditScreen() {
                     placeholder="https://…"
                     placeholderTextColor={mutedColor}
                     autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="url"
                     style={[styles.input, { borderColor, color: textColor }]}
                   />
                 </>
@@ -402,6 +407,8 @@ export default function PortfolioEditScreen() {
                   placeholder="https://… embed URL"
                   placeholderTextColor={mutedColor}
                   autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="url"
                   style={[styles.input, { borderColor, color: textColor }]}
                 />
               ) : null}

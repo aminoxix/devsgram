@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
@@ -9,6 +9,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useGoBack } from "@/hooks/useGoBack";
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
 import { connectToLiveRoom, type LiveRoomConnection } from "@/lib/liveRoomClient";
 import { canPublishRole, type LiveRoomJoinResult, type LiveRoomRole, type LiveRoomRosterEntry } from "@/types/liveRoom";
@@ -65,7 +66,7 @@ const SpeakingRing = ({ speaking, color }: { speaking: boolean; color: string })
 
 const LiveRoomScreen = () => {
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
-  const router = useRouter();
+  const goBack = useGoBack("/communities");
   const { user } = useAuth();
   const borderColor = useThemeColor({}, "border");
   const mutedColor = useThemeColor({}, "textMuted");
@@ -244,7 +245,7 @@ const LiveRoomScreen = () => {
       leftRef.current = true;
       await connectionRef.current?.disconnect();
       connectionRef.current = null;
-      router.back();
+      goBack();
     } catch (e) {
       // Stay on screen and show the error instead of navigating away --
       // the unmount cleanup effect's own fallback /leave call would
@@ -292,7 +293,7 @@ const LiveRoomScreen = () => {
         ) : ended ? (
           <View style={[styles.flex, styles.center]}>
             <ThemedText type="muted">This live room has ended.</ThemedText>
-            <Pressable onPress={() => router.back()} hitSlop={8}>
+            <Pressable onPress={goBack} hitSlop={8}>
               <ThemedText type="link">Go back</ThemedText>
             </Pressable>
           </View>

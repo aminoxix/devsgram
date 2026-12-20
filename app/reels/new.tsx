@@ -10,9 +10,11 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage, uploadAsset } from "@/lib/api";
 import { extensionForMimeType as extensionFor, VIDEO_EXPORT_PRESET } from "@/lib/media";
 import type { Reel } from "@/types/reel";
+import { Limits } from "@/constants/limits";
 
 type PickedVideo = {
   uri: string;
@@ -22,6 +24,7 @@ type PickedVideo = {
 
 const NewReel = () => {
   const router = useRouter();
+  const goBack = useGoBack("/reels");
   const [video, setVideo] = useState<PickedVideo | null>(null);
   const [thumbnailUri, setThumbnailUri] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
@@ -140,7 +143,7 @@ const NewReel = () => {
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
         <View style={[styles.header, { borderBottomColor: borderColor }]}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
+          <Pressable onPress={goBack} hitSlop={8}>
             <ThemedText style={{ color: mutedColor }}>Cancel</ThemedText>
           </Pressable>
           <ThemedText type="defaultSemiBold">New reel</ThemedText>
@@ -178,6 +181,7 @@ const NewReel = () => {
             <TextInput
               value={caption}
               onChangeText={setCaption}
+              maxLength={Limits.reelCaption}
               placeholder="Write a caption…"
               placeholderTextColor={mutedColor}
               multiline

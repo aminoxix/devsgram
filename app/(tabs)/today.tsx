@@ -1,18 +1,21 @@
 import { useCallback, useRef, useState } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
+import { Button } from "@/components/Button";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { apiFetch, getErrorMessage } from "@/lib/api";
+import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
 import { Fonts } from "@/constants/Typography";
 import type { LeaderboardEntry, TodayChallenge } from "@/types/challenge";
+import { Layout } from "@/constants/Layout";
+import { Limits } from "@/constants/limits";
 
 const DIFFICULTY_LABEL: Record<TodayChallenge["difficulty"], string> = {
   EASY: "Easy",
@@ -20,7 +23,14 @@ const DIFFICULTY_LABEL: Record<TodayChallenge["difficulty"], string> = {
   HARD: "Hard",
 };
 
+// The backend answers 404 when no challenge has been scheduled for today --
+// an expected empty state, not a failure worth showing in red.
+function isNoChallenge(result: PromiseSettledResult<unknown>): boolean {
+  return result.status === "rejected" && result.reason instanceof ApiError && result.reason.status === 404;
+}
+
 const Today = () => {
+  const router = useRouter();
   const { user, refreshUser } = useAuth();
   const [challenge, setChallenge] = useState<TodayChallenge | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
@@ -32,7 +42,6 @@ const Today = () => {
   const mutedColor = useThemeColor({}, "textMuted");
   const textColor = useThemeColor({}, "text");
   const tintColor = useThemeColor({}, "tint");
-  const onAccentColor = useThemeColor({}, "onAccent");
   const dangerColor = useThemeColor({}, "danger");
 
   // Guards against an older request's response landing after a newer one.
@@ -50,11 +59,13 @@ const Today = () => {
     if (requestIdRef.current !== requestId) return;
     if (todayResult.status === "fulfilled") {
       setChallenge(todayResult.value);
+    } else if (isNoChallenge(todayResult)) {
+      setChallenge(null);
     }
     if (leaderboardResult.status === "fulfilled") {
       setLeaderboard(leaderboardResult.value);
     }
-    const failure = [todayResult, leaderboardResult].find((r) => r.status === "rejected");
+    const failure = [todayResult, leaderboardResult].find((r) => r.status === "rejected" && !isNoChallenge(r));
     setLoadError(
       failure && failure.status === "rejected"
         ? getErrorMessage(failure.reason, "Couldn't load today's challenge.")
@@ -118,9 +129,19 @@ const Today = () => {
           data={leaderboard}
           keyExtractor={(entry) => entry.id}
           style={styles.flex}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, Layout.readableColumn]}
           renderItem={({ item, index }) => (
-            <View style={[styles.leaderboardRow, { borderBottomColor: borderColor }]}>
+            <Pressable
+              disabled={!item.username}
+              onPress={() => router.push(`/profile/${item.username}`)}
+              accessibilityRole="link"
+              accessibilityLabel={`Rank ${index + 1}, @${item.username ?? "unnamed"}, ${item.xp} XP`}
+              style={[
+                styles.leaderboardRow,
+                { borderBottomColor: borderColor },
+                item.id === user.id && { backgroundColor: borderColor },
+              ]}
+            >
               <ThemedText type="mono" style={styles.rank}>
                 {index + 1}
               </ThemedText>
@@ -138,11 +159,11 @@ const Today = () => {
                 </View>
               </View>
               <ThemedText type="mono">{item.xp} XP</ThemedText>
-            </View>
+            </Pressable>
           )}
           ListHeaderComponent={
-            challenge ? (
-              <View style={styles.body}>
+            <View style={styles.body}>
+              {challenge ? (
                 <View style={[styles.card, { borderColor }]}>
                   <View style={styles.cardHeader}>
                     <View style={[styles.difficultyTag, { borderColor }]}>
@@ -169,9 +190,14 @@ const Today = () => {
                       <TextInput
                         value={code}
                         onChangeText={setCode}
+                        maxLength={Limits.challengeCode}
                         placeholder="Paste or write your solution..."
                         placeholderTextColor={mutedColor}
                         multiline
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        spellCheck={false}
+                        accessibilityLabel="Your solution"
                         style={[styles.codeInput, { borderColor, color: textColor }]}
                       />
                       {submitError ? (
@@ -179,27 +205,25 @@ const Today = () => {
                           {submitError}
                         </ThemedText>
                       ) : null}
-                      <Pressable
-                        onPress={submit}
-                        disabled={!code.trim() || submitting}
-                        style={[
-                          styles.submitButton,
-                          { backgroundColor: tintColor, opacity: !code.trim() || submitting ? 0.6 : 1 },
-                        ]}
-                      >
-                        <ThemedText style={{ color: onAccentColor }}>
-                          {submitting ? "Submitting…" : "Submit"}
-                        </ThemedText>
-                      </Pressable>
+                      <Button label="Submit" onPress={submit} disabled={!code.trim()} loading={submitting} />
                     </>
                   )}
                 </View>
+              ) : !loadError ? (
+                <View style={[styles.card, styles.emptyCard, { borderColor }]}>
+                  <Ionicons name="calendar-clear-outline" size={22} color={mutedColor} />
+                  <ThemedText type="muted" style={styles.emptyText}>
+                    No challenge for today yet. Check back soon.
+                  </ThemedText>
+                </View>
+              ) : null}
 
+              {leaderboard.length > 0 ? (
                 <ThemedText type="muted" style={styles.leaderboardHeading}>
                   Leaderboard
                 </ThemedText>
-              </View>
-            ) : undefined
+              ) : null}
+            </View>
           }
         />
       </ThemedView>
@@ -265,10 +289,11 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.mono,
     textAlignVertical: "top",
   },
-  submitButton: {
-    borderRadius: 10,
-    paddingVertical: 12,
+  emptyCard: {
     alignItems: "center",
+  },
+  emptyText: {
+    textAlign: "center",
   },
   submittedRow: {
     flexDirection: "row",
