@@ -17,6 +17,11 @@ export const LEGAL_CONTACT_URL = "https://github.com/aminoxix/devsgram/issues";
 
 const EFFECTIVE_DATE = "December 19, 2026";
 
+// Shared by the Privacy Policy and the account deletion page, so the two
+// can't describe deletion differently.
+const WHAT_DELETION_REMOVES =
+  "Deleting your account is immediate and permanent. It removes your account, profile, posts, reels, stories, comments, likes, follows, messages, blocks, reports you made, portfolio, challenge history and uploaded media from devsgram. One-to-one conversations you were in are removed for both people. A community you own is handed to its longest-standing moderator or member, or deleted if nobody else is in it.";
+
 const contactSection: LegalSection = {
   heading: "Contact",
   paragraphs: [
@@ -90,7 +95,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       heading: "Keeping and deleting your information",
       paragraphs: [
         "We keep your information for as long as your account exists. You can delete your account at any time from Profile → Settings → Delete account.",
-        "Deleting your account is immediate and permanent. It removes your account, profile, posts, reels, stories, comments, likes, follows, messages, blocks, reports you made, portfolio, challenge history and uploaded media from devsgram. One-to-one conversations you were in are removed for both people. A community you own is handed to its longest-standing moderator or member, or deleted if nobody else is in it.",
+        WHAT_DELETION_REMOVES,
       ],
     },
     {
@@ -203,6 +208,36 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       heading: "Changes to these terms",
       paragraphs: [
         "We may update these terms as devsgram changes. We'll update the effective date above and, for significant changes, tell you in the app. Continuing to use devsgram after changes take effect means you accept them.",
+      ],
+    },
+    contactSection,
+  ],
+};
+
+// The public "how to delete your account" page app stores ask for: it has to
+// work for someone who no longer has the app installed.
+export const ACCOUNT_DELETION: LegalDocumentContent = {
+  title: "Delete your devsgram account",
+  effectiveDate: EFFECTIVE_DATE,
+  intro:
+    "You can delete your devsgram account and its data at any time. Here's how, and what deleting it removes.",
+  sections: [
+    {
+      heading: "Delete it in the app",
+      bullets: [
+        "Open devsgram and sign in.",
+        "Go to Profile, then Settings, then Delete account.",
+        "Enter your password to confirm.",
+      ],
+    },
+    {
+      heading: "What gets deleted",
+      paragraphs: [WHAT_DELETION_REMOVES],
+    },
+    {
+      heading: "If you can't use the app",
+      paragraphs: [
+        `If you no longer have the app or can't sign in, ask us to delete your account through ${LEGAL_CONTACT_URL}. Give your username, but don't post your email address, password or other personal details in a public issue: ask for a private contact channel and we'll confirm the account is yours there before deleting it.`,
       ],
     },
     contactSection,
