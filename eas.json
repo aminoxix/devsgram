@@ -11,7 +11,8 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_BACKEND_ENDPOINT": "https://devsgram-backend.onrender.com"
+        "EXPO_PUBLIC_BACKEND_ENDPOINT": "https://devsgram-backend.onrender.com",
+        "EXPO_PUBLIC_ADS_TEST_MODE": "true"
       }
     },
     "production": {

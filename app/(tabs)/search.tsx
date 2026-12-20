@@ -13,6 +13,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
+import { DiscoverAdTile } from "@/components/ads/AdViews";
 import { ExploreTile } from "@/components/ExploreTile";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -24,6 +25,7 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useExplore } from "@/hooks/useExplore";
 import { orderedStoryGroups, useStories } from "@/hooks/useStories";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { adRowKey, useInterleavedAds } from "@/lib/ads";
 import { apiFetch } from "@/lib/api";
 import { addRecentSearch, clearRecentSearches, getRecentSearches } from "@/lib/searchHistory";
 import type { Post } from "@/types/post";
@@ -54,6 +56,7 @@ const Search = () => {
   const [loading, setLoading] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const { items: exploreItems, error: exploreError } = useExplore();
+  const exploreRows = useInterleavedAds("discover", exploreItems);
   const { groups: followingStoryGroups } = useStories(true);
   const debouncedQuery = useDebouncedValue(query, 300);
   const textColor = useThemeColor({}, "text");
@@ -217,10 +220,18 @@ const Search = () => {
           </View>
         ) : !hasQuery ? (
           <FlatList
-            data={exploreItems}
+            data={exploreRows}
             numColumns={GRID_COLUMNS}
-            keyExtractor={(item) => `${item.kind}-${item.id}`}
-            renderItem={({ item }) => <ExploreTile item={item} size={tileSize} />}
+            keyExtractor={(row) =>
+              row.type === "ad" ? adRowKey("discover", row.slot) : `${row.item.kind}-${row.item.id}`
+            }
+            renderItem={({ item: row }) =>
+              row.type === "ad" ? (
+                <DiscoverAdTile ad={row.ad} size={tileSize} />
+              ) : (
+                <ExploreTile item={row.item} size={tileSize} />
+              )
+            }
             columnWrapperStyle={styles.gridRow}
             contentContainerStyle={styles.listContent}
             ListHeaderComponent={
