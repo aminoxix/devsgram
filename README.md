@@ -77,7 +77,7 @@ This project uses native modules (LiveKit's WebRTC bindings for Live Rooms) that
 - `npx expo run:ios` / `npx expo run:android` (builds and installs locally), or
 - an EAS development build (`eas build --profile development`) if you don't want to build locally.
 
-For a real iPhone without a paid Apple Developer account, you can also open `ios/client.xcworkspace` in Xcode, add your Apple ID under **Settings → Apple Accounts**, select your phone, and hit Run — this uses Xcode's free "Personal Team" signing (app reinstalls needed roughly every 7 days).
+For a real iPhone without a paid Apple Developer account, you can also open `ios/devsgram.xcworkspace` in Xcode, add your Apple ID under **Settings → Apple Accounts**, select your phone, and hit Run — this uses Xcode's free "Personal Team" signing (app reinstalls needed roughly every 7 days).
 
 Once a dev-client build is installed, start the JS bundler with:
 

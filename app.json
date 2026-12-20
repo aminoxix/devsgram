@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "client",
+    "name": "devsgram",
     "slug": "client",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "devsgram",
     "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/images/splash.png",
@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": true,
       "bitcode": false,
-      "bundleIdentifier": "com.aminoxix.client"
+      "bundleIdentifier": "com.aminoxix.devsgram"
     },
     "android": {
       "adaptiveIcon": {
@@ -32,7 +32,7 @@
         "android.permission.WAKE_LOCK",
         "android.permission.BLUETOOTH"
       ],
-      "package": "com.aminoxix.client"
+      "package": "com.aminoxix.devsgram"
     },
     "web": {
       "bundler": "metro",
