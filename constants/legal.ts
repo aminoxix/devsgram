@@ -15,7 +15,7 @@ export type LegalDocumentContent = {
 // exposes them. Swap for a dedicated support address before store review.
 export const LEGAL_CONTACT_URL = "https://github.com/aminoxix/devsgram/issues";
 
-const EFFECTIVE_DATE = "December 19, 2026";
+const EFFECTIVE_DATE = "December 20, 2026";
 
 const contactSection: LegalSection = {
   heading: "Contact",
@@ -58,16 +58,25 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       bullets: [
         "To run devsgram: create your account, show your content where you choose to post it, deliver messages, and keep streaks and leaderboards up to date.",
         "To generate AI post intelligence, described below.",
+        "To show ads in the iOS and Android apps, described below.",
         "To keep devsgram safe, including preventing abuse and enforcing our Terms of Service.",
       ],
       paragraphs: [
-        "We do not sell your personal information. devsgram does not currently show ads or use your information for advertising. If that changes, we will update this policy first and ask for any consent the law requires.",
+        "We do not sell your personal information. We don't share your posts, messages, email address or profile details with advertisers.",
       ],
     },
     {
       heading: "AI features",
       paragraphs: [
         "When you publish a post, or ask devsgram to explain a post's code, the post's title and content are sent to Anthropic's Claude API to detect the programming language and generate a summary, tags or an explanation. Avoid putting secrets such as API keys or passwords in posts.",
+      ],
+    },
+    {
+      heading: "Ads",
+      paragraphs: [
+        'The devsgram iOS and Android apps show ads, labelled "Sponsored", in the feed, Discover and stories. The web version does not show ads. Ads are served by Google AdMob, which may fill an ad from Google or from Meta Audience Network.',
+        "To choose, show and measure ads, and to prevent ad fraud, these ad networks collect information directly from your device: your device's advertising identifier (only if you allow it), IP address, device type, operating system, app version and how you interact with the ads you see. They use it as described in their own policies: Google's at policies.google.com/technologies/partner-sites and Meta's at facebook.com/privacy/policy.",
+        "Where the law requires it, including in the European Economic Area, the UK and Switzerland, we ask for your consent before ads use your information, and you can change your choice at any time in Profile → Settings → Ad privacy choices. On iOS, ads can use your device's advertising identifier only if you allow tracking when asked; you can change this in your device's Settings under Privacy & Security → Tracking. On Android, you can reset or delete your advertising ID in your device's settings. Saying no doesn't remove ads, it makes them less personalised.",
       ],
     },
     {
@@ -83,7 +92,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
     {
       heading: "Service providers",
       paragraphs: [
-        "We rely on a small number of providers who process information only to run devsgram for us: Render (servers and database), Microsoft Azure Blob Storage (photos, videos and files you upload), Anthropic (AI features) and LiveKit (live audio rooms). Your information may be processed in countries other than the one you live in.",
+        "We rely on a small number of providers who process information only to run devsgram for us: Render (servers and database), Microsoft Azure Blob Storage (photos, videos and files you upload), Anthropic (AI features) and LiveKit (live audio rooms). Ad networks (Google AdMob and Meta Audience Network) collect information for ads as described in the Ads section above. Your information may be processed in countries other than the one you live in.",
       ],
     },
     {
@@ -104,6 +113,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       bullets: [
         "Edit your profile photo and bio at any time.",
         "Delete individual posts, or your whole account, from inside the app.",
+        "Choose how ads use your information, as described in the Ads section above.",
         "Ask for a copy of your information, or ask a question about how it's handled, using the contact details below. Depending on where you live, you may have additional rights under laws such as the GDPR or CCPA.",
       ],
     },
@@ -179,6 +189,12 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       heading: "AI features",
       paragraphs: [
         "AI-generated summaries, tags and explanations can be wrong or incomplete. Treat them as a starting point and check anything important yourself.",
+      ],
+    },
+    {
+      heading: "Ads",
+      paragraphs: [
+        'devsgram is free to use and is supported by ads, which appear in the iOS and Android apps marked "Sponsored". Ads come from third-party advertisers; we don\'t endorse what they offer, and anything you buy or sign up for through an ad is between you and the advertiser. The Privacy Policy explains what information ads use and how to change your choices.',
       ],
     },
     {
