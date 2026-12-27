@@ -15,7 +15,7 @@ export type LegalDocumentContent = {
 // exposes them. Swap for a dedicated support address before store review.
 export const LEGAL_CONTACT_URL = "https://github.com/aminoxix/devsgram/issues";
 
-const EFFECTIVE_DATE = "December 20, 2026";
+const EFFECTIVE_DATE = "December 27, 2026";
 
 // Shared by the Privacy Policy and the account deletion page, so the two
 // can't describe deletion differently.
@@ -97,7 +97,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
     {
       heading: "Service providers",
       paragraphs: [
-        "We rely on a small number of providers who process information only to run devsgram for us: Render (servers and database), Microsoft Azure Blob Storage (photos, videos and files you upload), Anthropic (AI features) and LiveKit (live audio rooms). Ad networks (Google AdMob and Meta Audience Network) collect information for ads as described in the Ads section above. Your information may be processed in countries other than the one you live in.",
+        "We rely on a small number of providers who process information only to run devsgram for us: Render (servers), Neon (database), Microsoft Azure Blob Storage (photos, videos and files you upload), Anthropic (AI features) and LiveKit (live audio rooms). Ad networks (Google AdMob and Meta Audience Network) collect information for ads as described in the Ads section above. Your information may be processed in countries other than the one you live in.",
       ],
     },
     {
