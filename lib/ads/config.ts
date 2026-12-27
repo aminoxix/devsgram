@@ -19,10 +19,10 @@ export type SlotRule = {
 };
 
 export const AD_SLOT_RULES: Record<AdPlacement, SlotRule> = {
-  // After posts 6, 12, 18, ...
-  feed: { firstAfter: 6, every: 6, max: 5 },
-  // Grid of 3 columns: after 9 tiles (start of row 4), then every 5 rows.
-  discover: { firstAfter: 9, every: 15, max: 4 },
+  // After posts 3, 9, 15, ...
+  feed: { firstAfter: 3, every: 6, max: 5 },
+  // Grid of 3 columns: after the first row (3 tiles), then every 5 rows.
+  discover: { firstAfter: 3, every: 15, max: 4 },
   // Between people: after the first person's stories (usually your own),
   // then after every 4th person.
   stories: { firstAfter: 1, every: 4, max: 3 },
