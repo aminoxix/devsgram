@@ -7,7 +7,7 @@ piece lives.
 
 | | |
 |---|---|
-| App name | devsgram |
+| App name | Devsgram (under the icon and in the stores; `devsgram` everywhere else) |
 | Android package / iOS bundle ID | `com.aminoxix.devsgram` (permanent on Google Play once the app is created) |
 | Link scheme | `devsgram://` |
 
