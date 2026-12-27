@@ -4,22 +4,22 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import ReelCard from "@/components/ReelCard";
+import LoopCard from "@/components/LoopCard";
 import { ThemedText } from "@/components/ThemedText";
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
-import type { Reel } from "@/types/reel";
+import type { Loop } from "@/types/loop";
 import { useGoBack } from "@/hooks/useGoBack";
 
-// Standalone single-reel view -- reached by tapping a reel tile in the
+// Standalone single-loop view -- reached by tapping a loop tile in the
 // Discover grid (ExploreTile), which used to route straight to the
-// author's profile instead. Reuses ReelCard full-screen, same as the main
-// Reels tab feed, just for a single item (always isActive -- there's only
+// author's profile instead. Reuses LoopCard full-screen, same as the main
+// Loops tab feed, just for a single item (always isActive -- there's only
 // one video to play here).
-export default function ReelDetailScreen() {
+export default function LoopDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const goBack = useGoBack("/reels");
+  const goBack = useGoBack("/loops");
 
-  const [reel, setReel] = useState<Reel | null>(null);
+  const [loop, setLoop] = useState<Loop | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [height, setHeight] = useState(0);
@@ -27,14 +27,14 @@ export default function ReelDetailScreen() {
   const load = useCallback(async () => {
     if (!id) return;
     try {
-      const data = await apiFetch<Reel>(`/reel/${id}`);
-      setReel(data);
+      const data = await apiFetch<Loop>(`/loop/${id}`);
+      setLoop(data);
       setError(null);
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
-        setError("Reel not found.");
+        setError("Loop not found.");
       } else {
-        setError(getErrorMessage(e, "Couldn't load this reel."));
+        setError(getErrorMessage(e, "Couldn't load this loop."));
       }
     } finally {
       setLoaded(true);
@@ -56,8 +56,8 @@ export default function ReelDetailScreen() {
           <ThemedText type="muted" style={[styles.empty, styles.errorText]}>
             {error}
           </ThemedText>
-        ) : reel ? (
-          <ReelCard data={reel} isActive height={height} />
+        ) : loop ? (
+          <LoopCard data={loop} isActive height={height} />
         ) : null}
 
         <Pressable

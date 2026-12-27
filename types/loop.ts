@@ -1,6 +1,6 @@
 import type { PublicUser } from "./user";
 
-export interface Reel {
+export interface Loop {
   id: string;
   videoUrl: string;
   thumbnailUrl: string | null;

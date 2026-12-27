@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { apiFetch } from "@/lib/api";
 
-export type ReportTargetType = "POST" | "REEL" | "STORY" | "COMMENT" | "MESSAGE" | "USER";
+export type ReportTargetType = "COMMIT" | "LOOP" | "STORY" | "COMMENT" | "MESSAGE" | "USER";
 
 export type ReportReason =
   | "SPAM"
@@ -26,8 +26,8 @@ export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
 ];
 
 export const TARGET_NOUNS: Record<ReportTargetType, string> = {
-  POST: "post",
-  REEL: "reel",
+  COMMIT: "commit",
+  LOOP: "loop",
   STORY: "story",
   COMMENT: "comment",
   MESSAGE: "message",

@@ -54,7 +54,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  // Some endpoints (e.g. post create/update/delete, asset upload) return a
+  // Some endpoints (e.g. commit create/update/delete, asset upload) return a
   // bare string instead of JSON -- Nest sends those as plain text, so they
   // don't parse as JSON. Fall back to the raw text rather than throwing.
   const text = await response.text();
@@ -103,10 +103,16 @@ export async function uploadAsset(uri: string, fileName: string, mimeType: strin
   const upload = await fetch(uploadUrl, {
     method: "PUT",
     body: blob,
-    headers: { "Content-Type": mimeType, "x-ms-blob-type": "BlockBlob" },
+    headers: {
+      "Content-Type": mimeType,
+      "x-ms-blob-type": "BlockBlob",
+      // Every upload gets its own name and is never changed, so phones can
+      // keep it for good instead of asking for it again.
+      "x-ms-blob-cache-control": "public, max-age=31536000, immutable",
+    },
   });
   // Without this, a rejected PUT (expired token, storage outage) still hands
-  // back a URL, and the post/avatar ends up pointing at a blob that was
+  // back a URL, and the commit/avatar ends up pointing at a blob that was
   // never written.
   if (!upload.ok) {
     throw new ApiError(upload.status, "Upload failed. Check your connection and try again.");

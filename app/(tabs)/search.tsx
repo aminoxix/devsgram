@@ -15,7 +15,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Avatar } from "@/components/Avatar";
 import { DiscoverAdTile } from "@/components/ads/AdViews";
 import { ExploreTile } from "@/components/ExploreTile";
-import PostCard from "@/components/PostCard";
+import CommitCard from "@/components/CommitCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { GridSkeleton, RowListSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
@@ -29,11 +29,11 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { adRowKey, useInterleavedAds } from "@/lib/ads";
 import { apiFetch } from "@/lib/api";
 import { addRecentSearch, clearRecentSearches, getRecentSearches } from "@/lib/searchHistory";
-import type { Post } from "@/types/post";
-import type { Reel } from "@/types/reel";
+import type { Commit } from "@/types/commit";
+import type { Loop } from "@/types/loop";
 import type { PublicUser } from "@/types/user";
 
-type SearchResults = { users: PublicUser[]; posts: Post[]; reels: Reel[] };
+type SearchResults = { users: PublicUser[]; commits: Commit[]; loops: Loop[] };
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = 2;
@@ -53,7 +53,7 @@ const Search = () => {
   const { width } = useWindowDimensions();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const [results, setResults] = useState<SearchResults>({ users: [], posts: [], reels: [] });
+  const [results, setResults] = useState<SearchResults>({ users: [], commits: [], loops: [] });
   const [loading, setLoading] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const { items: exploreItems, error: exploreError, loaded: exploreLoaded } = useExplore();
@@ -68,7 +68,7 @@ const Search = () => {
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const tileSize = (width - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
-  // The Explore grid itself runs edge-to-edge, but the reels row inside
+  // The Explore grid itself runs edge-to-edge, but the loops row inside
   // search-query results sits inside the same 20px-padded section as the
   // users list above it, so its tiles need a narrower size or they'd
   // overflow the screen.
@@ -104,7 +104,7 @@ const Search = () => {
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
     if (!trimmed) {
-      setResults({ users: [], posts: [], reels: [] });
+      setResults({ users: [], commits: [], loops: [] });
       setLoading(false);
       return;
     }
@@ -114,7 +114,7 @@ const Search = () => {
         if (!cancelled) setResults(data);
       })
       .catch(() => {
-        if (!cancelled) setResults({ users: [], posts: [], reels: [] });
+        if (!cancelled) setResults({ users: [], commits: [], loops: [] });
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -155,7 +155,7 @@ const Search = () => {
   };
 
   const hasQuery = query.trim().length > 0;
-  const hasResults = results.users.length > 0 || results.posts.length > 0 || results.reels.length > 0;
+  const hasResults = results.users.length > 0 || results.commits.length > 0 || results.loops.length > 0;
   const showHistory = focused && !hasQuery;
 
   return (
@@ -166,7 +166,7 @@ const Search = () => {
             keyboard" the way every other text field in this app's design
             language should behave. */}
         <Pressable style={styles.flex} onPress={Keyboard.dismiss}>
-        <ScreenHeader title="Search" subtitle="Find devs, posts, and languages" />
+        <ScreenHeader title="Search" subtitle="Find devs, commits, and languages" />
         <View style={styles.searchBar}>
           <View style={[styles.inputRow, { borderColor }]}>
             <Ionicons name="search-outline" size={18} color={mutedColor} />
@@ -293,9 +293,9 @@ const Search = () => {
           </ThemedText>
         ) : (
           <FlatList
-            data={results.posts}
-            keyExtractor={(post) => post.id}
-            renderItem={({ item }) => <PostCard data={item} />}
+            data={results.commits}
+            keyExtractor={(commit) => commit.id}
+            renderItem={({ item }) => <CommitCard data={item} />}
             contentContainerStyle={styles.listContent}
             ListHeaderComponent={
               <>
@@ -324,14 +324,14 @@ const Search = () => {
                     ))}
                   </View>
                 ) : null}
-                {results.reels.length > 0 ? (
-                  <View style={styles.reelsResultsSection}>
+                {results.loops.length > 0 ? (
+                  <View style={styles.loopsResultsSection}>
                     <ThemedText type="muted" style={styles.sectionHeading}>
-                      Reels
+                      Loops
                     </ThemedText>
-                    <View style={styles.reelsResultsGrid}>
-                      {results.reels.map((reel) => (
-                        <ExploreTile key={reel.id} item={{ kind: "reel", ...reel }} size={resultsTileSize} />
+                    <View style={styles.loopsResultsGrid}>
+                      {results.loops.map((loop) => (
+                        <ExploreTile key={loop.id} item={{ kind: "loop", ...loop }} size={resultsTileSize} />
                       ))}
                     </View>
                   </View>
@@ -407,10 +407,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 11,
   },
-  reelsResultsSection: {
+  loopsResultsSection: {
     marginBottom: 12,
   },
-  reelsResultsGrid: {
+  loopsResultsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: GRID_GAP,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FlatList, Pressable, StyleSheet } from "react-native";
 import { Directions, Gesture, GestureDetector } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,24 +6,30 @@ import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { FeedAdCard } from "@/components/ads/AdViews";
-import PostCard from "@/components/PostCard";
+import CommitCard from "@/components/CommitCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { PostListSkeleton } from "@/components/Skeleton";
+import { CommitListSkeleton } from "@/components/Skeleton";
 import { StoriesTray } from "@/components/StoriesTray";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { usePublishedPosts } from "@/hooks/usePublishedPosts";
+import { usePublishedCommits } from "@/hooks/usePublishedCommits";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { Layout } from "@/constants/Layout";
 import { adRowKey, useInterleavedAds } from "@/lib/ads";
 
 export default function HomeScreen() {
-  const { posts: publishedPosts, error, loaded, reload } = usePublishedPosts();
-  const feedRows = useInterleavedAds("feed", publishedPosts);
+  const { commits: publishedCommits, error, loaded, reload } = usePublishedCommits();
+  const feedRows = useInterleavedAds("feed", publishedCommits);
   const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
   const tintColor = useThemeColor({}, "tint");
   const dangerColor = useThemeColor({}, "danger");
+
+  // Once Home is up, get the first loops ready in the background so the Loops
+  // tab opens on a picture instead of a wait.
+  useEffect(() => {
+    if (loaded) router.prefetch("/loops");
+  }, [loaded, router]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -70,7 +76,7 @@ export default function HomeScreen() {
             data={feedRows}
             keyExtractor={(row) => (row.type === "ad" ? adRowKey("feed", row.slot) : row.item.id)}
             renderItem={({ item: row }) =>
-              row.type === "ad" ? <FeedAdCard ad={row.ad} /> : <PostCard data={row.item} />
+              row.type === "ad" ? <FeedAdCard ad={row.ad} /> : <CommitCard data={row.item} />
             }
             contentContainerStyle={[styles.listContent, Layout.readableColumn]}
             refreshing={refreshing}
@@ -82,10 +88,10 @@ export default function HomeScreen() {
                   type="muted"
                   style={[styles.empty, error ? { color: dangerColor } : undefined]}
                 >
-                  {error ?? "No posts yet. Be the first to share something."}
+                  {error ?? "No commits yet. Be the first to share something."}
                 </ThemedText>
               ) : (
-                <PostListSkeleton />
+                <CommitListSkeleton />
               )
             }
           />

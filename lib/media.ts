@@ -1,13 +1,24 @@
 import * as ImagePicker from "expo-image-picker";
 
-// iOS re-encodes to a capped-bitrate H.264 .mp4 instead of passing through a
-// raw 4K/HEVC capture (see app/reels/new.tsx's note on why) -- shared so a
-// future preset change only has to be made in one place. Android has no
-// equivalent option; videoExportPreset is iOS-only.
-export const VIDEO_EXPORT_PRESET = ImagePicker.VideoExportPreset.MediumQuality;
+import VideoClip from "@/modules/video-clip";
+import { Limits } from "@/constants/limits";
+
+// The picker hands videos over untouched: they're cut and shrunk once, by
+// startVideoUpload, instead of waiting for a whole long video to convert first.
+export const VIDEO_PICKER_OPTIONS = {
+  videoMaxDuration: Limits.videoSeconds,
+  videoExportPreset: ImagePicker.VideoExportPreset.Passthrough,
+} as const;
+
+/** What to do with a picked video, given its length in seconds. */
+export function videoLengthCheck(durationS: number | null): "fits" | "trim" | "too-long" {
+  // A 30-second recording can come back a few frames over.
+  if (durationS === null || durationS <= Limits.videoSeconds + 0.5) return "fits";
+  return VideoClip ? "trim" : "too-long";
+}
 
 // The blob name just needs to be unique and keep a real extension (Azure
-// doesn't infer content type from bytes). Shared between reels (video-only)
+// doesn't infer content type from bytes). Shared between loops (video-only)
 // and stories (video + image) so AssetService's allowlist only has to be
 // kept in sync with one mapping, not two that can quietly drift apart.
 export function extensionForMimeType(mimeType: string): string {

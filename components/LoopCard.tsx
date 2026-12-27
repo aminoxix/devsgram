@@ -19,17 +19,21 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch } from "@/lib/api";
 import { useIsBlocked } from "@/lib/moderation";
-import type { Reel } from "@/types/reel";
+import type { Loop } from "@/types/loop";
 
 type Props = {
-  data: Reel;
+  data: Loop;
   isActive: boolean;
   height: number;
 };
 
 const STARTS_MUTED = true;
+// How far ahead a loop that isn't on screen may load, in seconds: enough to
+// start at once, without taking the connection from the one being watched.
+const NEIGHBOUR_BUFFER_S = 4;
+const WATCHING_BUFFER_S = 20;
 
-const ReelCard = ({ data, isActive, height }: Props) => {
+const LoopCard = ({ data, isActive, height }: Props) => {
   const router = useRouter();
   const { user } = useAuth();
   const dangerColor = useThemeColor({}, "danger");
@@ -43,25 +47,16 @@ const ReelCard = ({ data, isActive, height }: Props) => {
   // source swap: play() could land before replaceAsync() resolved and get
   // silently dropped. isActive still gates play()/pause() below and which
   // view renders on top, just not the player's source.
-  // TODO(perf): playback can still be slow to start. iOS now re-encodes to a
-  // capped-bitrate MediumQuality .mp4 on upload instead of passing through
-  // the raw 4K/HEVC capture (see reels/new.tsx) -- Android has no equivalent
-  // yet, since expo-image-picker's videoExportPreset is iOS-only and a real
-  // fix there needs a native transcoder (e.g. ffmpeg-kit), which needs a dev
-  // client build rather than Expo Go. Remaining candidates, roughly in order
-  // of expected impact: (1) an Android/ffmpeg-kit equivalent of the iOS
-  // re-encode; (2) a CDN (Azure CDN/Front Door) in front of the blob account
-  // to cut round-trip latency to the device; (3) real adaptive streaming
-  // (HLS/DASH renditions generated at upload time) so a slow connection
-  // drops to a lower-bitrate rendition instead of stalling on the one file;
-  // (4) prefetch the next reel's video while the current one is still
-  // playing.
-  const player = useVideoPlayer(data.videoUrl, (p) => {
+  // Neighbouring loops are mounted too, and a player loads its source even
+  // without a view, so the next loop is ready before it's swiped to. Caching
+  // keeps a watched loop on the phone, so going back to it needs no network.
+  const player = useVideoPlayer({ uri: data.videoUrl, useCaching: true }, (p) => {
     p.loop = true;
     p.muted = STARTS_MUTED;
   });
 
   useEffect(() => {
+    player.bufferOptions = { preferredForwardBufferDuration: isActive ? WATCHING_BUFFER_S : NEIGHBOUR_BUFFER_S };
     if (isActive && !authorBlocked) {
       player.play();
     } else {
@@ -77,6 +72,15 @@ const ReelCard = ({ data, isActive, height }: Props) => {
   // for the resume itself, only the loading feedback during it.
   const { status } = useEvent(player, "statusChange", { status: player.status });
   const isBuffering = isActive && status === "loading";
+
+  // The cover stays up until the video has a picture to show, instead of a
+  // black screen. Each time the loop comes back on screen it starts over.
+  const [hasPicture, setHasPicture] = useState(false);
+  const [wasActive, setWasActive] = useState(isActive);
+  if (wasActive !== isActive) {
+    setWasActive(isActive);
+    setHasPicture(false);
+  }
 
   const [muted, setMuted] = useState(STARTS_MUTED);
   const toggleMute = () => {
@@ -102,15 +106,15 @@ const ReelCard = ({ data, isActive, height }: Props) => {
     setLikeCount((c) => c + (nextLiked ? 1 : -1));
     heartScale.value = withSequence(withSpring(1.3, { damping: 8 }), withSpring(1));
     try {
-      await apiFetch(`/reel/${data.id}/like`, { method: nextLiked ? "POST" : "DELETE" });
+      await apiFetch(`/loop/${data.id}/like`, { method: nextLiked ? "POST" : "DELETE" });
     } catch {
       setLiked(!nextLiked);
       setLikeCount((c) => c + (nextLiked ? -1 : 1));
     }
   };
 
-  // Reels page at a fixed height, so a blocked author's reel keeps its slot
-  // (returning null would shift every reel after it) until the feed refetches.
+  // Loops page at a fixed height, so a blocked author's loop keeps its slot
+  // (returning null would shift every loop after it) until the feed refetches.
   if (authorBlocked) {
     return (
       <View style={[styles.blocked, { height }]}>
@@ -134,8 +138,10 @@ const ReelCard = ({ data, isActive, height }: Props) => {
             style={[StyleSheet.absoluteFill, styles.videoFill]}
             contentFit="cover"
             nativeControls={false}
+            onFirstFrameRender={() => setHasPicture(true)}
           />
-        ) : data.thumbnailUrl ? (
+        ) : null}
+        {data.thumbnailUrl && !(isActive && hasPicture) ? (
           <Image source={{ uri: data.thumbnailUrl }} style={[StyleSheet.absoluteFill, styles.videoFill]} />
         ) : null}
       </Pressable>
@@ -190,7 +196,7 @@ const ReelCard = ({ data, isActive, height }: Props) => {
         </Pressable>
         {user && !isOwn ? (
           <ModerationMenuButton
-            target={{ type: "REEL", id: data.id, owner: { id: data.Author.id, username: data.Author.username } }}
+            target={{ type: "LOOP", id: data.id, owner: { id: data.Author.id, username: data.Author.username } }}
             color="#fff"
             size={26}
             style={styles.railItem}
@@ -201,7 +207,7 @@ const ReelCard = ({ data, isActive, height }: Props) => {
   );
 };
 
-export default ReelCard;
+export default LoopCard;
 
 const styles = StyleSheet.create({
   videoFill: {

@@ -1,6 +1,6 @@
 import type { PublicUser } from "./user";
 
-export interface Post {
+export interface Commit {
   id: string;
   title: string;
   content: string;

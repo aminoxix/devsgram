@@ -16,7 +16,7 @@ const RING_SIZE = 56;
 // Instagram's tray: your own ring always leads, followed by everyone else's
 // active stories (unseen first so there's something to actually tap). No
 // following-gate here either -- same "global, no following-filter" scope
-// call StoryService.feed() makes, matching the Home feed and Reels.
+// call StoryService.feed() makes, matching the Home feed and Loops.
 export const StoriesTray = memo(function StoriesTray() {
   const { user } = useAuth();
   const { groups } = useStories();

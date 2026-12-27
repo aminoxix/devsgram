@@ -5,12 +5,12 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { BackHeader } from "@/components/BackHeader";
-import PostCard from "@/components/PostCard";
+import CommitCard from "@/components/CommitCard";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { apiFetch, getErrorMessage } from "@/lib/api";
-import type { Post } from "@/types/post";
+import type { Commit } from "@/types/commit";
 
 const ChannelScreen = () => {
   const { communityId, channelId, channelName, communityName } = useLocalSearchParams<{
@@ -20,7 +20,7 @@ const ChannelScreen = () => {
     communityName?: string;
   }>();
   const router = useRouter();
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [commits, setCommits] = useState<Commit[]>([]);
   const [error, setError] = useState<string | null>(null);
   const tintColor = useThemeColor({}, "tint");
   const dangerColor = useThemeColor({}, "danger");
@@ -32,11 +32,11 @@ const ChannelScreen = () => {
     if (!communityId || !channelId) return;
     const requestId = ++requestIdRef.current;
     try {
-      const data = await apiFetch<Post[]>(
-        `/community/${communityId}/channel/${channelId}/posts`,
+      const data = await apiFetch<Commit[]>(
+        `/community/${communityId}/channel/${channelId}/commits`,
       );
       if (requestIdRef.current !== requestId) return;
-      setPosts(Array.isArray(data) ? data : []);
+      setCommits(Array.isArray(data) ? data : []);
       setError(null);
     } catch (e) {
       if (requestIdRef.current !== requestId) return;
@@ -62,13 +62,13 @@ const ChannelScreen = () => {
               <Pressable
                 onPress={() =>
                   router.push({
-                    pathname: "/communities/[communityId]/post",
+                    pathname: "/communities/[communityId]/commit",
                     params: { communityId, channelId },
                   })
                 }
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel="New post"
+                accessibilityLabel="New commit"
               >
                 <Ionicons name="create-outline" size={22} color={tintColor} />
               </Pressable>
@@ -83,15 +83,15 @@ const ChannelScreen = () => {
         ) : null}
 
         <FlatList
-          data={posts}
-          keyExtractor={(post) => post.id}
+          data={commits}
+          keyExtractor={(commit) => commit.id}
           style={styles.flex}
           contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => <PostCard data={item} />}
+          renderItem={({ item }) => <CommitCard data={item} />}
           ListEmptyComponent={
             error ? undefined : (
               <ThemedText type="muted" style={styles.empty}>
-                No posts in this channel yet. Be the first.
+                No commits in this channel yet. Be the first.
               </ThemedText>
             )
           }

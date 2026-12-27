@@ -13,7 +13,7 @@ export function Avatar({ size = 40, uri }: Props) {
   const borderColor = useThemeColor({}, "border");
   const mutedColor = useThemeColor({}, "textMuted");
   // A failed load (bad/expired URL, offline) falls back to the placeholder
-  // icon rather than React Native's own broken-image glyph. Lists (PostCard,
+  // icon rather than React Native's own broken-image glyph. Lists (CommitCard,
   // search results, ...) reuse this component instance across items, so
   // `failed` has to reset when `uri` itself changes -- otherwise one
   // author's broken avatar would permanently hide every later author's

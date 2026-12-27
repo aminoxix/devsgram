@@ -10,7 +10,7 @@ import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import { Limits } from "@/constants/limits";
 
-const NewChannelPost = () => {
+const NewChannelCommit = () => {
   // communityId isn't read here (it's just this route's dynamic segment --
   // submit() only needs channelId, and the back button returns to the
   // already-mounted channel screen that has it).
@@ -32,7 +32,7 @@ const NewChannelPost = () => {
     setSubmitting(true);
     setError(null);
     try {
-      await apiFetch("/post/create", {
+      await apiFetch("/commit/create", {
         method: "POST",
         body: { title, content, assets: [], published: true, channelId },
       });
@@ -54,7 +54,7 @@ const NewChannelPost = () => {
           <Pressable onPress={goBack} hitSlop={8}>
             <ThemedText style={{ color: mutedColor }}>Cancel</ThemedText>
           </Pressable>
-          <ThemedText type="defaultSemiBold">New post</ThemedText>
+          <ThemedText type="defaultSemiBold">New commit</ThemedText>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -63,7 +63,7 @@ const NewChannelPost = () => {
           <TextInput
             value={title}
             onChangeText={setTitle}
-            maxLength={Limits.postTitle}
+            maxLength={Limits.commitTitle}
             placeholder="Title"
             placeholderTextColor={mutedColor}
             style={[styles.input, { borderColor, color: textColor }]}
@@ -73,7 +73,7 @@ const NewChannelPost = () => {
           <TextInput
             value={content}
             onChangeText={setContent}
-            maxLength={Limits.postContent}
+            maxLength={Limits.commitContent}
             placeholder="Share a snippet, a question, a TIL..."
             placeholderTextColor={mutedColor}
             multiline
@@ -110,7 +110,7 @@ const NewChannelPost = () => {
   );
 };
 
-export default NewChannelPost;
+export default NewChannelCommit;
 
 const styles = StyleSheet.create({
   flex: {

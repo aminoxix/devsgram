@@ -7,9 +7,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
 import { DraftsSection } from "@/components/DraftsSection";
-import PostCard from "@/components/PostCard";
+import CommitCard from "@/components/CommitCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
-import { PostListSkeleton } from "@/components/Skeleton";
+import { CommitListSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { VerificationBadge } from "@/components/VerificationBadge";
@@ -20,17 +20,17 @@ import { showAlert } from "@/lib/dialogs";
 import { FEATURES } from "@/lib/features";
 import { extensionForMimeType as extensionFor } from "@/lib/media";
 import type { Portfolio } from "@/types/portfolio";
-import type { Post } from "@/types/post";
-import type { Reel } from "@/types/reel";
+import type { Commit } from "@/types/commit";
+import type { Loop } from "@/types/loop";
 import { Layout } from "@/constants/Layout";
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, refreshUser } = useAuth();
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [postsLoaded, setPostsLoaded] = useState(false);
-  const [reels, setReels] = useState<Reel[]>([]);
-  const [reelsLoaded, setReelsLoaded] = useState(false);
+  const [commits, setCommits] = useState<Commit[]>([]);
+  const [commitsLoaded, setCommitsLoaded] = useState(false);
+  const [loops, setLoops] = useState<Loop[]>([]);
+  const [loopsLoaded, setLoopsLoaded] = useState(false);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const mutedColor = useThemeColor({}, "textMuted");
@@ -66,18 +66,18 @@ export default function ProfileScreen() {
     }
   };
 
-  const loadPosts = useCallback(() => {
-    apiFetch<Post[]>("/post/all")
-      .then((data) => setPosts(Array.isArray(data) ? data : []))
-      .catch(() => setPosts([]))
-      .finally(() => setPostsLoaded(true));
+  const loadCommits = useCallback(() => {
+    apiFetch<Commit[]>("/commit/all")
+      .then((data) => setCommits(Array.isArray(data) ? data : []))
+      .catch(() => setCommits([]))
+      .finally(() => setCommitsLoaded(true));
   }, []);
 
-  const loadReels = useCallback(() => {
-    apiFetch<Reel[]>("/reel/mine")
-      .then((data) => setReels(Array.isArray(data) ? data : []))
-      .catch(() => setReels([]))
-      .finally(() => setReelsLoaded(true));
+  const loadLoops = useCallback(() => {
+    apiFetch<Loop[]>("/loop/mine")
+      .then((data) => setLoops(Array.isArray(data) ? data : []))
+      .catch(() => setLoops([]))
+      .finally(() => setLoopsLoaded(true));
   }, []);
 
   const loadPortfolio = useCallback(() => {
@@ -88,21 +88,21 @@ export default function ProfileScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      loadPosts();
-      loadReels();
+      loadCommits();
+      loadLoops();
       if (FEATURES.portfolio) loadPortfolio();
-    }, [loadPosts, loadReels, loadPortfolio]),
+    }, [loadCommits, loadLoops, loadPortfolio]),
   );
 
   if (!user) {
     return null;
   }
 
-  const publishedPosts = posts.filter((p) => p.published);
-  const drafts = posts.filter((p) => !p.published);
+  const publishedCommits = commits.filter((p) => p.published);
+  const drafts = commits.filter((p) => !p.published);
   const stats = [
-    { label: "Posts", icon: "document-text-outline" as const, value: postsLoaded ? publishedPosts.length : "–" },
-    { label: "Reels", icon: "film-outline" as const, value: reelsLoaded ? reels.length : "–" },
+    { label: "Commits", icon: "document-text-outline" as const, value: commitsLoaded ? publishedCommits.length : "–" },
+    { label: "Loops", icon: "film-outline" as const, value: loopsLoaded ? loops.length : "–" },
     { label: "Streak", icon: "flame-outline" as const, value: user.currentStreak },
     { label: "XP", icon: "trophy-outline" as const, value: user.xp },
   ];
@@ -124,9 +124,9 @@ export default function ProfileScreen() {
           }
         />
         <FlatList
-          data={publishedPosts}
-          keyExtractor={(post) => post.id}
-          renderItem={({ item }) => <PostCard data={item} onDeleted={loadPosts} />}
+          data={publishedCommits}
+          keyExtractor={(commit) => commit.id}
+          renderItem={({ item }) => <CommitCard data={item} onDeleted={loadCommits} />}
           contentContainerStyle={[styles.listContent, Layout.readableColumn]}
           ListHeaderComponent={
             <View style={styles.body}>
@@ -211,25 +211,25 @@ export default function ProfileScreen() {
                 </View>
               ) : null}
 
-              <DraftsSection drafts={drafts} onChanged={loadPosts} />
+              <DraftsSection drafts={drafts} onChanged={loadCommits} />
 
-              {reels.length > 0 ? (
-                <View style={styles.reelsSection}>
-                  <View style={styles.reelsHeader}>
+              {loops.length > 0 ? (
+                <View style={styles.loopsSection}>
+                  <View style={styles.loopsHeader}>
                     <Ionicons name="film-outline" size={16} color={mutedColor} />
-                    <ThemedText type="defaultSemiBold">Reels</ThemedText>
+                    <ThemedText type="defaultSemiBold">Loops</ThemedText>
                   </View>
-                  <View style={styles.reelsGrid}>
-                    {reels.map((reel) => (
+                  <View style={styles.loopsGrid}>
+                    {loops.map((loop) => (
                       <Pressable
-                        key={reel.id}
-                        style={[styles.reelCell, { backgroundColor: borderColor }]}
-                        onPress={() => router.push(`/reel/${reel.id}`)}
+                        key={loop.id}
+                        style={[styles.loopCell, { backgroundColor: borderColor }]}
+                        onPress={() => router.push(`/loop/${loop.id}`)}
                         accessibilityRole="link"
-                        accessibilityLabel={reel.caption ? `Reel: ${reel.caption}` : "Reel"}
+                        accessibilityLabel={loop.caption ? `Loop: ${loop.caption}` : "Loop"}
                       >
-                        {reel.thumbnailUrl ? (
-                          <Image source={{ uri: reel.thumbnailUrl }} style={styles.reelThumbnail} />
+                        {loop.thumbnailUrl ? (
+                          <Image source={{ uri: loop.thumbnailUrl }} style={styles.loopThumbnail} />
                         ) : (
                           <Ionicons name="film-outline" size={22} color={mutedColor} />
                         )}
@@ -241,12 +241,12 @@ export default function ProfileScreen() {
             </View>
           }
           ListEmptyComponent={
-            postsLoaded ? (
+            commitsLoaded ? (
               <ThemedText type="muted" style={styles.empty}>
-                No published posts yet.
+                No published commits yet.
               </ThemedText>
             ) : (
-              <PostListSkeleton count={2} />
+              <CommitListSkeleton count={2} />
             )
           }
         />
@@ -330,20 +330,20 @@ const styles = StyleSheet.create({
   portfolioCreateButton: {
     borderWidth: 0,
   },
-  reelsSection: {
+  loopsSection: {
     gap: 10,
   },
-  reelsHeader: {
+  loopsHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
-  reelsGrid: {
+  loopsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 2,
   },
-  reelCell: {
+  loopCell: {
     // Three per row with 2px gaps: (100% - 2*gap) / 3.
     width: "32.5%",
     aspectRatio: 9 / 16,
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  reelThumbnail: {
+  loopThumbnail: {
     width: "100%",
     height: "100%",
   },

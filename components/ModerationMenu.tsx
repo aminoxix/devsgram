@@ -164,7 +164,7 @@ export function ModerationSheet({ target, onClose, onBlocked }: SheetProps) {
             <>
               <SheetHeading
                 title={`Block ${handle}?`}
-                body="You won't see each other's profiles, posts, reels or stories, and they won't be able to message you. They won't be told. You can unblock them anytime in Settings."
+                body="You won't see each other's profiles, commits, loops or stories, and they won't be able to message you. They won't be told. You can unblock them anytime in Settings."
               />
               <View style={styles.actions}>
                 <Button label="Block" variant="danger" loading={busy} onPress={confirmBlock} />

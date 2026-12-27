@@ -1,27 +1,36 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
-import { useEvent } from "expo";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { VideoView } from "expo-video";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import VideoTrimmer from "@/components/VideoTrimmer";
+import { Limits } from "@/constants/limits";
+import { useClipPlayer } from "@/hooks/useClipPlayer";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useGoBack } from "@/hooks/useGoBack";
-import { apiFetch, getErrorMessage, uploadAsset } from "@/lib/api";
-import { extensionForMimeType as extensionFor, VIDEO_EXPORT_PRESET } from "@/lib/media";
+import { apiFetch, getErrorMessage } from "@/lib/api";
+import { startUpload, startVideoUpload, type EarlyUpload } from "@/lib/earlyUpload";
+import { extensionForMimeType as extensionFor, VIDEO_PICKER_OPTIONS, videoLengthCheck } from "@/lib/media";
 import type { StoryMediaType } from "@/types/story";
 
 type PickedMedia = {
   uri: string;
   mimeType: string;
   mediaType: StoryMediaType;
+  /** Where the posted part of a video starts, in seconds. */
+  startS: number;
 };
+
+type LongVideo = { uri: string; mimeType: string; durationS: number };
 
 const NewStory = () => {
   const goBack = useGoBack();
   const [media, setMedia] = useState<PickedMedia | null>(null);
+  const [tooLong, setTooLong] = useState<LongVideo | null>(null);
+  const upload = useRef<EarlyUpload | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,31 +40,34 @@ const NewStory = () => {
   const onAccentColor = useThemeColor({}, "onAccent");
   const dangerColor = useThemeColor({}, "danger");
 
-  const previewPlayer = useVideoPlayer(
-    media?.mediaType === "VIDEO" ? media.uri : null,
-    (p) => {
-      p.loop = true;
-      p.muted = true;
-    },
-  );
-  const { status: previewStatus } = useEvent(previewPlayer, "statusChange", {
-    status: previewPlayer.status,
-  });
-  // Swapping the player's source after creation goes through expo-video's
-  // async replaceAsync(), so play() has to wait until the new source is
-  // actually ready -- calling it in the same tick as the swap (e.g. from the
-  // `setup` callback above, which only runs once at creation) races the swap
-  // and gets silently dropped.
-  useEffect(() => {
-    if (media?.mediaType === "VIDEO" && previewStatus === "readyToPlay") previewPlayer.play();
-  }, [media?.uri, previewStatus, previewPlayer]);
+  const previewPlayer = useClipPlayer(media?.mediaType === "VIDEO" ? media.uri : null, media?.startS);
+
+  const chooseVideo = (uri: string, mimeType: string, startS: number) => {
+    setTooLong(null);
+    setMedia({ uri, mimeType, mediaType: "VIDEO", startS });
+    upload.current = startVideoUpload(uri, "story", mimeType, startS);
+  };
 
   const handlePicked = (result: ImagePicker.ImagePickerResult) => {
     if (result.canceled || result.assets.length === 0) return;
-    const asset = result.assets[0];
-    const mimeType = asset.mimeType ?? (asset.type === "video" ? "video/mp4" : "image/jpeg");
-    setMedia({ uri: asset.uri, mimeType, mediaType: asset.type === "video" ? "VIDEO" : "IMAGE" });
+    const { uri, type, duration, mimeType: pickedType } = result.assets[0];
     setError(null);
+    if (type !== "video") {
+      const mimeType = pickedType ?? "image/jpeg";
+      setMedia({ uri, mimeType, mediaType: "IMAGE", startS: 0 });
+      upload.current = startUpload(uri, `story.${extensionFor(mimeType)}`, mimeType);
+      return;
+    }
+    const mimeType = pickedType ?? "video/mp4";
+    const durationS = duration ? duration / 1000 : null;
+    const check = videoLengthCheck(durationS);
+    if (check === "too-long") {
+      setError(`Story videos can be up to ${Limits.videoSeconds} seconds. Choose a shorter one.`);
+    } else if (check === "trim" && durationS) {
+      setTooLong({ uri, mimeType, durationS });
+    } else {
+      chooseVideo(uri, mimeType, 0);
+    }
   };
 
   const recordMedia = async () => {
@@ -66,8 +78,7 @@ const NewStory = () => {
     }
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ["images", "videos"],
-      videoMaxDuration: 15,
-      videoExportPreset: VIDEO_EXPORT_PRESET,
+      ...VIDEO_PICKER_OPTIONS,
     });
     handlePicked(result);
   };
@@ -80,21 +91,17 @@ const NewStory = () => {
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images", "videos"],
-      videoExportPreset: VIDEO_EXPORT_PRESET,
+      ...VIDEO_PICKER_OPTIONS,
     });
     handlePicked(result);
   };
 
   const submit = async () => {
-    if (!media || submitting) return;
+    if (!media || !upload.current || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
-      const mediaUrl = await uploadAsset(
-        media.uri,
-        `story-${Date.now()}.${extensionFor(media.mimeType)}`,
-        media.mimeType,
-      );
+      const mediaUrl = await upload.current.finish();
       await apiFetch("/story/create", {
         method: "POST",
         body: { mediaUrl, mediaType: media.mediaType },
@@ -117,7 +124,15 @@ const NewStory = () => {
           <View style={styles.headerSpacer} />
         </View>
 
-        {!media ? (
+        {tooLong ? (
+          <VideoTrimmer
+            uri={tooLong.uri}
+            durationS={tooLong.durationS}
+            what="Story videos"
+            onDone={(startS) => chooseVideo(tooLong.uri, tooLong.mimeType, startS)}
+            onCancel={() => setTooLong(null)}
+          />
+        ) : !media ? (
           <View style={styles.pickBody}>
             {Platform.OS !== "web" ? (
               <Pressable onPress={recordMedia} style={[styles.pickButton, { borderColor }]}>
@@ -127,6 +142,9 @@ const NewStory = () => {
             <Pressable onPress={pickFromLibrary} style={[styles.pickButton, { borderColor }]}>
               <ThemedText>Choose from library</ThemedText>
             </Pressable>
+            <ThemedText type="muted">
+              Videos up to {Limits.videoSeconds} seconds. You can trim a longer one.
+            </ThemedText>
             {error ? (
               <ThemedText type="muted" style={{ color: dangerColor }}>
                 {error}

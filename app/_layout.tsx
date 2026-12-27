@@ -42,7 +42,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   // Legal pages have to be readable before signing up, not just after.
   const isPublic = segments[0] === "legal";
   // Don't mount a screen that doesn't match the auth state: it would fire
-  // its own data fetches (e.g. an authed /post/all call) before the redirect
+  // its own data fetches (e.g. an authed /commit/all call) before the redirect
   // below has a chance to run.
   const settled = !isLoading && (isPublic || !!user !== inAuthGroup);
   // The loader is for opening the app only, not for later sign-ins and -outs.
@@ -102,17 +102,17 @@ function RootLayout() {
                 <Stack.Screen name="communities/[communityId]/index" options={{ headerShown: false }} />
                 <Stack.Screen name="communities/[communityId]/[channelId]" options={{ headerShown: false }} />
                 <Stack.Screen
-                  name="communities/[communityId]/post"
+                  name="communities/[communityId]/commit"
                   options={{ headerShown: false, presentation: "modal" }}
                 />
-                <Stack.Screen name="reels/new" options={{ headerShown: false, presentation: "modal" }} />
+                <Stack.Screen name="loops/new" options={{ headerShown: false, presentation: "modal" }} />
                 <Stack.Screen name="stories/new" options={{ headerShown: false, presentation: "modal" }} />
                 <Stack.Screen name="stories/[authorId]" options={{ headerShown: false, presentation: "modal" }} />
                 <Stack.Screen name="portfolio/edit" options={{ headerShown: false, presentation: "modal" }} />
                 <Stack.Screen name="portfolio/upgrade" options={{ headerShown: false, presentation: "modal" }} />
                 <Stack.Screen name="portfolio/[username]" options={{ headerShown: false }} />
-                <Stack.Screen name="post/[id]" options={{ headerShown: false }} />
-                <Stack.Screen name="reel/[id]" options={{ headerShown: false }} />
+                <Stack.Screen name="commit/[id]" options={{ headerShown: false }} />
+                <Stack.Screen name="loop/[id]" options={{ headerShown: false }} />
                 <Stack.Screen name="profile/[username]" options={{ headerShown: false }} />
                 <Stack.Screen name="profile/[username]/followers" options={{ headerShown: false }} />
                 <Stack.Screen name="profile/[username]/following" options={{ headerShown: false }} />
