@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -19,6 +19,7 @@ import { Limits } from "@/constants/limits";
 type Attachment = { url: string; name: string };
 
 export default function NewPostScreen() {
+  const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -92,7 +93,11 @@ export default function NewPostScreen() {
     <SafeAreaView style={styles.flex} edges={["top"]}>
       <ThemedView style={styles.flex}>
         <ScreenHeader title="New post" subtitle="Share a snippet, a TIL, a bug you fixed" />
-        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          keyboardVerticalOffset={insets.top}
+        >
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.column}>
               <ThemedText type="muted">Title</ThemedText>
