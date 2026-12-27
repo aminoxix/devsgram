@@ -21,15 +21,16 @@ import {
   useSegments,
 } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
+import { LaunchLoader } from "@/components/LaunchLoader";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { AdsProvider } from "@/lib/ads";
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
+// Kept up until LaunchLoader has drawn the same logo in its place.
 SplashScreen.preventAutoHideAsync();
 
 function AuthGate({ children }: { children: React.ReactNode }) {
@@ -39,6 +40,15 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const inAuthGroup = segments[0] === "(auth)";
   // Legal pages have to be readable before signing up, not just after.
   const isPublic = segments[0] === "legal";
+  // Don't mount a screen that doesn't match the auth state: it would fire
+  // its own data fetches (e.g. an authed /post/all call) before the redirect
+  // below has a chance to run.
+  const settled = !isLoading && (isPublic || !!user !== inAuthGroup);
+  // The loader is for opening the app only, not for later sign-ins and -outs.
+  const [launched, setLaunched] = useState(false);
+  if (settled && !launched) setLaunched(true);
+  const [covered, setCovered] = useState(true);
+  const uncover = useCallback(() => setCovered(false), []);
 
   useEffect(() => {
     if (isLoading || isPublic) return;
@@ -49,15 +59,12 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     }
   }, [user, isLoading, inAuthGroup, isPublic, router]);
 
-  // Don't mount a screen that doesn't match the auth state: it would fire
-  // its own data fetches (e.g. an authed /post/all call) before the redirect
-  // above has a chance to run.
-  if (isLoading) return null;
-  if (isPublic) return <>{children}</>;
-  if (!user && !inAuthGroup) return null;
-  if (user && inAuthGroup) return null;
-
-  return <>{children}</>;
+  return (
+    <>
+      {settled ? children : null}
+      {covered ? <LaunchLoader ready={launched} onFinished={uncover} /> : null}
+    </>
+  );
 }
 
 function RootLayout() {
@@ -71,12 +78,6 @@ function RootLayout() {
     JetBrainsMono_500Medium,
     JetBrainsMono_700Bold,
   });
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
 
   if (!loaded) {
     return null;

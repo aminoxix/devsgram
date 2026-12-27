@@ -9,6 +9,8 @@ import type { ExploreItem } from "@/types/explore";
 export function useExplore() {
   const [items, setItems] = useState<ExploreItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // False until the first load settles, so "nothing here" isn't shown early.
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -17,6 +19,8 @@ export function useExplore() {
       setError(null);
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't load the explore grid."));
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -26,5 +30,5 @@ export function useExplore() {
     }, [load]),
   );
 
-  return { items, error, reload: load };
+  return { items, error, loaded, reload: load };
 }

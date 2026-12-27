@@ -6,6 +6,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Avatar } from "@/components/Avatar";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { RowListSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -21,6 +22,7 @@ const Chat = () => {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const mutedColor = useThemeColor({}, "textMuted");
   const borderColor = useThemeColor({}, "border");
   const tintColor = useThemeColor({}, "tint");
@@ -38,9 +40,11 @@ const Chat = () => {
       if (requestIdRef.current !== requestId) return;
       setConversations(Array.isArray(data) ? data : []);
       setError(null);
+      setLoaded(true);
     } catch (e) {
       if (requestIdRef.current !== requestId) return;
       setError(getErrorMessage(e, "Couldn't load your conversations."));
+      setLoaded(true);
     }
   }, []);
 
@@ -132,12 +136,16 @@ const Chat = () => {
             );
           }}
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Ionicons name="chatbubbles-outline" size={32} color={mutedColor} />
-              <ThemedText type="muted" style={styles.emptyText}>
-                No conversations yet.
-              </ThemedText>
-            </View>
+            loaded ? (
+              <View style={styles.empty}>
+                <Ionicons name="chatbubbles-outline" size={32} color={mutedColor} />
+                <ThemedText type="muted" style={styles.emptyText}>
+                  No conversations yet.
+                </ThemedText>
+              </View>
+            ) : (
+              <RowListSkeleton />
+            )
           }
         />
       </ThemedView>

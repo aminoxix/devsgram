@@ -7,6 +7,8 @@ import type { Reel } from "@/types/reel";
 export function useReelsFeed() {
   const [reels, setReels] = useState<Reel[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // False until the first load settles, so "nothing here" isn't shown early.
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -15,6 +17,8 @@ export function useReelsFeed() {
       setError(null);
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't load reels."));
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -24,5 +28,5 @@ export function useReelsFeed() {
     }, [load]),
   );
 
-  return { reels, error, reload: load };
+  return { reels, error, loaded, reload: load };
 }

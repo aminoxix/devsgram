@@ -8,6 +8,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { FeedAdCard } from "@/components/ads/AdViews";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { PostListSkeleton } from "@/components/Skeleton";
 import { StoriesTray } from "@/components/StoriesTray";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -17,7 +18,7 @@ import { Layout } from "@/constants/Layout";
 import { adRowKey, useInterleavedAds } from "@/lib/ads";
 
 export default function HomeScreen() {
-  const { posts: publishedPosts, error, reload } = usePublishedPosts();
+  const { posts: publishedPosts, error, loaded, reload } = usePublishedPosts();
   const feedRows = useInterleavedAds("feed", publishedPosts);
   const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
@@ -76,12 +77,16 @@ export default function HomeScreen() {
             onRefresh={onRefresh}
             ListHeaderComponent={<StoriesTray />}
             ListEmptyComponent={
-              <ThemedText
-                type="muted"
-                style={[styles.empty, error ? { color: dangerColor } : undefined]}
-              >
-                {error ?? "No posts yet. Be the first to share something."}
-              </ThemedText>
+              loaded ? (
+                <ThemedText
+                  type="muted"
+                  style={[styles.empty, error ? { color: dangerColor } : undefined]}
+                >
+                  {error ?? "No posts yet. Be the first to share something."}
+                </ThemedText>
+              ) : (
+                <PostListSkeleton />
+              )
             }
           />
         </ThemedView>

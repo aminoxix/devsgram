@@ -7,12 +7,11 @@
     "icon": "./assets/images/icon.png",
     "scheme": "devsgram",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0a0a0a"
-    },
     "ios": {
+      "icon": {
+        "light": "./assets/images/icon-light.png",
+        "dark": "./assets/images/icon.png"
+      },
       "supportsTablet": true,
       "bitcode": false,
       "bundleIdentifier": "com.aminoxix.devsgram"
@@ -44,6 +43,14 @@
       "expo-document-picker",
       "expo-font",
       "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/adaptive-icon.png",
+          "imageWidth": 240,
+          "backgroundColor": "#0A0A0A"
+        }
+      ],
       "expo-video",
       [
         "expo-image-picker",
