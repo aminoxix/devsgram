@@ -59,5 +59,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     "@react-native-google-mobile-ads/facebook",
     ["expo-tracking-transparency", { userTrackingPermission: TRACKING_PERMISSION }],
+    "./plugins/with-legacy-keep-rules",
   ],
 });
