@@ -8,8 +8,9 @@ import {
   type PropsWithChildren,
 } from "react";
 
-import { apiFetch, clearToken, getToken, setToken } from "@/lib/api";
+import { apiFetch, clearToken, setToken } from "@/lib/api";
 import { clearSessionBlocks } from "@/lib/moderation";
+import { loadSession } from "@/lib/session";
 import type { AuthUser } from "@/types/user";
 
 type AuthResponse = {
@@ -27,30 +28,30 @@ type AuthContextValue = {
   refreshUser: () => Promise<void>;
 };
 
+const SIGN_IN_ATTEMPTS = 3;
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // For screens that changed something about the user. If it fails, what is
+  // already on screen stays.
   const refreshUser = useCallback(async () => {
-    const token = await getToken();
-    if (!token) {
-      setUser(null);
-      return;
-    }
     try {
-      const me = await apiFetch<AuthUser>("/auth/me");
-      setUser(me);
-    } catch {
-      await clearToken();
-      setUser(null);
-    }
+      setUser(await loadSession(1));
+    } catch {}
   }, []);
 
+  // The launch loader covers the app until this settles, so it keeps trying
+  // for as long as the server can't be reached.
   useEffect(() => {
-    refreshUser().finally(() => setIsLoading(false));
-  }, [refreshUser]);
+    loadSession(Infinity)
+      .then(setUser)
+      .catch(() => {})
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const login = useCallback(
     async (identifier: string, password: string) => {
@@ -60,9 +61,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
         auth: false,
       });
       await setToken(res.accessToken);
-      await refreshUser();
+      setUser(await loadSession(SIGN_IN_ATTEMPTS));
     },
-    [refreshUser],
+    [],
   );
 
   const register = useCallback(
@@ -73,9 +74,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
         auth: false,
       });
       await setToken(res.accessToken);
-      await refreshUser();
+      setUser(await loadSession(SIGN_IN_ATTEMPTS));
     },
-    [refreshUser],
+    [],
   );
 
   const logout = useCallback(async () => {

@@ -30,6 +30,8 @@ const STEPS = [
   { afterMs: 0, text: "devsgram start" },
   { afterMs: 4000, text: "connecting to the server" },
   { afterMs: 15000, text: "still connecting, hang tight" },
+  // Longer than a sleeping server takes to start.
+  { afterMs: 75000, text: "no answer yet, check your internet" },
 ];
 const TYPE_MS = 35;
 
