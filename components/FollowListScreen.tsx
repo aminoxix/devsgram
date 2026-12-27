@@ -37,11 +37,8 @@ export function FollowListScreen({ username, kind, userId }: Props) {
 
   const load = useCallback(async () => {
     try {
-      // The backend route is user/:userId/{followers,following}, but a
-      // username resolves the same way GET /user/:username does -- Prisma's
-      // own findMany(where: { followingId: userId }) has no username
-      // variant, so without a passed-in id this screen looks it up via the
-      // public profile fetch first.
+      // user/:userId/{followers,following} only takes an id, so without a
+      // passed-in one this screen looks it up via the public profile first.
       const id = userId ?? (await apiFetch<{ id: string }>(`/user/${username}`)).id;
       const data = await apiFetch<PublicUser[]>(`/user/${id}/${kind}`);
       setUsers(data);

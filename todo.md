@@ -3,7 +3,8 @@
 "Instagram for developers": simple, sober, minimal UI with strong interaction
 polish, code-first posts, a daily coding-streak game, and AI post intelligence
 baked in. Two repos: `devsgram` (Expo/React Native frontend, this repo) and
-`devsgram-backend` (NestJS + Prisma + Postgres, sibling directory).
+`devsgram-backend` (Go + Postgres, sibling directory; NestJS + Prisma until
+December 2026, so older entries below mention those).
 
 The product surface grows well past the initial feed/profile/streak MVP —
 communities, live audio rooms, reels, stories, and a creator verification +
