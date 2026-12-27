@@ -8,7 +8,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import type { LoadedAd } from "@/lib/ads/types";
 
 // The three ad layouts, each built to sit among the content it's mixed into:
-// a feed ad looks like a post card, a Discover ad like a grid tile, a story
+// a feed ad looks like a commit card, a Discover ad like a grid tile, a story
 // ad like a story. Each is clearly labelled "Sponsored", and the network's
 // own "AdChoices" icon is drawn by NativeAdView itself.
 //
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
-  // Feed: mirrors PostCard's card.
+  // Feed: mirrors CommitCard's card.
   card: {
     marginHorizontal: 20,
     marginBottom: 16,

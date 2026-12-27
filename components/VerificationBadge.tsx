@@ -11,7 +11,7 @@ const ICON_BY_TIER: Partial<Record<VerificationTier, keyof typeof Ionicons.glyph
   VERIFIED: "checkmark-circle",
   PORTFOLIO: "briefcase",
   // Only used when `allowUpgrade` is set -- elsewhere NONE renders nothing,
-  // same as before, so other users' posts/profiles stay uncluttered.
+  // same as before, so other users' commits/profiles stay uncluttered.
   NONE: "add-circle-outline",
 };
 
@@ -29,7 +29,7 @@ type Props = {
   tier: VerificationTier;
   size?: number;
   // Only the viewer's own badge should offer this -- showing a "build a
-  // portfolio" CTA on every other NONE-tier user's post/profile would be
+  // portfolio" CTA on every other NONE-tier user's commit/profile would be
   // noise, not a useful upsell.
   allowUpgrade?: boolean;
 };

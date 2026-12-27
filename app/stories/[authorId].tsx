@@ -76,15 +76,23 @@ const StoryViewer = () => {
     if (position !== null && entryIndex < 0) goBack();
   }, [position, entryIndex, goBack]);
 
-  const player = useVideoPlayer(story?.mediaType === "VIDEO" ? story.mediaUrl : null, (p) => {
-    p.loop = false;
-  });
+  const player = useVideoPlayer(
+    story?.mediaType === "VIDEO" ? { uri: story.mediaUrl, useCaching: true } : null,
+    (p) => {
+      p.loop = false;
+    },
+  );
+  // Fetch this person's next photo while the current story is up.
+  const nextStory = group?.stories[storyIndex + 1];
+  useEffect(() => {
+    if (nextStory?.mediaType === "IMAGE") Image.prefetch(nextStory.mediaUrl).catch(() => {});
+  }, [nextStory?.mediaType, nextStory?.mediaUrl]);
   const { status } = useEvent(player, "statusChange", { status: player.status });
   // Swapping the player's source (e.g. advancing to a different video story)
   // goes through expo-video's async replaceAsync(), so play() has to wait
   // until the new source is actually ready -- calling it in the same tick as
   // the swap races it and the play() call gets silently dropped (see
-  // ReelCard.tsx's comment on the same race).
+  // LoopCard.tsx's comment on the same race).
   useEffect(() => {
     if (story?.mediaType !== "VIDEO" || status !== "readyToPlay") return;
     if (paused) player.pause();

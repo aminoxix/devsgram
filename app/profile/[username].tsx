@@ -8,7 +8,7 @@ import { BackHeader } from "@/components/BackHeader";
 import { Button } from "@/components/Button";
 import { ModerationMenuButton } from "@/components/ModerationMenu";
 import { Avatar } from "@/components/Avatar";
-import PostCard from "@/components/PostCard";
+import CommitCard from "@/components/CommitCard";
 import { ProfileSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -18,7 +18,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
 import { FEATURES } from "@/lib/features";
 import { unblockUser, useIsBlocked } from "@/lib/moderation";
-import type { Post } from "@/types/post";
+import type { Commit } from "@/types/commit";
 import type { PublicProfile } from "@/types/user";
 import { Layout } from "@/constants/Layout";
 
@@ -37,7 +37,7 @@ export default function PublicProfileScreen() {
   const onAccentColor = useThemeColor({}, "onAccent");
 
   const [profile, setProfile] = useState<PublicProfile | null>(null);
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [commits, setCommits] = useState<Commit[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
   const [blockedByMe, setBlockedByMe] = useState(false);
   const [unblocking, setUnblocking] = useState(false);
@@ -56,12 +56,12 @@ export default function PublicProfileScreen() {
   const load = useCallback(async () => {
     if (!username || isOwnProfile) return;
     try {
-      const [profileData, postsData] = await Promise.all([
+      const [profileData, commitsData] = await Promise.all([
         apiFetch<PublicProfile>(`/user/${username}`),
-        apiFetch<Post[]>(`/post/published/${username}`),
+        apiFetch<Commit[]>(`/commit/published/${username}`),
       ]);
       setProfile(profileData);
-      setPosts(postsData);
+      setCommits(commitsData);
       setError(null);
       if (me) {
         apiFetch<{ isFollowing: boolean; blockedByMe: boolean }>(`/user/${username}/me-relationship`)
@@ -92,7 +92,7 @@ export default function PublicProfileScreen() {
   const toggleFollow = async () => {
     if (!profile || followBusy) return;
     const next = !isFollowing;
-    // Optimistic -- rolled back on failure, same pattern PostCard's like
+    // Optimistic -- rolled back on failure, same pattern CommitCard's like
     // toggle uses.
     setIsFollowing(next);
     setProfile((p) =>
@@ -112,7 +112,7 @@ export default function PublicProfileScreen() {
   };
 
   // Also true the moment a block lands from this screen's own menu (or a
-  // post card on it), before the relationship refetch comes back.
+  // commit card on it), before the relationship refetch comes back.
   const blockedThisSession = useIsBlocked(profile?.id);
   const isBlocked = blockedByMe || blockedThisSession;
 
@@ -160,9 +160,9 @@ export default function PublicProfileScreen() {
           </ThemedText>
         ) : !profile ? null : (
           <FlatList
-            data={isBlocked ? [] : posts}
-            keyExtractor={(post) => post.id}
-            renderItem={({ item }) => <PostCard data={item} />}
+            data={isBlocked ? [] : commits}
+            keyExtractor={(commit) => commit.id}
+            renderItem={({ item }) => <CommitCard data={item} />}
             contentContainerStyle={[styles.listContent, Layout.readableColumn]}
             ListHeaderComponent={
               <View style={styles.body}>
@@ -182,7 +182,7 @@ export default function PublicProfileScreen() {
                 {me && isBlocked ? (
                   <View style={styles.blockedNotice}>
                     <ThemedText type="muted">
-                      You blocked @{profile.username}. You won&apos;t see each other&apos;s posts, and they
+                      You blocked @{profile.username}. You won&apos;t see each other&apos;s commits, and they
                       can&apos;t message you.
                     </ThemedText>
                     <Button label="Unblock" variant="outline" loading={unblocking} onPress={unblock} />
@@ -210,9 +210,9 @@ export default function PublicProfileScreen() {
                 <View style={[styles.statsRow, { borderColor }]}>
                   <View style={styles.statItem}>
                     <ThemedText type="mono" style={styles.statValue}>
-                      {profile._count.posts}
+                      {profile._count.commits}
                     </ThemedText>
-                    <ThemedText type="muted">Posts</ThemedText>
+                    <ThemedText type="muted">Commits</ThemedText>
                   </View>
                   <Pressable
                     style={styles.statItem}
@@ -258,7 +258,7 @@ export default function PublicProfileScreen() {
             ListEmptyComponent={
               isBlocked ? undefined : (
                 <ThemedText type="muted" style={styles.empty}>
-                  No published posts yet.
+                  No published commits yet.
                 </ThemedText>
               )
             }

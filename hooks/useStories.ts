@@ -5,7 +5,7 @@ import { apiFetch, getErrorMessage } from "@/lib/api";
 import type { StoryGroup } from "@/types/story";
 
 // Shared by the Home tray and the full-screen viewer -- same fetch shape as
-// usePublishedPosts, see that hook for why this is factored out rather than
+// usePublishedCommits, see that hook for why this is factored out rather than
 // hand-rolled per screen. The viewer re-fetches rather than receiving the
 // tray's list via navigation params, matching how CommunityScreen re-fetches
 // by id instead of being passed its parent's already-loaded data.

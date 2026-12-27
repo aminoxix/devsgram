@@ -16,7 +16,7 @@ import { confirmAsync } from "@/lib/dialogs";
 
 const DELETED_ITEMS = [
   "Your profile, photo, bio and portfolio",
-  "Every post, reel, story and comment you've made",
+  "Every commit, loop, story and comment you've made",
   "Your likes, follows, streak, XP and challenge history",
   "Your messages, and one-to-one conversations you're in",
   "Photos, videos and files you've uploaded",

@@ -3,11 +3,13 @@
 export const Limits = {
   passwordMin: 8,
   passwordMax: 128,
-  postTitle: 140,
-  postContent: 20_000,
-  postAttachments: 10,
+  commitTitle: 140,
+  commitContent: 20_000,
+  commitAttachments: 10,
   message: 2000,
-  reelCaption: 500,
+  loopCaption: 500,
+  /** Loops and stories. Kept by the app: the server never opens a video. */
+  videoSeconds: 30,
   communityName: 60,
   communityDescription: 280,
   challengeCode: 20_000,

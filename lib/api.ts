@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 import * as secureStorage from "./secureStorage";
 
 const TOKEN_KEY = "devsgram_token";
@@ -54,7 +56,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  // Some endpoints (e.g. post create/update/delete, asset upload) return a
+  // Some endpoints (e.g. commit create/update/delete, asset upload) return a
   // bare string instead of JSON -- Nest sends those as plain text, so they
   // don't parse as JSON. Fall back to the raw text rather than throwing.
   const text = await response.text();
@@ -82,36 +84,67 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   return data as T;
 }
 
-// Uploads a locally-picked file (image/video/pdf/audio) to the write-SAS URL
-// `/asset/upload` hands back, then returns its permanent, token-stripped
-// address. `fetch(uri).then(r => r.blob())` reads a local file://, content://,
-// or ph:// URI into a real Blob on native exactly the way it does for a
-// remote URL on web (RN's XHR sets responseType: 'blob' either way) -- so one
-// code path covers both platforms. Wrapping the file in FormData instead
-// (RN's own native module encodes that as genuine multipart/form-data, with
-// boundaries, around the file bytes) would corrupt the upload here: Azure's
-// raw blob PUT has no multipart parser, and the FormData encoding is sent
-// under the `Content-Type` header this still sets to the file's own mime
-// type, not `multipart/form-data`, so Azure would store the boundary-wrapped
-// bytes verbatim as the blob's content.
-export async function uploadAsset(uri: string, fileName: string, mimeType: string): Promise<string> {
-  const blob = await fetch(uri).then((r) => r.blob());
+type UploadOptions = {
+  /** Gets the part sent so far, from 0 to 1. */
+  onProgress?: (sent: number) => void;
+  /** Stops the upload. */
+  signal?: AbortSignal;
+};
+
+// fetch can't report progress, so files go out with XMLHttpRequest. On a phone
+// it reads the file itself from { uri }. Not FormData: storage keeps the bytes
+// it's sent, so a multipart body would end up inside the file.
+async function putFile(
+  url: string,
+  uri: string,
+  mimeType: string,
+  { onProgress, signal }: UploadOptions,
+): Promise<void> {
+  const file = Platform.OS === "web" ? await fetch(uri).then((r) => r.blob()) : ({ uri } as unknown as Blob);
+  const failed = (status: number) => new ApiError(status, "Upload failed. Check your connection and try again.");
+  await new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(failed(0));
+      return;
+    }
+    const request = new XMLHttpRequest();
+    signal?.addEventListener("abort", () => {
+      request.abort();
+      reject(failed(0));
+    });
+    request.open("PUT", url);
+    request.setRequestHeader("Content-Type", mimeType);
+    request.setRequestHeader("x-ms-blob-type", "BlockBlob");
+    // Every upload gets its own name and is never changed, so phones can
+    // keep it for good instead of asking for it again.
+    request.setRequestHeader("x-ms-blob-cache-control", "public, max-age=31536000, immutable");
+    if (onProgress) {
+      request.upload.onprogress = ({ loaded, total }) => {
+        if (total > 0) onProgress(Math.min(1, loaded / total));
+      };
+    }
+    // A refused upload must not pass for a saved one: the commit or avatar
+    // would point at a file that was never written.
+    request.onload = () => (request.status >= 200 && request.status < 300 ? resolve() : reject(failed(request.status)));
+    request.onerror = () => reject(failed(0));
+    request.send(file);
+  });
+}
+
+/** Sends a picked file to storage and returns its permanent address. */
+export async function uploadAsset(
+  uri: string,
+  fileName: string,
+  mimeType: string,
+  options: UploadOptions = {},
+): Promise<string> {
   const uploadUrl = await apiFetch<string>("/asset/upload", {
     method: "POST",
     body: { fileName },
+    signal: options.signal,
   });
-  const upload = await fetch(uploadUrl, {
-    method: "PUT",
-    body: blob,
-    headers: { "Content-Type": mimeType, "x-ms-blob-type": "BlockBlob" },
-  });
-  // Without this, a rejected PUT (expired token, storage outage) still hands
-  // back a URL, and the post/avatar ends up pointing at a blob that was
-  // never written.
-  if (!upload.ok) {
-    throw new ApiError(upload.status, "Upload failed. Check your connection and try again.");
-  }
-  // uploadUrl carries a short-lived write SAS token in its query string; the
-  // blob's permanent, publicly-readable address is the URL without it.
+  await putFile(uploadUrl, uri, mimeType, options);
+  // The query string is a short-lived permission to write; the file's public
+  // address is the part before it.
   return uploadUrl.split("?")[0];
 }

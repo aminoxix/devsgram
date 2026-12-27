@@ -23,7 +23,7 @@ import { confirmAsync, showAlert } from "@/lib/dialogs";
 import { fileLabelForUrl, isImageUrl } from "@/lib/media";
 import { useIsBlocked } from "@/lib/moderation";
 import { ModerationMenuButton } from "./ModerationMenu";
-import type { Post } from "@/types/post";
+import type { Commit } from "@/types/commit";
 
 type ExplainResult =
   | { status: "idle" }
@@ -32,12 +32,12 @@ type ExplainResult =
   | { status: "error"; message: string };
 
 type Props = {
-  data: Post;
-  /** Lets the parent list drop the post; without it the card just hides itself. */
-  onDeleted?: (postId: string) => void;
+  data: Commit;
+  /** Lets the parent list drop the commit; without it the card just hides itself. */
+  onDeleted?: (commitId: string) => void;
 };
 
-const PostCard = ({ data, onDeleted }: Props) => {
+const CommitCard = ({ data, onDeleted }: Props) => {
   const router = useRouter();
   const { user } = useAuth();
   const authorId = data.Author?.id ?? data.authorId;
@@ -75,7 +75,7 @@ const PostCard = ({ data, onDeleted }: Props) => {
   // call's setState has a chance to land.
   const explainRequestedRef = useRef(false);
 
-  // Same FlatList-reuse concern as the like state above: a different post
+  // Same FlatList-reuse concern as the like state above: a different commit
   // can land in this instance, so a stale explanation must not carry over.
   useEffect(() => {
     setDeleted(false);
@@ -97,7 +97,7 @@ const PostCard = ({ data, onDeleted }: Props) => {
     explainRequestedRef.current = true;
     setExplainResult({ status: "loading" });
     try {
-      const result = await apiFetch<{ explanation: string }>(`/post/${data.id}/explain`, {
+      const result = await apiFetch<{ explanation: string }>(`/commit/${data.id}/explain`, {
         method: "POST",
       });
       setExplainResult({ status: "loaded", text: result.explanation });
@@ -106,20 +106,20 @@ const PostCard = ({ data, onDeleted }: Props) => {
     }
   };
 
-  const deletePost = async () => {
+  const deleteCommit = async () => {
     const ok = await confirmAsync({
-      title: "Delete this post?",
+      title: "Delete this commit?",
       message: "It will be removed for everyone. This can't be undone.",
       confirmText: "Delete",
       destructive: true,
     });
     if (!ok) return;
     try {
-      await apiFetch("/post/delete", { method: "DELETE", body: { id: data.id } });
+      await apiFetch("/commit/delete", { method: "DELETE", body: { id: data.id } });
       setDeleted(true);
       onDeleted?.(data.id);
     } catch (e) {
-      showAlert("Couldn't delete post", getErrorMessage(e, "Try again in a moment."));
+      showAlert("Couldn't delete commit", getErrorMessage(e, "Try again in a moment."));
     }
   };
 
@@ -129,7 +129,7 @@ const PostCard = ({ data, onDeleted }: Props) => {
     setLikeCount((c) => c + (nextLiked ? 1 : -1));
     heartScale.value = withSequence(withSpring(1.3, { damping: 8 }), withSpring(1));
     try {
-      await apiFetch(`/post/${data.id}/like`, { method: nextLiked ? "POST" : "DELETE" });
+      await apiFetch(`/commit/${data.id}/like`, { method: nextLiked ? "POST" : "DELETE" });
     } catch {
       // revert the optimistic update on failure
       setLiked(!nextLiked);
@@ -175,7 +175,7 @@ const PostCard = ({ data, onDeleted }: Props) => {
           {user && !isOwn && authorId ? (
             <ModerationMenuButton
               target={{
-                type: "POST",
+                type: "COMMIT",
                 id: data.id,
                 owner: { id: authorId, username: data.Author?.username ?? null },
               }}
@@ -291,11 +291,11 @@ const PostCard = ({ data, onDeleted }: Props) => {
         </View>
         {isOwn ? (
           <Pressable
-            onPress={deletePost}
+            onPress={deleteCommit}
             hitSlop={12}
             style={styles.deleteButton}
             accessibilityRole="button"
-            accessibilityLabel="Delete post"
+            accessibilityLabel="Delete commit"
           >
             <Ionicons name="trash-outline" size={15} color={mutedColor} />
           </Pressable>
@@ -305,7 +305,7 @@ const PostCard = ({ data, onDeleted }: Props) => {
   );
 };
 
-export default PostCard;
+export default CommitCard;
 
 const styles = StyleSheet.create({
   card: {

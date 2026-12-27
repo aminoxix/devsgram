@@ -58,7 +58,7 @@ function Circle({ size }: { size: number }) {
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i);
 
-// Laid out like a short function body, which is what most posts are.
+// Laid out like a short function body, which is what most commits are.
 const CODE_LINES: { width: DimensionValue; indent: number }[] = [
   { width: "58%", indent: 0 },
   { width: "70%", indent: 16 },
@@ -66,7 +66,7 @@ const CODE_LINES: { width: DimensionValue; indent: number }[] = [
   { width: "34%", indent: 16 },
 ];
 
-export function PostListSkeleton({ count = 3 }: { count?: number }) {
+export function CommitListSkeleton({ count = 3 }: { count?: number }) {
   return (
     <SkeletonGroup>
       {range(count).map((i) => (
@@ -150,14 +150,14 @@ export function ProfileSkeleton() {
         </View>
         <Bone height={40} radius={8} />
       </SkeletonGroup>
-      <PostListSkeleton count={2} />
+      <CommitListSkeleton count={2} />
     </>
   );
 }
 
-export function ReelSkeleton() {
+export function LoopSkeleton() {
   return (
-    <SkeletonGroup style={styles.reel}>
+    <SkeletonGroup style={styles.loop}>
       <View style={styles.row}>
         <Circle size={36} />
         <Bone width={120} />
@@ -169,7 +169,7 @@ export function ReelSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  // Same box as PostCard's, so nothing jumps when the posts arrive.
+  // Same box as CommitCard's, so nothing jumps when the commits arrive.
   card: {
     marginHorizontal: 20,
     marginBottom: 16,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
   },
-  reel: {
+  loop: {
     flex: 1,
     justifyContent: "flex-end",
     gap: 12,

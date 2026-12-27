@@ -55,16 +55,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to pick a video for your reel.",
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to record a reel.",
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record reels and speak in live rooms."
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to pick a video for your loop.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to record a loop.",
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record loops and speak in live rooms."
         }
       ],
       "@livekit/react-native-expo-plugin",
       [
         "@config-plugins/react-native-webrtc",
         {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record reels and speak in live rooms."
+          "microphonePermission": "Allow $(PRODUCT_NAME) to access your microphone to record loops and speak in live rooms."
         }
       ]
     ],

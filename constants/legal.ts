@@ -20,7 +20,7 @@ const EFFECTIVE_DATE = "December 27, 2026";
 // Shared by the Privacy Policy and the account deletion page, so the two
 // can't describe deletion differently.
 const WHAT_DELETION_REMOVES =
-  "Deleting your account is immediate and permanent. It removes your account, profile, posts, reels, stories, comments, likes, follows, messages, blocks, reports you made, portfolio, challenge history and uploaded media from devsgram. One-to-one conversations you were in are removed for both people. A community you own is handed to its longest-standing moderator or member, or deleted if nobody else is in it.";
+  "Deleting your account is immediate and permanent. It removes your account, profile, commits, loops, stories, comments, likes, follows, messages, blocks, reports you made, portfolio, challenge history and uploaded media from devsgram. One-to-one conversations you were in are removed for both people. A community you own is handed to its longest-standing moderator or member, or deleted if nobody else is in it.";
 
 const contactSection: LegalSection = {
   heading: "Contact",
@@ -40,7 +40,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       bullets: [
         "Account details: your email address, username and password. Passwords are stored only as a one-way Argon2 hash; we never see or store the password itself.",
         "Profile details: your profile photo, bio and, if you build one, your portfolio.",
-        "Content you create: posts (including code, images and files), reels, stories, comments, likes, follows, community posts, direct messages and daily challenge answers.",
+        "Content you create: commits (including code, images and files), loops, stories, comments, likes, follows, community commits, direct messages and daily challenge answers.",
       ],
     },
     {
@@ -62,18 +62,18 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       heading: "How we use information",
       bullets: [
         "To run devsgram: create your account, show your content where you choose to post it, deliver messages, and keep streaks and leaderboards up to date.",
-        "To generate AI post intelligence, described below.",
+        "To generate AI commit intelligence, described below.",
         "To show ads in the iOS and Android apps, described below.",
         "To keep devsgram safe, including preventing abuse and enforcing our Terms of Service.",
       ],
       paragraphs: [
-        "We do not sell your personal information. We don't share your posts, messages, email address or profile details with advertisers.",
+        "We do not sell your personal information. We don't share your commits, messages, email address or profile details with advertisers.",
       ],
     },
     {
       heading: "AI features",
       paragraphs: [
-        "When you publish a post, or ask devsgram to explain a post's code, the post's title and content are sent to Anthropic's Claude API to detect the programming language and generate a summary, tags or an explanation. Avoid putting secrets such as API keys or passwords in posts.",
+        "When you publish a commit, or ask devsgram to explain a commit's code, the commit's title and content are sent to Anthropic's Claude API to detect the programming language and generate a summary, tags or an explanation. Avoid putting secrets such as API keys or passwords in commits.",
       ],
     },
     {
@@ -87,8 +87,8 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
     {
       heading: "Who can see your information",
       bullets: [
-        "Other users can see your public profile (username, photo, bio, verification badge, streak, XP and follower counts), your published posts and reels, and your stories for 24 hours after you post them.",
-        "Posts in a community channel are visible to that community's members.",
+        "Other users can see your public profile (username, photo, bio, verification badge, streak, XP and follower counts), your published commits and loops, and your stories for 24 hours after you post them.",
+        "Commits in a community channel are visible to that community's members.",
         "Direct messages are visible to the people in the conversation. They are stored on our servers and are not end-to-end encrypted.",
         "Your email address and password hash are never shown to other users.",
         "If you report something, the person you reported is not told who reported them. If you block someone, they are not notified.",
@@ -117,7 +117,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       heading: "Your choices and rights",
       bullets: [
         "Edit your profile photo and bio at any time.",
-        "Delete individual posts, or your whole account, from inside the app.",
+        "Delete individual commits, or your whole account, from inside the app.",
         "Choose how ads use your information, as described in the Ads section above.",
         "Ask for a copy of your information, or ask a question about how it's handled, using the contact details below. Depending on where you live, you may have additional rights under laws such as the GDPR or CCPA.",
       ],
@@ -162,7 +162,7 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       heading: "Your content",
       paragraphs: [
         "You keep ownership of what you post. By posting, you give devsgram a worldwide, non-exclusive, royalty-free license to host, store, display and distribute that content only as needed to operate and improve the service. The license ends when you delete the content or your account.",
-        "Other users can view what you share, but these terms don't grant them a license to reuse your code. If you want others to reuse it, state a license in your post.",
+        "Other users can view what you share, but these terms don't grant them a license to reuse your code. If you want others to reuse it, state a license in your commit.",
         "Only post content you have the right to share, and never post secrets, credentials or other people's private information.",
       ],
     },
@@ -180,14 +180,14 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
     {
       heading: "Reporting and blocking",
       paragraphs: [
-        "devsgram has no tolerance for objectionable content or abusive users. You can report any post, reel, story or message, or a whole account, from its ••• menu (long-press a message to report it), and block any account so you no longer see each other's profiles or content and they can't message you.",
+        "devsgram has no tolerance for objectionable content or abusive users. You can report any commit, loop, story or message, or a whole account, from its ••• menu (long-press a message to report it), and block any account so you no longer see each other's profiles or content and they can't message you.",
         "We review reports and remove content that breaks these terms, and we may suspend or close the accounts responsible. You can see and undo your blocks in Settings → Blocked accounts.",
       ],
     },
     {
       heading: "Communities and live rooms",
       paragraphs: [
-        "Community owners and moderators can manage their communities, including removing members and posts. They must follow these terms too. Live audio rooms are not recorded, but other participants can hear everything said in them.",
+        "Community owners and moderators can manage their communities, including removing members and commits. They must follow these terms too. Live audio rooms are not recorded, but other participants can hear everything said in them.",
       ],
     },
     {

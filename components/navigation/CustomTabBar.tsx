@@ -44,7 +44,7 @@ const FAB_OVERLAP = 4;
 const ICONS: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
   index: { active: "home", inactive: "home-outline" },
   search: { active: "search", inactive: "search-outline" },
-  reels: { active: "film", inactive: "film-outline" },
+  loops: { active: "film", inactive: "film-outline" },
   chat: { active: "chatbubbles", inactive: "chatbubbles-outline" },
   today: { active: "flame", inactive: "flame-outline" },
   profile: { active: "person", inactive: "person-outline" },
@@ -105,7 +105,7 @@ function AnimatedTabButton({
   );
 }
 
-function PostFab({ theme, onPress }: { theme: Theme; onPress: () => void }) {
+function CommitFab({ theme, onPress }: { theme: Theme; onPress: () => void }) {
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -122,7 +122,7 @@ function PostFab({ theme, onPress }: { theme: Theme; onPress: () => void }) {
         scale.value = withSpring(1, { damping: 10, stiffness: 200 });
       }}
       accessibilityRole="button"
-      accessibilityLabel="Create post"
+      accessibilityLabel="Create commit"
       style={styles.fabTouchable}
     >
       <Animated.View
@@ -191,7 +191,7 @@ export function CustomTabBar({ state, descriptors, emitter, navigateToTab, inset
           };
 
           if (route.name === "new") {
-            return <PostFab key={route.key} theme={theme} onPress={onPress} />;
+            return <CommitFab key={route.key} theme={theme} onPress={onPress} />;
           }
 
           return (

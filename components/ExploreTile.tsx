@@ -13,15 +13,15 @@ type Props = {
 };
 
 // A single Explore/search-results tile -- shared so the no-query grid and
-// the reels row in query results render reels identically. Tapping a post
-// opens the standalone post view; tapping a reel opens the standalone reel
+// the loops row in query results render loops identically. Tapping a commit
+// opens the standalone commit view; tapping a loop opens the standalone loop
 // view.
 //
-// Most posts here are code/text, not photos (this is a dev-focused feed,
+// Most commits here are code/text, not photos (this is a dev-focused feed,
 // not a photo one) -- a literal Instagram-style grid tile with no image
-// just reads as a broken/missing thumbnail. So a thumbnail-less post
+// just reads as a broken/missing thumbnail. So a thumbnail-less commit
 // renders as a small text card (title + language) instead of a blank box;
-// reels, which always have a real thumbnail, keep the photo-tile treatment.
+// loops, which always have a real thumbnail, keep the photo-tile treatment.
 export function ExploreTile({ item, size }: Props) {
   const router = useRouter();
   const surfaceColor = useThemeColor({}, "surface");
@@ -29,13 +29,13 @@ export function ExploreTile({ item, size }: Props) {
   const textColor = useThemeColor({}, "text");
   const mutedColor = useThemeColor({}, "textMuted");
 
-  const thumbnailUrl = item.kind === "reel" ? item.thumbnailUrl : item.assets.find(isImageUrl);
+  const thumbnailUrl = item.kind === "loop" ? item.thumbnailUrl : item.assets.find(isImageUrl);
 
   return (
     <Pressable
-      onPress={() => (item.kind === "post" ? router.push(`/post/${item.id}`) : router.push(`/reel/${item.id}`))}
+      onPress={() => (item.kind === "commit" ? router.push(`/commit/${item.id}`) : router.push(`/loop/${item.id}`))}
       accessibilityRole="link"
-      accessibilityLabel={item.kind === "post" ? `Post: ${item.title}` : "Reel"}
+      accessibilityLabel={item.kind === "commit" ? `Commit: ${item.title}` : "Loop"}
       style={[
         styles.tile,
         { width: size, height: size, backgroundColor: thumbnailUrl ? borderColor : surfaceColor, borderColor },
@@ -44,7 +44,7 @@ export function ExploreTile({ item, size }: Props) {
     >
       {thumbnailUrl ? (
         <Image source={{ uri: thumbnailUrl }} style={styles.image} />
-      ) : item.kind === "post" ? (
+      ) : item.kind === "commit" ? (
         <>
           <ThemedText style={[styles.textTileTitle, { color: textColor }]} numberOfLines={4}>
             {item.title}
@@ -58,7 +58,7 @@ export function ExploreTile({ item, size }: Props) {
       ) : (
         <Ionicons name="film-outline" size={28} color={mutedColor} />
       )}
-      {item.kind === "reel" ? (
+      {item.kind === "loop" ? (
         <View style={styles.playBadge}>
           <Ionicons name="play" size={14} color="#fff" />
         </View>

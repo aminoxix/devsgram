@@ -9,8 +9,8 @@
 ## Screenshots
 
 <p align="center">
-  <img src="./assets/screenshots/profile.png" width="45%" alt="Profile screen — posts, reels, streak, and XP" />
-  <img src="./assets/screenshots/discover.png" width="45%" alt="Discover grid — search and explore posts and reels" />
+  <img src="./assets/screenshots/profile.png" width="45%" alt="Profile screen — commits, loops, streak, and XP" />
+  <img src="./assets/screenshots/discover.png" width="45%" alt="Discover grid — search and explore commits and loops" />
 </p>
 
 <details>
@@ -18,11 +18,11 @@
 <br />
 
 <p align="center">
-  <img src="./assets/screenshots/home-feed.png" width="45%" alt="Home feed with AI post summary and tags" />
+  <img src="./assets/screenshots/home-feed.png" width="45%" alt="Home feed with AI commit summary and tags" />
   <img src="./assets/screenshots/communities.png" width="45%" alt="Community channels and Live Rooms" />
 </p>
 <p align="center">
-  <img src="./assets/screenshots/reels.png" width="45%" alt="Reels feed" />
+  <img src="./assets/screenshots/loops.png" width="45%" alt="Loops feed" />
   <img src="./assets/screenshots/chat.png" width="45%" alt="Direct messages" />
 </p>
 <p align="center">
@@ -34,8 +34,8 @@
 ## ✨ Features
 
 - **Core social** — auth, profiles, follow, Instagram-style explore/search grid, likes, comments
-- **AI post intelligence** — every post gets an AI-generated summary and tags, plus on-demand "explain this code" for any snippet
-- **Reels & Stories** — short-form video feed and 24h-expiry stories
+- **AI commit intelligence** — every commit gets an AI-generated summary and tags, plus on-demand "explain this code" for any snippet
+- **Loops & Stories** — short-form video feed and 24h-expiry stories
 - **Communities** — Discord-style channels, posting, and multi-role moderation
 - **Live Rooms** — real-time audio rooms (LiveKit-backed), with speaking indicators
 - **Gamification** — daily streaks and a leaderboard

@@ -18,7 +18,7 @@ export interface PublicProfile {
   currentStreak: number;
   longestStreak: number;
   createdAt: string;
-  _count: { posts: number; followers: number; following: number };
+  _count: { commits: number; followers: number; following: number };
   hasPortfolio: boolean;
 }
 

@@ -7,10 +7,10 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import { confirmAsync, showAlert } from "@/lib/dialogs";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
-import type { Post } from "@/types/post";
+import type { Commit } from "@/types/commit";
 
 type Props = {
-  drafts: Post[];
+  drafts: Commit[];
   /** Called after a draft is published or deleted so the parent can refetch. */
   onChanged: () => void;
 };
@@ -33,11 +33,11 @@ export function DraftsSection({ drafts, onChanged }: Props) {
     }
   };
 
-  const publish = (draft: Post) =>
+  const publish = (draft: Commit) =>
     run(
       draft.id,
       () =>
-        apiFetch("/post/update", {
+        apiFetch("/commit/update", {
           method: "POST",
           body: {
             id: draft.id,
@@ -51,7 +51,7 @@ export function DraftsSection({ drafts, onChanged }: Props) {
       "Couldn't publish draft",
     );
 
-  const remove = async (draft: Post) => {
+  const remove = async (draft: Commit) => {
     const ok = await confirmAsync({
       title: "Delete this draft?",
       message: "This can't be undone.",
@@ -61,7 +61,7 @@ export function DraftsSection({ drafts, onChanged }: Props) {
     if (!ok) return;
     await run(
       draft.id,
-      () => apiFetch("/post/delete", { method: "DELETE", body: { id: draft.id } }),
+      () => apiFetch("/commit/delete", { method: "DELETE", body: { id: draft.id } }),
       "Couldn't delete draft",
     );
   };

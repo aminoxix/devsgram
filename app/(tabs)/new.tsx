@@ -18,7 +18,7 @@ import { Limits } from "@/constants/limits";
 
 type Attachment = { url: string; name: string };
 
-export default function NewPostScreen() {
+export default function NewCommitScreen() {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const [title, setTitle] = useState("");
@@ -66,14 +66,14 @@ export default function NewPostScreen() {
     setError(null);
     setSubmitting(published ? "publish" : "draft");
     try {
-      await apiFetch("/post/create", {
+      await apiFetch("/commit/create", {
         method: "POST",
         body: { title: title.trim(), content, assets: attachments.map((a) => a.url), published },
       });
       clear();
       router.replace(published ? "/" : "/profile");
     } catch (e) {
-      setError(getErrorMessage(e, "Couldn't save that post. Try again."));
+      setError(getErrorMessage(e, "Couldn't save that commit. Try again."));
     } finally {
       setSubmitting(null);
     }
@@ -81,7 +81,7 @@ export default function NewPostScreen() {
 
   const discard = async () => {
     const ok = await confirmAsync({
-      title: "Discard this post?",
+      title: "Discard this commit?",
       message: "Your title, content and attachments will be cleared.",
       confirmText: "Discard",
       destructive: true,
@@ -92,7 +92,7 @@ export default function NewPostScreen() {
   return (
     <SafeAreaView style={styles.flex} edges={["top"]}>
       <ThemedView style={styles.flex}>
-        <ScreenHeader title="New post" subtitle="Share a snippet, a TIL, a bug you fixed" />
+        <ScreenHeader title="New commit" subtitle="Share a snippet, a TIL, a bug you fixed" />
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -105,7 +105,7 @@ export default function NewPostScreen() {
                 value={title}
                 onChangeText={setTitle}
                 placeholder="What's this about?"
-                maxLength={Limits.postTitle}
+                maxLength={Limits.commitTitle}
                 returnKeyType="next"
                 accessibilityLabel="Title"
               />
@@ -122,7 +122,7 @@ export default function NewPostScreen() {
                 autoCorrect={false}
                 spellCheck={false}
                 accessibilityLabel="Content"
-                maxLength={Limits.postContent}
+                maxLength={Limits.commitContent}
                 style={styles.contentInput}
               />
 
@@ -149,13 +149,13 @@ export default function NewPostScreen() {
                 label={
                   uploading
                     ? "Uploading…"
-                    : attachments.length >= Limits.postAttachments
-                      ? `Up to ${Limits.postAttachments} attachments`
+                    : attachments.length >= Limits.commitAttachments
+                      ? `Up to ${Limits.commitAttachments} attachments`
                       : "Attach image or file"
                 }
                 variant="outline"
                 onPress={attachFile}
-                disabled={busy || attachments.length >= Limits.postAttachments}
+                disabled={busy || attachments.length >= Limits.commitAttachments}
                 loading={uploading}
               />
 

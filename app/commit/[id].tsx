@@ -5,42 +5,42 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import { FeedAdCard } from "@/components/ads/AdViews";
 import { BackHeader } from "@/components/BackHeader";
-import PostCard from "@/components/PostCard";
-import { PostListSkeleton } from "@/components/Skeleton";
+import CommitCard from "@/components/CommitCard";
+import { CommitListSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { Layout } from "@/constants/Layout";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { adRowKey, useInterleavedAds } from "@/lib/ads";
 import { ApiError, apiFetch, getErrorMessage } from "@/lib/api";
-import type { Post } from "@/types/post";
+import type { Commit } from "@/types/commit";
 
-// Standalone single-post view -- reached by tapping a post tile in the
-// Discover grid (ExploreTile). Reuses PostCard as-is so this screen gets the
-// same like/explain/tags treatment as every other post listing for free.
-// Below the post, "More like this" keeps the scroll going: posts sharing its
+// Standalone single-commit view -- reached by tapping a commit tile in the
+// Discover grid (ExploreTile). Reuses CommitCard as-is so this screen gets the
+// same like/explain/tags treatment as every other commit listing for free.
+// Below the commit, "More like this" keeps the scroll going: commits sharing its
 // tags first, then the newest of the rest (ranked by the backend).
-export default function PostDetailScreen() {
+export default function CommitDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const dangerColor = useThemeColor({}, "danger");
 
-  const [post, setPost] = useState<Post | null>(null);
+  const [commit, setCommit] = useState<Commit | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [related, setRelated] = useState<Post[]>([]);
+  const [related, setRelated] = useState<Commit[]>([]);
   const relatedRows = useInterleavedAds("feed", related);
 
   const load = useCallback(async () => {
     if (!id) return;
     try {
-      const data = await apiFetch<Post>(`/post/${id}`);
-      setPost(data);
+      const data = await apiFetch<Commit>(`/commit/${id}`);
+      setCommit(data);
       setError(null);
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
-        setError("Post not found.");
+        setError("Commit not found.");
       } else {
-        setError(getErrorMessage(e, "Couldn't load this post."));
+        setError(getErrorMessage(e, "Couldn't load this commit."));
       }
     } finally {
       setLoaded(true);
@@ -53,14 +53,14 @@ export default function PostDetailScreen() {
     }, [load]),
   );
 
-  // Once per post rather than on every focus, so coming back from a profile
+  // Once per commit rather than on every focus, so coming back from a profile
   // doesn't reshuffle the list under the reader. A failure just leaves the
-  // list empty: the post itself is what was asked for.
+  // list empty: the commit itself is what was asked for.
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
     setRelated([]);
-    apiFetch<Post[]>(`/post/${id}/related`)
+    apiFetch<Commit[]>(`/commit/${id}/related`)
       .then((data) => {
         if (!cancelled) setRelated(data);
       })
@@ -70,31 +70,31 @@ export default function PostDetailScreen() {
     };
   }, [id]);
 
-  const removeRelated = useCallback((postId: string) => {
-    setRelated((current) => current.filter((p) => p.id !== postId));
+  const removeRelated = useCallback((commitId: string) => {
+    setRelated((current) => current.filter((p) => p.id !== commitId));
   }, []);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <BackHeader title="Post" bordered={false} />
+      <BackHeader title="Commit" bordered={false} />
 
       {!loaded ? (
-        <PostListSkeleton />
+        <CommitListSkeleton />
       ) : error ? (
         <ThemedText type="muted" style={[styles.empty, { color: dangerColor }]}>
           {error}
         </ThemedText>
-      ) : post ? (
+      ) : commit ? (
         <FlatList
           data={relatedRows}
           keyExtractor={(row) => (row.type === "ad" ? adRowKey("feed", row.slot) : row.item.id)}
           renderItem={({ item: row }) =>
-            row.type === "ad" ? <FeedAdCard ad={row.ad} /> : <PostCard data={row.item} onDeleted={removeRelated} />
+            row.type === "ad" ? <FeedAdCard ad={row.ad} /> : <CommitCard data={row.item} onDeleted={removeRelated} />
           }
           contentContainerStyle={[styles.listContent, Layout.readableColumn]}
           ListHeaderComponent={
             <>
-              <PostCard data={post} onDeleted={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+              <CommitCard data={commit} onDeleted={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
               {related.length > 0 ? (
                 <ThemedText type="defaultSemiBold" style={styles.sectionTitle}>
                   More like this
