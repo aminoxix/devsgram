@@ -15,7 +15,12 @@ export type LegalDocumentContent = {
 // exposes them. Swap for a dedicated support address before store review.
 export const LEGAL_CONTACT_URL = "https://github.com/aminoxix/devsgram/issues";
 
-const EFFECTIVE_DATE = "December 19, 2026";
+const EFFECTIVE_DATE = "December 20, 2026";
+
+// Shared by the Privacy Policy and the account deletion page, so the two
+// can't describe deletion differently.
+const WHAT_DELETION_REMOVES =
+  "Deleting your account is immediate and permanent. It removes your account, profile, posts, reels, stories, comments, likes, follows, messages, blocks, reports you made, portfolio, challenge history and uploaded media from devsgram. One-to-one conversations you were in are removed for both people. A community you own is handed to its longest-standing moderator or member, or deleted if nobody else is in it.";
 
 const contactSection: LegalSection = {
   heading: "Contact",
@@ -58,16 +63,25 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       bullets: [
         "To run devsgram: create your account, show your content where you choose to post it, deliver messages, and keep streaks and leaderboards up to date.",
         "To generate AI post intelligence, described below.",
+        "To show ads in the iOS and Android apps, described below.",
         "To keep devsgram safe, including preventing abuse and enforcing our Terms of Service.",
       ],
       paragraphs: [
-        "We do not sell your personal information. devsgram does not currently show ads or use your information for advertising. If that changes, we will update this policy first and ask for any consent the law requires.",
+        "We do not sell your personal information. We don't share your posts, messages, email address or profile details with advertisers.",
       ],
     },
     {
       heading: "AI features",
       paragraphs: [
         "When you publish a post, or ask devsgram to explain a post's code, the post's title and content are sent to Anthropic's Claude API to detect the programming language and generate a summary, tags or an explanation. Avoid putting secrets such as API keys or passwords in posts.",
+      ],
+    },
+    {
+      heading: "Ads",
+      paragraphs: [
+        'The devsgram iOS and Android apps show ads, labelled "Sponsored", in the feed, Discover and stories. The web version does not show ads. Ads are served by Google AdMob, which may fill an ad from Google or from Meta Audience Network.',
+        "To choose, show and measure ads, and to prevent ad fraud, these ad networks collect information directly from your device: your device's advertising identifier (only if you allow it), IP address, device type, operating system, app version and how you interact with the ads you see. They use it as described in their own policies: Google's at policies.google.com/technologies/partner-sites and Meta's at facebook.com/privacy/policy.",
+        "Where the law requires it, including in the European Economic Area, the UK and Switzerland, we ask for your consent before ads use your information, and you can change your choice at any time in Profile → Settings → Ad privacy choices. On iOS, ads can use your device's advertising identifier only if you allow tracking when asked; you can change this in your device's Settings under Privacy & Security → Tracking. On Android, you can reset or delete your advertising ID in your device's settings. Saying no doesn't remove ads, it makes them less personalised.",
       ],
     },
     {
@@ -83,14 +97,14 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
     {
       heading: "Service providers",
       paragraphs: [
-        "We rely on a small number of providers who process information only to run devsgram for us: Render (servers and database), Microsoft Azure Blob Storage (photos, videos and files you upload), Anthropic (AI features) and LiveKit (live audio rooms). Your information may be processed in countries other than the one you live in.",
+        "We rely on a small number of providers who process information only to run devsgram for us: Render (servers and database), Microsoft Azure Blob Storage (photos, videos and files you upload), Anthropic (AI features) and LiveKit (live audio rooms). Ad networks (Google AdMob and Meta Audience Network) collect information for ads as described in the Ads section above. Your information may be processed in countries other than the one you live in.",
       ],
     },
     {
       heading: "Keeping and deleting your information",
       paragraphs: [
         "We keep your information for as long as your account exists. You can delete your account at any time from Profile → Settings → Delete account.",
-        "Deleting your account is immediate and permanent. It removes your account, profile, posts, reels, stories, comments, likes, follows, messages, blocks, reports you made, portfolio, challenge history and uploaded media from devsgram. One-to-one conversations you were in are removed for both people. A community you own is handed to its longest-standing moderator or member, or deleted if nobody else is in it.",
+        WHAT_DELETION_REMOVES,
       ],
     },
     {
@@ -104,6 +118,7 @@ export const PRIVACY_POLICY: LegalDocumentContent = {
       bullets: [
         "Edit your profile photo and bio at any time.",
         "Delete individual posts, or your whole account, from inside the app.",
+        "Choose how ads use your information, as described in the Ads section above.",
         "Ask for a copy of your information, or ask a question about how it's handled, using the contact details below. Depending on where you live, you may have additional rights under laws such as the GDPR or CCPA.",
       ],
     },
@@ -182,6 +197,12 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       ],
     },
     {
+      heading: "Ads",
+      paragraphs: [
+        'devsgram is free to use and is supported by ads, which appear in the iOS and Android apps marked "Sponsored". Ads come from third-party advertisers; we don\'t endorse what they offer, and anything you buy or sign up for through an ad is between you and the advertiser. The Privacy Policy explains what information ads use and how to change your choices.',
+      ],
+    },
+    {
       heading: "Moderation and ending your access",
       paragraphs: [
         "We may remove content or suspend or close accounts that break these terms or put other people at risk. You can stop using devsgram and delete your account at any time from Profile → Settings → Delete account.",
@@ -203,6 +224,36 @@ export const TERMS_OF_SERVICE: LegalDocumentContent = {
       heading: "Changes to these terms",
       paragraphs: [
         "We may update these terms as devsgram changes. We'll update the effective date above and, for significant changes, tell you in the app. Continuing to use devsgram after changes take effect means you accept them.",
+      ],
+    },
+    contactSection,
+  ],
+};
+
+// The public "how to delete your account" page app stores ask for: it has to
+// work for someone who no longer has the app installed.
+export const ACCOUNT_DELETION: LegalDocumentContent = {
+  title: "Delete your devsgram account",
+  effectiveDate: EFFECTIVE_DATE,
+  intro:
+    "You can delete your devsgram account and its data at any time. Here's how, and what deleting it removes.",
+  sections: [
+    {
+      heading: "Delete it in the app",
+      bullets: [
+        "Open devsgram and sign in.",
+        "Go to Profile, then Settings, then Delete account.",
+        "Enter your password to confirm.",
+      ],
+    },
+    {
+      heading: "What gets deleted",
+      paragraphs: [WHAT_DELETION_REMOVES],
+    },
+    {
+      heading: "If you can't use the app",
+      paragraphs: [
+        `If you no longer have the app or can't sign in, ask us to delete your account through ${LEGAL_CONTACT_URL}. Give your username, but don't post your email address, password or other personal details in a public issue: ask for a private contact channel and we'll confirm the account is yours there before deleting it.`,
       ],
     },
     contactSection,

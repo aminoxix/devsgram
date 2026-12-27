@@ -1,17 +1,12 @@
 {
   "expo": {
-    "name": "client",
+    "name": "Devsgram",
     "slug": "client",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "devsgram",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "ios": {
       "icon": {
         "light": "./assets/images/icon-light.png",
@@ -19,12 +14,12 @@
       },
       "supportsTablet": true,
       "bitcode": false,
-      "bundleIdentifier": "com.aminoxix.client"
+      "bundleIdentifier": "com.aminoxix.devsgram"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#0a0a0a"
       },
       "permissions": [
         "android.permission.RECORD_AUDIO",
@@ -36,7 +31,7 @@
         "android.permission.WAKE_LOCK",
         "android.permission.BLUETOOTH"
       ],
-      "package": "com.aminoxix.client"
+      "package": "com.aminoxix.devsgram"
     },
     "web": {
       "bundler": "metro",
@@ -48,6 +43,14 @@
       "expo-document-picker",
       "expo-font",
       "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/adaptive-icon.png",
+          "imageWidth": 240,
+          "backgroundColor": "#0A0A0A"
+        }
+      ],
       "expo-video",
       [
         "expo-image-picker",

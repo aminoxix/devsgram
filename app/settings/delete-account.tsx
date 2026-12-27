@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
@@ -23,6 +23,7 @@ const DELETED_ITEMS = [
 ];
 
 export default function DeleteAccountScreen() {
+  const insets = useSafeAreaInsets();
   const { deleteAccount } = useAuth();
   const colors = useThemeColors();
   const [password, setPassword] = useState("");
@@ -55,7 +56,11 @@ export default function DeleteAccountScreen() {
     <SafeAreaView style={styles.flex} edges={["top", "bottom"]}>
       <ThemedView style={styles.flex}>
         <BackHeader title="Delete account" fallbackHref="/settings" />
-        <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          keyboardVerticalOffset={insets.top}
+        >
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
             <View style={styles.column}>
               <Ionicons name="warning-outline" size={32} color={colors.danger} />

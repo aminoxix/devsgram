@@ -9,6 +9,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
 import { orderedStoryGroups, useStories } from "@/hooks/useStories";
 import type { StoryGroup } from "@/types/story";
+import { usePreloadAds } from "@/lib/ads";
 
 const RING_SIZE = 56;
 
@@ -27,6 +28,9 @@ export const StoriesTray = memo(function StoriesTray() {
   // Shared with the viewer so the tray's visual order and the viewer's swipe
   // order can never drift apart (see hooks/useStories.ts).
   const ordered = useMemo(() => (user ? orderedStoryGroups(groups, user.id) : []), [groups, user]);
+  // Story ads are fetched while the tray is on screen, so one is ready by
+  // the time someone opens a story and reaches the ad's slot.
+  usePreloadAds("stories", ordered.length);
 
   if (!user) return null;
 

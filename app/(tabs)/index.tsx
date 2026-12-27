@@ -5,17 +5,21 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { FeedAdCard } from "@/components/ads/AdViews";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { PostListSkeleton } from "@/components/Skeleton";
 import { StoriesTray } from "@/components/StoriesTray";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { usePublishedPosts } from "@/hooks/usePublishedPosts";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { Layout } from "@/constants/Layout";
+import { adRowKey, useInterleavedAds } from "@/lib/ads";
 
 export default function HomeScreen() {
-  const { posts: publishedPosts, error, reload } = usePublishedPosts();
+  const { posts: publishedPosts, error, loaded, reload } = usePublishedPosts();
+  const feedRows = useInterleavedAds("feed", publishedPosts);
   const [refreshing, setRefreshing] = useState(false);
   const router = useRouter();
   const tintColor = useThemeColor({}, "tint");
@@ -63,20 +67,26 @@ export default function HomeScreen() {
             }
           />
           <FlatList
-            data={publishedPosts}
-            keyExtractor={(post) => post.id}
-            renderItem={({ item }) => <PostCard data={item} />}
+            data={feedRows}
+            keyExtractor={(row) => (row.type === "ad" ? adRowKey("feed", row.slot) : row.item.id)}
+            renderItem={({ item: row }) =>
+              row.type === "ad" ? <FeedAdCard ad={row.ad} /> : <PostCard data={row.item} />
+            }
             contentContainerStyle={[styles.listContent, Layout.readableColumn]}
             refreshing={refreshing}
             onRefresh={onRefresh}
             ListHeaderComponent={<StoriesTray />}
             ListEmptyComponent={
-              <ThemedText
-                type="muted"
-                style={[styles.empty, error ? { color: dangerColor } : undefined]}
-              >
-                {error ?? "No posts yet. Be the first to share something."}
-              </ThemedText>
+              loaded ? (
+                <ThemedText
+                  type="muted"
+                  style={[styles.empty, error ? { color: dangerColor } : undefined]}
+                >
+                  {error ?? "No posts yet. Be the first to share something."}
+                </ThemedText>
+              ) : (
+                <PostListSkeleton />
+              )
             }
           />
         </ThemedView>

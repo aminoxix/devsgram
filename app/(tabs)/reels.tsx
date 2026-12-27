@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import ReelCard from "@/components/ReelCard";
+import { ReelSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useReelsFeed } from "@/hooks/useReelsFeed";
@@ -13,7 +14,7 @@ import type { Reel } from "@/types/reel";
 
 const Reels = () => {
   const router = useRouter();
-  const { reels, error } = useReelsFeed();
+  const { reels, error, loaded } = useReelsFeed();
   const [itemHeight, setItemHeight] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const iconColor = useThemeColor({}, "icon");
@@ -57,6 +58,9 @@ const Reels = () => {
           </ThemedText>
         </ThemedView>
       );
+    }
+    if (!loaded) {
+      return <ReelSkeleton />;
     }
     if (reels.length === 0) {
       return (

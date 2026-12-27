@@ -6,6 +6,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEvent, useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
 
+import { StoryAdSlide } from "@/components/ads/AdViews";
 import { Avatar } from "@/components/Avatar";
 import { ModerationMenuButton } from "@/components/ModerationMenu";
 import { ThemedText } from "@/components/ThemedText";
@@ -13,12 +14,24 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { orderedStoryGroups, useStories } from "@/hooks/useStories";
 import { useGoBack } from "@/hooks/useGoBack";
+import { storyAdDurationMs, useInterleavedAds, type AdRow } from "@/lib/ads";
 import { apiFetch } from "@/lib/api";
+import type { StoryGroup } from "@/types/story";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
 
 // How long an IMAGE story stays up before auto-advancing -- a VIDEO story
 // instead advances on its own `playToEnd` event, matching its real length.
 const IMAGE_DURATION_MS = 5000;
+
+// A stop in the viewer: one person's stories, or a sponsored story between
+// two people. Identified by key rather than by index, because a sponsored
+// story loading in ahead of the current one shifts every index after it.
+type Entry = AdRow<StoryGroup>;
+type Position = { key: string; storyIndex: number };
+
+function entryKey(entry: Entry): string {
+  return entry.type === "ad" ? `ad:${entry.slot}` : `group:${entry.item.Author.id}`;
+}
 
 const StoryViewer = () => {
   const { authorId } = useLocalSearchParams<{ authorId: string }>();
@@ -28,17 +41,17 @@ const StoryViewer = () => {
   const { groups } = useStories();
 
   const ordered = useMemo(() => (user ? orderedStoryGroups(groups, user.id) : []), [groups, user]);
+  const sequence = useInterleavedAds("stories", ordered);
   // null until the feed's first load resolves and we've located the
   // requested author in it -- doubles as the "not yet initialized" sentinel,
   // so there's no separate ref to keep in sync with this state.
-  const [groupIndex, setGroupIndex] = useState<number | null>(null);
-  const [storyIndex, setStoryIndex] = useState(0);
+  const [position, setPosition] = useState<Position | null>(null);
   // While the report/block sheet is open, so the story can't advance (or a
   // video keep playing) underneath it.
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (groupIndex !== null || ordered.length === 0) return;
+    if (position !== null || ordered.length === 0) return;
     const idx = ordered.findIndex((g) => g.Author.id === authorId);
     if (idx < 0) {
       // The requested author has no active stories (e.g. everything expired
@@ -47,11 +60,21 @@ const StoryViewer = () => {
       goBack();
       return;
     }
-    setGroupIndex(idx);
-  }, [ordered, authorId, groupIndex, router]);
+    setPosition({ key: `group:${authorId}`, storyIndex: 0 });
+  }, [ordered, authorId, position, router]);
 
-  const group = groupIndex !== null ? ordered[groupIndex] : undefined;
+  const entryIndex = position ? sequence.findIndex((e) => entryKey(e) === position.key) : -1;
+  const entry = entryIndex >= 0 ? sequence[entryIndex] : undefined;
+  const group = entry?.type === "item" ? entry.item : undefined;
+  const ad = entry?.type === "ad" ? entry.ad : undefined;
+  const storyIndex = position?.storyIndex ?? 0;
   const story = group?.stories[storyIndex];
+
+  // What we were showing is gone (the person's stories expired, or a
+  // sponsored story was withdrawn): close rather than jump somewhere else.
+  useEffect(() => {
+    if (position !== null && entryIndex < 0) goBack();
+  }, [position, entryIndex, goBack]);
 
   const player = useVideoPlayer(story?.mediaType === "VIDEO" ? story.mediaUrl : null, (p) => {
     p.loop = false;
@@ -72,16 +95,16 @@ const StoryViewer = () => {
   // the first author, closes the viewer -- same "edge of the tray" semantics
   // Instagram uses, no wraparound.
   const advance = (direction: 1 | -1) => {
-    if (!group || groupIndex === null) return;
+    if (!entry || !position) return;
     const nextStoryIndex = storyIndex + direction;
-    if (nextStoryIndex >= 0 && nextStoryIndex < group.stories.length) {
-      setStoryIndex(nextStoryIndex);
+    if (group && nextStoryIndex >= 0 && nextStoryIndex < group.stories.length) {
+      setPosition({ key: position.key, storyIndex: nextStoryIndex });
       return;
     }
-    const nextGroupIndex = groupIndex + direction;
-    if (nextGroupIndex >= 0 && nextGroupIndex < ordered.length) {
-      setGroupIndex(nextGroupIndex);
-      setStoryIndex(direction === 1 ? 0 : ordered[nextGroupIndex].stories.length - 1);
+    const next = sequence[entryIndex + direction];
+    if (next) {
+      const lastStory = next.type === "item" ? next.item.stories.length - 1 : 0;
+      setPosition({ key: entryKey(next), storyIndex: direction === 1 ? 0 : lastStory });
       return;
     }
     goBack();
@@ -103,6 +126,18 @@ const StoryViewer = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story?.id, paused]);
 
+  // Sponsored stories advance on the same kind of timer.
+  useEffect(() => {
+    if (!ad) return;
+    const timer = setTimeout(() => advance(1), storyAdDurationMs(ad));
+    return () => clearTimeout(timer);
+    // Same reasoning as the timer above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ad]);
+
+  if (ad) {
+    return <StoryAdSlide ad={ad} onPrevious={() => advance(-1)} onNext={() => advance(1)} onClose={goBack} />;
+  }
   if (!group || !story) return null;
   const isOwnStory = group.Author.id === user?.id;
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -9,6 +9,7 @@ import { Button } from "@/components/Button";
 import { ModerationMenuButton } from "@/components/ModerationMenu";
 import { Avatar } from "@/components/Avatar";
 import PostCard from "@/components/PostCard";
+import { ProfileSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { VerificationBadge } from "@/components/VerificationBadge";
@@ -152,7 +153,7 @@ export default function PublicProfileScreen() {
         />
 
         {!loaded ? (
-          <ActivityIndicator style={styles.loading} color={mutedColor} />
+          <ProfileSkeleton />
         ) : error ? (
           <ThemedText type="muted" style={styles.empty}>
             {error}
@@ -274,9 +275,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 24,
-  },
-  loading: {
-    marginTop: 40,
   },
   body: {
     padding: 20,

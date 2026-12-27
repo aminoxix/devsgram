@@ -1,0 +1,13 @@
+# app-ads.txt for devsgram: tells advertisers which ad accounts may sell
+# ads in the app. It must be served at the ROOT of the website on the store
+# listing (https://aminoxix.vercel.app/app-ads.txt), not from this repo.
+# See store/README.md.
+
+# Google AdMob. Replace the zeros with your publisher ID (AdMob → Settings →
+# Account information, "pub-" followed by 16 digits). The last field is
+# Google's own fixed ID; keep it as is.
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+
+# Meta Audience Network. Once Meta approves the app, Monetization Manager
+# shows the exact line to add here (Integrations → app-ads.txt). Paste it
+# below this comment.

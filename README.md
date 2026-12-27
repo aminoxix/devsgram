@@ -72,12 +72,12 @@
 
 ### ⚠️ Expo Go cannot run this app
 
-This project uses native modules (LiveKit's WebRTC bindings for Live Rooms) that Expo Go does not bundle. Opening it in Expo Go installs fine but **crashes with "tried to access a native module that doesn't exist" the moment you hit "Go Live."** You need a custom **development build** instead — either:
+This project uses native modules (LiveKit's WebRTC bindings for Live Rooms, and the Google Mobile Ads SDK) that Expo Go does not bundle. Opening it in Expo Go installs fine but **crashes with "tried to access a native module that doesn't exist" the moment you hit "Go Live."** You need a custom **development build** instead — either:
 
 - `npx expo run:ios` / `npx expo run:android` (builds and installs locally), or
 - an EAS development build (`eas build --profile development`) if you don't want to build locally.
 
-For a real iPhone without a paid Apple Developer account, you can also open `ios/client.xcworkspace` in Xcode, add your Apple ID under **Settings → Apple Accounts**, select your phone, and hit Run — this uses Xcode's free "Personal Team" signing (app reinstalls needed roughly every 7 days).
+For a real iPhone without a paid Apple Developer account, you can also open `ios/devsgram.xcworkspace` in Xcode, add your Apple ID under **Settings → Apple Accounts**, select your phone, and hit Run — this uses Xcode's free "Personal Team" signing (app reinstalls needed roughly every 7 days).
 
 Once a dev-client build is installed, start the JS bundler with:
 
@@ -86,6 +86,14 @@ npx expo start --dev-client --host lan
 ```
 
 `--host lan` is what makes the bundler reachable from a phone on the same network. If the installed app ever shows a manual "enter server URL" prompt, use `<your-mac-lan-ip>:8081`.
+
+### Ads
+
+The iOS and Android apps show native ads in the feed, Discover and stories (never on the web). Everything ad-related lives in `lib/ads` and `components/ads`; placements and frequency are in `lib/ads/config.ts`.
+
+- **Development builds always show Google's test ads**, so there's nothing to set up to work on them. Set `EXPO_PUBLIC_ADS_DEBUG_GEOGRAPHY=EEA` to see the consent form in a simulator.
+- **Release builds** need the AdMob app IDs (`ADMOB_IOS_APP_ID`, `ADMOB_ANDROID_APP_ID`) and one native ad unit per placement (`EXPO_PUBLIC_ADMOB_*`), all listed in `.env.example`. A placement without a unit ID shows no ads. The `preview` EAS profile uses test ads.
+- **Meta Audience Network** is mediated through AdMob: its adapter is already in the app, so adding Meta as a mediation source in the AdMob console is enough, with no code change.
 
 ## 📰 license
 

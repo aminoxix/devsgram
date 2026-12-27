@@ -11,6 +11,8 @@ import type { Post } from "@/types/post";
 export function usePublishedPosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // False until the first load settles, so "nothing here" isn't shown early.
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -19,6 +21,8 @@ export function usePublishedPosts() {
       setError(null);
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't load posts."));
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -28,5 +32,5 @@ export function usePublishedPosts() {
     }, [load]),
   );
 
-  return { posts, error, reload: load };
+  return { posts, error, loaded, reload: load };
 }

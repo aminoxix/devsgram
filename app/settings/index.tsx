@@ -10,6 +10,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import { useAds } from "@/lib/ads";
 import { confirmAsync } from "@/lib/dialogs";
 
 type RowProps = {
@@ -53,6 +54,7 @@ function SettingsGroup({ title, children }: { title: string; children: React.Rea
 export default function SettingsScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { privacyOptionsRequired, openPrivacyOptions } = useAds();
   const colors = useThemeColors();
 
   const confirmLogout = async () => {
@@ -84,6 +86,14 @@ export default function SettingsScreen() {
                 onPress={() => router.push("/settings/blocked")}
               />
             </SettingsGroup>
+
+            {/* Only where the law requires a way to change ad consent (Google's
+                consent form tells us); elsewhere there's nothing to change. */}
+            {privacyOptionsRequired ? (
+              <SettingsGroup title="PRIVACY">
+                <SettingsRow icon="options-outline" label="Ad privacy choices" onPress={openPrivacyOptions} />
+              </SettingsGroup>
+            ) : null}
 
             <SettingsGroup title="ACCOUNT">
               <SettingsRow icon="log-out-outline" label="Log out" onPress={confirmLogout} showChevron={false} />

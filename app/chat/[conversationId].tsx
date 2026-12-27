@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
@@ -27,6 +27,7 @@ import { Limits } from "@/constants/limits";
 const POLL_INTERVAL_MS = 4000;
 
 export default function ConversationThread() {
+  const insets = useSafeAreaInsets();
   const { conversationId, title, peerId, peerUsername } = useLocalSearchParams<{
     conversationId: string;
     title?: string;
@@ -163,6 +164,8 @@ export default function ConversationThread() {
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
+          // The space above the safe area isn't part of this view's position.
+          keyboardVerticalOffset={insets.top}
         >
           <FlatList
             ref={listRef}

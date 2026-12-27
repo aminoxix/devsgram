@@ -7,6 +7,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { ChallengeSkeleton, RowListSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
@@ -38,6 +39,7 @@ const Today = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const borderColor = useThemeColor({}, "border");
   const mutedColor = useThemeColor({}, "textMuted");
   const textColor = useThemeColor({}, "text");
@@ -71,6 +73,7 @@ const Today = () => {
         ? getErrorMessage(failure.reason, "Couldn't load today's challenge.")
         : null,
     );
+    setLoaded(true);
   }, []);
 
   useFocusEffect(
@@ -163,7 +166,9 @@ const Today = () => {
           )}
           ListHeaderComponent={
             <View style={styles.body}>
-              {challenge ? (
+              {!loaded ? (
+                <ChallengeSkeleton />
+              ) : challenge ? (
                 <View style={[styles.card, { borderColor }]}>
                   <View style={styles.cardHeader}>
                     <View style={[styles.difficultyTag, { borderColor }]}>
@@ -225,6 +230,7 @@ const Today = () => {
               ) : null}
             </View>
           }
+          ListEmptyComponent={loaded ? undefined : <RowListSkeleton count={4} avatarSize={32} />}
         />
       </ThemedView>
     </SafeAreaView>

@@ -9,6 +9,7 @@ import { Avatar } from "@/components/Avatar";
 import { DraftsSection } from "@/components/DraftsSection";
 import PostCard from "@/components/PostCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { PostListSkeleton } from "@/components/Skeleton";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { VerificationBadge } from "@/components/VerificationBadge";
@@ -27,7 +28,9 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { user, refreshUser } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [postsLoaded, setPostsLoaded] = useState(false);
   const [reels, setReels] = useState<Reel[]>([]);
+  const [reelsLoaded, setReelsLoaded] = useState(false);
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const mutedColor = useThemeColor({}, "textMuted");
@@ -66,13 +69,15 @@ export default function ProfileScreen() {
   const loadPosts = useCallback(() => {
     apiFetch<Post[]>("/post/all")
       .then((data) => setPosts(Array.isArray(data) ? data : []))
-      .catch(() => setPosts([]));
+      .catch(() => setPosts([]))
+      .finally(() => setPostsLoaded(true));
   }, []);
 
   const loadReels = useCallback(() => {
     apiFetch<Reel[]>("/reel/mine")
       .then((data) => setReels(Array.isArray(data) ? data : []))
-      .catch(() => setReels([]));
+      .catch(() => setReels([]))
+      .finally(() => setReelsLoaded(true));
   }, []);
 
   const loadPortfolio = useCallback(() => {
@@ -96,8 +101,8 @@ export default function ProfileScreen() {
   const publishedPosts = posts.filter((p) => p.published);
   const drafts = posts.filter((p) => !p.published);
   const stats = [
-    { label: "Posts", icon: "document-text-outline" as const, value: publishedPosts.length },
-    { label: "Reels", icon: "film-outline" as const, value: reels.length },
+    { label: "Posts", icon: "document-text-outline" as const, value: postsLoaded ? publishedPosts.length : "–" },
+    { label: "Reels", icon: "film-outline" as const, value: reelsLoaded ? reels.length : "–" },
     { label: "Streak", icon: "flame-outline" as const, value: user.currentStreak },
     { label: "XP", icon: "trophy-outline" as const, value: user.xp },
   ];
@@ -236,9 +241,13 @@ export default function ProfileScreen() {
             </View>
           }
           ListEmptyComponent={
-            <ThemedText type="muted" style={styles.empty}>
-              No published posts yet.
-            </ThemedText>
+            postsLoaded ? (
+              <ThemedText type="muted" style={styles.empty}>
+                No published posts yet.
+              </ThemedText>
+            ) : (
+              <PostListSkeleton count={2} />
+            )
           }
         />
       </ThemedView>
