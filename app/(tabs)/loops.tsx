@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FlatList, Pressable, StyleSheet, type ListViewToken } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useIsFocused, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import LoopCard from "@/components/LoopCard";
@@ -14,11 +14,11 @@ import type { Loop } from "@/types/loop";
 
 const Loops = () => {
   const router = useRouter();
-  const isFocused = useIsFocused();
   const { loops, error, loaded } = useLoopsFeed();
   const [itemHeight, setItemHeight] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const iconColor = useThemeColor({}, "icon");
+  const list = useRef<FlatList<Loop>>(null);
   // Tracks whether the initial-mount default below has already run, so it
   // fires once per feed load rather than re-firing (and fighting a
   // legitimate "nothing visible mid-swipe" null) every time activeId
@@ -46,43 +46,45 @@ const Loops = () => {
     }
   }, [loops]);
 
+  // A loop that was just posted comes first, so go there from further down.
+  const { posted } = useLocalSearchParams<{ posted?: string }>();
+  useEffect(() => {
+    if (posted) list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [posted]);
+
   // Black is reserved for the actual video-bearing state below -- the
   // empty/error states are plain app screens and should follow the app's
   // own light/dark theme like every other screen, not look like video player
   // chrome with nothing to show.
-  const renderBody = () => {
-    if (error) {
-      return (
-        <ThemedView style={styles.empty}>
-          <ThemedText type="muted" style={styles.emptyText}>
-            {error}
-          </ThemedText>
-        </ThemedView>
-      );
-    }
-    if (!loaded) {
-      return <LoopSkeleton />;
-    }
-    if (loops.length === 0) {
-      return (
-        <ThemedView style={styles.empty}>
-          <Ionicons name="film-outline" size={32} color={iconColor} />
-          <ThemedText type="muted" style={styles.emptyText}>
-            No loops yet. Be the first to post one.
-          </ThemedText>
-        </ThemedView>
-      );
-    }
-    if (itemHeight === 0) {
-      return null;
-    }
-    return (
+  let body: React.ReactNode = null;
+  if (error) {
+    body = (
+      <ThemedView style={styles.empty}>
+        <ThemedText type="muted" style={styles.emptyText}>
+          {error}
+        </ThemedText>
+      </ThemedView>
+    );
+  } else if (!loaded) {
+    body = <LoopSkeleton />;
+  } else if (loops.length === 0) {
+    body = (
+      <ThemedView style={styles.empty}>
+        <Ionicons name="film-outline" size={32} color={iconColor} />
+        <ThemedText type="muted" style={styles.emptyText}>
+          No loops yet. Be the first to post one.
+        </ThemedText>
+      </ThemedView>
+    );
+  } else if (itemHeight > 0) {
+    body = (
       <FlatList
+        ref={list}
         style={styles.videoContainer}
         data={loops}
         keyExtractor={(loop) => loop.id}
         renderItem={({ item }) => (
-          <LoopCard data={item} isActive={isFocused && item.id === activeId} height={itemHeight} />
+          <LoopCard data={item} isCurrent={item.id === activeId} height={itemHeight} />
         )}
         // Two loops either side of the current one: each mounted loop loads
         // its video, so more would compete with the one being watched.
@@ -98,12 +100,12 @@ const Loops = () => {
         viewabilityConfig={viewabilityConfig}
       />
     );
-  };
+  }
 
   return (
     <SafeAreaView style={styles.flex} edges={["top"]}>
       <ThemedView style={styles.flex} onLayout={(e) => setItemHeight(e.nativeEvent.layout.height)}>
-        {renderBody()}
+        {body}
 
         <Pressable
           onPress={() => router.push("/loops/new")}

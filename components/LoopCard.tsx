@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 import { useEvent } from "expo";
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import Animated, {
   useAnimatedStyle,
@@ -23,7 +23,8 @@ import type { Loop } from "@/types/loop";
 
 type Props = {
   data: Loop;
-  isActive: boolean;
+  /** The loop being watched, not one mounted next to it. */
+  isCurrent: boolean;
   height: number;
 };
 
@@ -33,7 +34,10 @@ const STARTS_MUTED = true;
 const NEIGHBOUR_BUFFER_S = 4;
 const WATCHING_BUFFER_S = 20;
 
-const LoopCard = ({ data, isActive, height }: Props) => {
+const LoopCard = ({ data, isCurrent, height }: Props) => {
+  // Screens stay mounted behind the one in front, so a loop has to stop by
+  // itself when its tab or screen is left.
+  const isActive = useIsFocused() && isCurrent;
   const router = useRouter();
   const { user } = useAuth();
   const dangerColor = useThemeColor({}, "danger");

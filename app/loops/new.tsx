@@ -1,35 +1,38 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Keyboard, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import * as ImagePicker from "expo-image-picker";
+import type { ImagePickerAsset } from "expo-image-picker";
 import * as VideoThumbnails from "expo-video-thumbnails";
 import { VideoView } from "expo-video";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import PickingMedia from "@/components/PickingMedia";
+import UploadStatus from "@/components/UploadStatus";
 import VideoTrimmer from "@/components/VideoTrimmer";
 import { useClipPlayer } from "@/hooks/useClipPlayer";
+import { useCloseSignal } from "@/hooks/useCloseSignal";
+import { useMediaPicker } from "@/hooks/useMediaPicker";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import { startUpload, startVideoUpload, type EarlyUpload } from "@/lib/earlyUpload";
-import { VIDEO_PICKER_OPTIONS, videoLengthCheck } from "@/lib/media";
-import type { Loop } from "@/types/loop";
+import { videoLengthCheck } from "@/lib/media";
 import { Limits } from "@/constants/limits";
 
 type PickedVideo = {
   uri: string;
   mimeType: string;
-  /** Where the posted part starts, in seconds. */
-  startS: number;
+  /** Where the posted part of a longer video starts, in seconds. */
+  startS?: number;
 };
 
 type LongVideo = Omit<PickedVideo, "startS"> & { durationS: number };
 
 // The cover comes from the phone that picked the clip: nothing on the server
 // processes video. A loop without one still posts, just with no cover.
-async function startCoverUpload(videoUri: string, startS: number): Promise<EarlyUpload | null> {
+async function startCoverUpload(videoUri: string, startS = 0): Promise<EarlyUpload | null> {
   if (Platform.OS === "web") return null;
   try {
     const cover = await VideoThumbnails.getThumbnailAsync(videoUri, { time: startS * 1000 });
@@ -44,8 +47,8 @@ const NewLoop = () => {
   const goBack = useGoBack("/loops");
   const [video, setVideo] = useState<PickedVideo | null>(null);
   const [tooLong, setTooLong] = useState<LongVideo | null>(null);
-  const videoUpload = useRef<EarlyUpload | null>(null);
-  const coverUpload = useRef<Promise<EarlyUpload | null> | null>(null);
+  const [videoUpload, setVideoUpload] = useState<EarlyUpload | null>(null);
+  const [coverUpload, setCoverUpload] = useState<Promise<EarlyUpload | null> | null>(null);
   const [caption, setCaption] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,16 +62,25 @@ const NewLoop = () => {
 
   const previewPlayer = useClipPlayer(video?.uri ?? null, video?.startS);
 
+  // A video that's replaced, or left behind by closing the screen, isn't sent.
+  useEffect(() => () => videoUpload?.cancel(), [videoUpload]);
+  useEffect(() => () => void coverUpload?.then((cover) => cover?.cancel()), [coverUpload]);
+  const closeSignal = useCloseSignal();
+
   const chooseVideo = (picked: PickedVideo) => {
     setTooLong(null);
     setVideo(picked);
-    videoUpload.current = startVideoUpload(picked.uri, "loop", picked.mimeType, picked.startS);
-    coverUpload.current = startCoverUpload(picked.uri, picked.startS);
+    setVideoUpload(startVideoUpload(picked.uri, "loop", picked.mimeType, picked.startS));
+    setCoverUpload(startCoverUpload(picked.uri, picked.startS));
   };
 
-  const handlePicked = (result: ImagePicker.ImagePickerResult) => {
-    if (result.canceled || result.assets.length === 0) return;
-    const asset = result.assets[0];
+  const dropVideo = () => {
+    setVideo(null);
+    setVideoUpload(null);
+    setCoverUpload(null);
+  };
+
+  const handlePicked = (asset: ImagePickerAsset) => {
     const picked = { uri: asset.uri, mimeType: asset.mimeType ?? "video/mp4" };
     const durationS = asset.duration ? asset.duration / 1000 : null;
     setError(null);
@@ -78,50 +90,35 @@ const NewLoop = () => {
     } else if (check === "trim" && durationS) {
       setTooLong({ ...picked, durationS });
     } else {
-      chooseVideo({ ...picked, startS: 0 });
+      chooseVideo(picked);
     }
   };
 
-  const recordVideo = async () => {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setError("Camera access is needed to record a loop.");
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ["videos"],
-      ...VIDEO_PICKER_OPTIONS,
-    });
-    handlePicked(result);
-  };
-
-  const pickFromLibrary = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setError("Photo library access is needed to pick a video.");
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["videos"],
-      ...VIDEO_PICKER_OPTIONS,
-    });
-    handlePicked(result);
-  };
+  const { pick, picking } = useMediaPicker({
+    mediaTypes: ["videos"],
+    what: "loop",
+    onPicked: handlePicked,
+    onError: setError,
+  });
 
   const submit = async () => {
-    if (!video || !videoUpload.current || submitting) return;
+    if (!video || !videoUpload || submitting) return;
+    const signal = closeSignal();
     setSubmitting(true);
     setError(null);
     try {
       const [videoUrl, thumbnailUrl] = await Promise.all([
-        videoUpload.current.finish(),
-        coverUpload.current?.then((cover) => cover?.finish()),
+        videoUpload.finish(),
+        coverUpload?.then((cover) => cover?.finish()),
       ]);
-      await apiFetch<Loop>("/loop/create", {
+      await apiFetch("/loop/create", {
         method: "POST",
         body: { videoUrl, thumbnailUrl, caption: caption.trim() || undefined },
+        signal,
       });
-      router.replace("/loops");
+      if (signal?.aborted) return;
+      // Back to the tabs that are already open: replacing would add a second set.
+      router.dismissTo({ pathname: "/loops", params: { posted: Date.now() } });
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't post that loop. Try again."));
       setSubmitting(false);
@@ -147,14 +144,16 @@ const NewLoop = () => {
             onDone={(startS) => chooseVideo({ uri: tooLong.uri, mimeType: tooLong.mimeType, startS })}
             onCancel={() => setTooLong(null)}
           />
+        ) : picking ? (
+          <PickingMedia what="video" />
         ) : !video ? (
           <View style={styles.pickBody}>
             {Platform.OS !== "web" ? (
-              <Pressable onPress={recordVideo} style={[styles.pickButton, { borderColor }]}>
+              <Pressable onPress={() => pick("camera")} style={[styles.pickButton, { borderColor }]}>
                 <ThemedText>Record a loop</ThemedText>
               </Pressable>
             ) : null}
-            <Pressable onPress={pickFromLibrary} style={[styles.pickButton, { borderColor }]}>
+            <Pressable onPress={() => pick("library")} style={[styles.pickButton, { borderColor }]}>
               <ThemedText>Choose from library</ThemedText>
             </Pressable>
             <ThemedText type="muted">Up to {Limits.videoSeconds} seconds. You can trim a longer video.</ThemedText>
@@ -171,7 +170,7 @@ const NewLoop = () => {
           // is the standard way to close the keyboard. Nested Pressables
           // (submit, discard) still get their own tap, since the most
           // specific responder wins.
-          <Pressable style={styles.previewBody} onPress={Keyboard.dismiss}>
+          <Pressable style={styles.previewBody} onPress={Keyboard.dismiss} accessible={false}>
             <View style={styles.previewVideoWrapper}>
               <VideoView player={previewPlayer} style={styles.previewVideo} contentFit="cover" nativeControls={false} />
             </View>
@@ -189,6 +188,8 @@ const NewLoop = () => {
               style={[styles.captionInput, { borderColor, color: textColor }]}
             />
 
+            {videoUpload ? <UploadStatus upload={videoUpload} /> : null}
+
             {error ? (
               <ThemedText type="muted" style={{ color: dangerColor }}>
                 {error}
@@ -204,7 +205,7 @@ const NewLoop = () => {
                 {submitting ? "Posting…" : "Post loop"}
               </ThemedText>
             </Pressable>
-            <Pressable onPress={() => setVideo(null)} disabled={submitting}>
+            <Pressable onPress={dropVideo} disabled={submitting}>
               <ThemedText type="link" style={styles.discard}>
                 Choose a different video
               </ThemedText>

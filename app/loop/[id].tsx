@@ -13,8 +13,7 @@ import { useGoBack } from "@/hooks/useGoBack";
 // Standalone single-loop view -- reached by tapping a loop tile in the
 // Discover grid (ExploreTile), which used to route straight to the
 // author's profile instead. Reuses LoopCard full-screen, same as the main
-// Loops tab feed, just for a single item (always isActive -- there's only
-// one video to play here).
+// Loops tab feed, just for a single item.
 export default function LoopDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const goBack = useGoBack("/loops");
@@ -57,7 +56,7 @@ export default function LoopDetailScreen() {
             {error}
           </ThemedText>
         ) : loop ? (
-          <LoopCard data={loop} isActive height={height} />
+          <LoopCard data={loop} isCurrent height={height} />
         ) : null}
 
         <Pressable

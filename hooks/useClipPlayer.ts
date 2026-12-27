@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useEvent, useEventListener } from "expo";
 import { useVideoPlayer } from "expo-video";
 
@@ -18,9 +18,17 @@ export function useClipPlayer(uri: string | null, startS = 0) {
   // `setup` callback above, which only runs once at creation) races the swap
   // and gets silently dropped.
   const { status } = useEvent(player, "statusChange", { status: player.status });
+  // Going to the start makes Android report "loading" and then "readyToPlay"
+  // again, so it's done once for each part, not each time the player is ready.
+  const wentTo = useRef<string | null>(null);
   useEffect(() => {
+    if (!uri) wentTo.current = null;
     if (!uri || status !== "readyToPlay") return;
-    player.currentTime = startS;
+    const part = `${startS} ${uri}`;
+    if (wentTo.current !== part) {
+      wentTo.current = part;
+      player.currentTime = startS;
+    }
     player.play();
   }, [uri, startS, status, player]);
 

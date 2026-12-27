@@ -1,27 +1,31 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as ImagePicker from "expo-image-picker";
+import type { ImagePickerAsset } from "expo-image-picker";
 import { VideoView } from "expo-video";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import PickingMedia from "@/components/PickingMedia";
+import UploadStatus from "@/components/UploadStatus";
 import VideoTrimmer from "@/components/VideoTrimmer";
 import { Limits } from "@/constants/limits";
 import { useClipPlayer } from "@/hooks/useClipPlayer";
+import { useCloseSignal } from "@/hooks/useCloseSignal";
+import { useMediaPicker } from "@/hooks/useMediaPicker";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useGoBack } from "@/hooks/useGoBack";
 import { apiFetch, getErrorMessage } from "@/lib/api";
 import { startUpload, startVideoUpload, type EarlyUpload } from "@/lib/earlyUpload";
-import { extensionForMimeType as extensionFor, VIDEO_PICKER_OPTIONS, videoLengthCheck } from "@/lib/media";
+import { extensionForMimeType as extensionFor, videoLengthCheck } from "@/lib/media";
 import type { StoryMediaType } from "@/types/story";
 
 type PickedMedia = {
   uri: string;
   mimeType: string;
   mediaType: StoryMediaType;
-  /** Where the posted part of a video starts, in seconds. */
-  startS: number;
+  /** Where the posted part of a longer video starts, in seconds. */
+  startS?: number;
 };
 
 type LongVideo = { uri: string; mimeType: string; durationS: number };
@@ -30,7 +34,7 @@ const NewStory = () => {
   const goBack = useGoBack();
   const [media, setMedia] = useState<PickedMedia | null>(null);
   const [tooLong, setTooLong] = useState<LongVideo | null>(null);
-  const upload = useRef<EarlyUpload | null>(null);
+  const [upload, setUpload] = useState<EarlyUpload | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,20 +46,27 @@ const NewStory = () => {
 
   const previewPlayer = useClipPlayer(media?.mediaType === "VIDEO" ? media.uri : null, media?.startS);
 
-  const chooseVideo = (uri: string, mimeType: string, startS: number) => {
+  // A file that's replaced, or left behind by closing the screen, isn't sent.
+  useEffect(() => () => upload?.cancel(), [upload]);
+  const closeSignal = useCloseSignal();
+
+  const chooseVideo = (uri: string, mimeType: string, startS?: number) => {
     setTooLong(null);
     setMedia({ uri, mimeType, mediaType: "VIDEO", startS });
-    upload.current = startVideoUpload(uri, "story", mimeType, startS);
+    setUpload(startVideoUpload(uri, "story", mimeType, startS));
   };
 
-  const handlePicked = (result: ImagePicker.ImagePickerResult) => {
-    if (result.canceled || result.assets.length === 0) return;
-    const { uri, type, duration, mimeType: pickedType } = result.assets[0];
+  const dropMedia = () => {
+    setMedia(null);
+    setUpload(null);
+  };
+
+  const handlePicked = ({ uri, type, duration, mimeType: pickedType }: ImagePickerAsset) => {
     setError(null);
     if (type !== "video") {
       const mimeType = pickedType ?? "image/jpeg";
-      setMedia({ uri, mimeType, mediaType: "IMAGE", startS: 0 });
-      upload.current = startUpload(uri, `story.${extensionFor(mimeType)}`, mimeType);
+      setMedia({ uri, mimeType, mediaType: "IMAGE" });
+      setUpload(startUpload(uri, `story.${extensionFor(mimeType)}`, mimeType));
       return;
     }
     const mimeType = pickedType ?? "video/mp4";
@@ -66,46 +77,30 @@ const NewStory = () => {
     } else if (check === "trim" && durationS) {
       setTooLong({ uri, mimeType, durationS });
     } else {
-      chooseVideo(uri, mimeType, 0);
+      chooseVideo(uri, mimeType);
     }
   };
 
-  const recordMedia = async () => {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      setError("Camera access is needed to add a story.");
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ["images", "videos"],
-      ...VIDEO_PICKER_OPTIONS,
-    });
-    handlePicked(result);
-  };
-
-  const pickFromLibrary = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setError("Photo library access is needed to pick a story.");
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
-      ...VIDEO_PICKER_OPTIONS,
-    });
-    handlePicked(result);
-  };
+  const { pick, picking } = useMediaPicker({
+    mediaTypes: ["images", "videos"],
+    what: "story",
+    onPicked: handlePicked,
+    onError: setError,
+  });
 
   const submit = async () => {
-    if (!media || !upload.current || submitting) return;
+    if (!media || !upload || submitting) return;
+    const signal = closeSignal();
     setSubmitting(true);
     setError(null);
     try {
-      const mediaUrl = await upload.current.finish();
+      const mediaUrl = await upload.finish();
       await apiFetch("/story/create", {
         method: "POST",
         body: { mediaUrl, mediaType: media.mediaType },
+        signal,
       });
+      if (signal?.aborted) return;
       goBack();
     } catch (e) {
       setError(getErrorMessage(e, "Couldn't post that story. Try again."));
@@ -132,14 +127,16 @@ const NewStory = () => {
             onDone={(startS) => chooseVideo(tooLong.uri, tooLong.mimeType, startS)}
             onCancel={() => setTooLong(null)}
           />
+        ) : picking ? (
+          <PickingMedia what="photo or video" />
         ) : !media ? (
           <View style={styles.pickBody}>
             {Platform.OS !== "web" ? (
-              <Pressable onPress={recordMedia} style={[styles.pickButton, { borderColor }]}>
+              <Pressable onPress={() => pick("camera")} style={[styles.pickButton, { borderColor }]}>
                 <ThemedText>Record a story</ThemedText>
               </Pressable>
             ) : null}
-            <Pressable onPress={pickFromLibrary} style={[styles.pickButton, { borderColor }]}>
+            <Pressable onPress={() => pick("library")} style={[styles.pickButton, { borderColor }]}>
               <ThemedText>Choose from library</ThemedText>
             </Pressable>
             <ThemedText type="muted">
@@ -166,6 +163,8 @@ const NewStory = () => {
               )}
             </View>
 
+            {upload ? <UploadStatus upload={upload} /> : null}
+
             {error ? (
               <ThemedText type="muted" style={{ color: dangerColor }}>
                 {error}
@@ -183,7 +182,7 @@ const NewStory = () => {
                 <ThemedText style={{ color: onAccentColor }}>Share to your story</ThemedText>
               )}
             </Pressable>
-            <Pressable onPress={() => setMedia(null)} disabled={submitting}>
+            <Pressable onPress={dropMedia} disabled={submitting}>
               <ThemedText type="link" style={styles.discard}>
                 Choose something else
               </ThemedText>
